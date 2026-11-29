@@ -15,29 +15,29 @@
 @media (prefers-color-scheme: light){
   :root:not([data-theme="dark"]){
     --bg:#F5F1E8; --surface:#FBF8F1; --surface2:#EFE6D2; --line:#DDD3BE;
-    --fg:#1B1F2A; --muted:#5B6173; --gold:#8A6417; --gold-ink:#6B4C10; --on-gold:#FBF8F1;
-    --ok:#3F7A4D; --warn:#A8483C; --cover:#E4DAC3; --cover-line:#D3C8AE; color-scheme:light;
+    --fg:#1B1F2A; --muted:#5B6173; --gold:#7A5812; --gold-ink:#6B4C10; --on-gold:#FBF8F1;
+    --ok:#356A42; --warn:#A8483C; --cover:#E4DAC3; --cover-line:#D3C8AE; color-scheme:light;
   }
 }
 :root[data-theme="light"]{
   --bg:#F5F1E8; --surface:#FBF8F1; --surface2:#EFE6D2; --line:#DDD3BE;
-  --fg:#1B1F2A; --muted:#5B6173; --gold:#8A6417; --gold-ink:#6B4C10; --on-gold:#FBF8F1;
-  --ok:#3F7A4D; --warn:#A8483C; --cover:#E4DAC3; --cover-line:#D3C8AE; color-scheme:light;
+  --fg:#1B1F2A; --muted:#5B6173; --gold:#7A5812; --gold-ink:#6B4C10; --on-gold:#FBF8F1;
+  --ok:#356A42; --warn:#A8483C; --cover:#E4DAC3; --cover-line:#D3C8AE; color-scheme:light;
 }
 *{box-sizing:border-box}
 body{background:var(--bg);color:var(--fg);font-family:var(--body);font-size:16px;line-height:1.5;
   padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:0}
-.app{max-width:520px;margin:0 auto;min-height:100vh;display:flex;flex-direction:column;padding-bottom:40px}
+.app{max-width:520px;margin:0 auto;min-height:100vh;display:flex;flex-direction:column;padding-bottom:calc(150px + env(safe-area-inset-bottom,0px))}
 header.top{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:16px 0 8px}
 .brand{font-family:var(--display);font-weight:700;font-size:30px;letter-spacing:.5px;color:var(--gold-ink);line-height:1}
 .brand{flex:none;display:flex;align-items:center;gap:10px}.brand svg{flex:none;width:36px;height:36px;fill:var(--gold)}.brand svg .rg{fill:none;stroke:var(--gold);stroke-width:4.6}.brand svg .st{stroke:var(--bg);stroke-width:1.6;stroke-linejoin:round}.dr-head .brand svg .st{stroke:var(--surface)}.brand svg .lt{fill:var(--gold-ink);stroke:var(--gold-ink);stroke-width:1.3;stroke-linejoin:round}textarea{resize:vertical;min-height:76px;line-height:1.4}.brand small{display:block;white-space:nowrap;font-family:var(--body);font-weight:500;font-size:12px;letter-spacing:2px;text-transform:uppercase;color:var(--muted);margin-top:4px}
 .chips{display:flex;align-items:center;gap:8px}
-@media (max-width:380px){.chips{gap:5px}.brand{font-size:26px;gap:7px}.brand svg{width:31px;height:31px}.brand small{font-size:10px;letter-spacing:1.2px}.chips .chip{padding-left:8px;padding-right:8px}}
+@media (max-width:380px){.firebtn{padding:0 9px;gap:4px}.chips{gap:5px}.brand{font-size:26px;gap:7px}.brand svg{width:31px;height:31px}.brand small{font-size:10px;letter-spacing:1.2px}.chips .chip{padding-left:8px;padding-right:8px}}
 @media (max-width:340px){.brand small{letter-spacing:.5px;font-size:9px}.brand{font-size:22px}.brand svg{width:27px;height:27px}.chips{gap:4px}.chips .chip{padding-left:6px;padding-right:6px}.icon-btn{min-width:40px}}
 .chip{white-space:nowrap;font-size:12px;font-weight:600;letter-spacing:.5px;padding:4px 10px;border-radius:99px;border:1px solid var(--line);color:var(--muted);background:transparent}
 .chip.gold{color:var(--gold-ink);border-color:var(--gold)}
 button{font:inherit;color:inherit;cursor:pointer}
-.icon-btn{width:40px;height:40px;border-radius:50%;border:1px solid var(--line);background:var(--surface);display:grid;place-items:center}
+.icon-btn{width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:var(--surface);display:grid;place-items:center}
 .icon-btn svg{width:20px;height:20px}
 main{display:flex;flex-direction:column;gap:16px;padding-top:8px}
 h2{font-family:var(--display);font-weight:600;font-size:30px;line-height:1.15;margin:0;text-wrap:balance}
@@ -113,10 +113,20 @@ p{margin:0}
 nav.tabs{position:fixed;left:0;right:0;bottom:0;background:var(--bg);border-top:1px solid var(--line);
   padding:6px max(8px,env(safe-area-inset-right,0px)) calc(6px + env(safe-area-inset-bottom,0px)) max(8px,env(safe-area-inset-left,0px));z-index:5}
 nav.tabs .inner{max-width:520px;margin:0 auto;display:grid;grid-template-columns:repeat(5,1fr);gap:2px}
-.tab{border:0;background:transparent;display:flex;flex-direction:column;align-items:center;gap:3px;padding:8px 2px;border-radius:12px;font-size:11px;font-weight:600;color:var(--muted);min-width:0}
+.tab{border:0;background:transparent;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;padding:6px 1px;min-height:56px;border-radius:12px;font-size:12px;font-weight:600;color:var(--muted);min-width:0;overflow:hidden}
+.tab .lb{display:block;max-width:100%;white-space:nowrap;line-height:1.2}
+.tab svg{flex:none}
 .tab svg{width:24px;height:24px}
 .tab[aria-current="page"]{color:var(--gold-ink)}
 .tab[aria-current="page"] svg{stroke:var(--gold)}
+.tab[aria-current="page"]{background:var(--surface)}
+.fab{position:fixed;z-index:6;right:max(16px,env(safe-area-inset-right,0px));bottom:calc(84px + env(safe-area-inset-bottom,0px));width:56px;height:56px;border-radius:50%;border:1px solid var(--gold);background:var(--surface2);color:var(--gold-ink);display:grid;place-items:center;padding:0}
+.fab svg{width:30px;height:30px}
+.fab[hidden]{display:none}
+@media (min-width:560px){.fab{right:calc(50% - 260px + 16px)}}
+.firebtn{display:flex;align-items:center;gap:5px;min-height:44px;padding:0 12px;border-radius:99px;border:1px solid var(--line);background:var(--surface);font-size:15px;color:var(--gold-ink);white-space:nowrap}
+.firebtn svg{width:20px;height:20px;stroke:var(--gold)}
+.firebtn[aria-current="page"]{border-color:var(--gold)}
 .overlay{position:fixed;inset:0;background:rgba(5,8,16,.7);z-index:20;display:flex;align-items:flex-end;justify-content:center;
   padding:16px max(16px,env(safe-area-inset-right,0px)) calc(16px + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px))}
 .sheet{width:100%;max-width:520px;max-height:88vh;overflow:auto;background:var(--surface);border:1px solid var(--line);border-radius:20px;padding:22px;display:flex;flex-direction:column;gap:14px}
@@ -124,7 +134,7 @@ nav.tabs .inner{max-width:520px;margin:0 auto;display:grid;grid-template-columns
 .sheet h2{font-size:28px}
 .tree-wrap{background:var(--bg);border:1px solid var(--line);border-radius:14px;padding:6px}
 .tree-wrap svg{width:100%;height:auto;display:block}
-.toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--surface2);border:1px solid var(--gold);color:var(--fg);padding:10px 16px;border-radius:12px;font-size:14px;z-index:30;max-width:calc(100vw - 32px)}
+.toast{position:fixed;left:50%;bottom:calc(92px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--surface2);border:1px solid var(--gold);color:var(--fg);padding:10px 16px;border-radius:12px;font-size:14px;z-index:30;max-width:calc(100vw - 32px)}
 ul.plain{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:6px;font-size:15px}
 @media (prefers-reduced-motion: reduce){.tile{transition:none}}
 /* заставка */
@@ -238,7 +248,7 @@ button.card{font:inherit;color:inherit;background:var(--surface)}
 .chg.up{color:var(--ok)}.chg.down{color:var(--warn)}.chg.flat{color:var(--muted)}
 .chart{width:100%;height:auto;display:block;touch-action:manipulation}
 .chart text{font-family:var(--body)}
-.pick{min-height:42px;font-size:14px;background:var(--surface2);border-radius:10px;padding:10px 12px}
+.pick{min-height:48px;font-size:14px;background:var(--surface2);border-radius:10px;padding:10px 12px}
 .week{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
 .week div{background:var(--surface2);border-radius:12px;padding:12px;display:flex;flex-direction:column;gap:2px;min-width:0}
 .week b{font-family:var(--display);font-size:28px;font-weight:600;line-height:1;color:var(--gold-ink);font-variant-numeric:tabular-nums}
@@ -281,7 +291,7 @@ button.card{font:inherit;color:inherit;background:var(--surface)}
 .hl-a{align-self:flex-start;max-width:94%;background:var(--surface);border:1px solid var(--line);border-radius:16px 16px 16px 4px;padding:12px 14px;display:flex;flex-direction:column;gap:8px;font-size:15px;line-height:1.45}
 .hl-a .who{font-size:12px;font-weight:600;letter-spacing:.5px;text-transform:uppercase;color:var(--gold-ink)}
 .hl-a p{margin:0}
-.hl-a .btn{align-self:flex-start;min-height:42px;padding:8px 14px;font-size:14px}
+.hl-a .btn{align-self:flex-start;min-height:48px;padding:8px 14px;font-size:14px}
 .hl-chips{display:flex;flex-wrap:wrap;gap:8px}
 .hl-chips .chipbtn{text-align:left;font-weight:500}
 .hl-form{display:flex;gap:8px;align-items:stretch}
@@ -333,18 +343,17 @@ button.card{font:inherit;color:inherit;background:var(--surface)}
 
 <div class="app">
   <header class="top">
-    <div class="lefthead"><button class="icon-btn menu-btn" data-act="menu" aria-label="Открыть меню"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
-    <button class="brand-btn" data-act="ideo" aria-label="Imast, учение: стоицизм. Выбрать учение"><span class="brand"><svg viewBox="0 0 100 100" aria-hidden="true"><circle class="rg" cx="50" cy="50" r="44"/><path class="st" d="M80.4 11.7 L83.3 18.3 L90 21.25 L83.2 24.4 L80.6 30.4 L77.7 24.4 L70.6 21.25 L77.6 18.2 Z"/><g class="lt" transform="translate(3.125 -0.675)"><path d="M21.25 24.6H32.08V36.25C34 31 38.6 27.9 44.2 27.9C48.8 27.9 51.8 30.6 51.8 35.2V42.1H54.8V43.75H45.2V35C45.2 32.8 43.8 31.6 41.7 31.6C37.8 31.6 34 34.6 32.08 39.6V73.3H36.7V75.8H25V73.6L25.67 73.3V26.25H21.8Z"/><path d="M42.5 45.9H50.8V71.4C50.8 72.4 51.4 73.2 52.5 73.1L63.8 66.75L63.8 69.6L48.8 76.75C46.4 76.75 44.5 75.6 44.5 73.4V48.1C44.5 47.6 43.5 47.3 42.5 47.4Z"/><path d="M63.8 75.75H72.5V73.4H70.2V44.1C69.4 42 66.4 40 65 38.2C63.6 36.4 63.6 33.8 64.8 32.8C66 31.8 68.4 32 69.4 33.8L70 35.6L71.9 33.75C71.6 30 68.6 27.5 65 27.5C61 27.5 58.6 30.8 58.75 34.6C58.9 38.2 61.4 41 63.8 42.75Z"/></g></svg><span style="display:block">Imast<small class="pill">stoic <svg class="caret" viewBox="0 0 10 6" aria-hidden="true"><path d="M1 1l4 4 4-4"/></svg></small></span></span></button></div>
+    <div class="lefthead"><button class="brand-btn" data-act="ideo" aria-label="Imast, учение: стоицизм. Выбрать учение"><span class="brand"><svg viewBox="0 0 100 100" aria-hidden="true"><circle class="rg" cx="50" cy="50" r="44"/><path class="st" d="M80.4 11.7 L83.3 18.3 L90 21.25 L83.2 24.4 L80.6 30.4 L77.7 24.4 L70.6 21.25 L77.6 18.2 Z"/><g class="lt" transform="translate(3.125 -0.675)"><path d="M21.25 24.6H32.08V36.25C34 31 38.6 27.9 44.2 27.9C48.8 27.9 51.8 30.6 51.8 35.2V42.1H54.8V43.75H45.2V35C45.2 32.8 43.8 31.6 41.7 31.6C37.8 31.6 34 34.6 32.08 39.6V73.3H36.7V75.8H25V73.6L25.67 73.3V26.25H21.8Z"/><path d="M42.5 45.9H50.8V71.4C50.8 72.4 51.4 73.2 52.5 73.1L63.8 66.75L63.8 69.6L48.8 76.75C46.4 76.75 44.5 75.6 44.5 73.4V48.1C44.5 47.6 43.5 47.3 42.5 47.4Z"/><path d="M63.8 75.75H72.5V73.4H70.2V44.1C69.4 42 66.4 40 65 38.2C63.6 36.4 63.6 33.8 64.8 32.8C66 31.8 68.4 32 69.4 33.8L70 35.6L71.9 33.75C71.6 30 68.6 27.5 65 27.5C61 27.5 58.6 30.8 58.75 34.6C58.9 38.2 61.4 41 63.8 42.75Z"/></g></svg><span style="display:block">Imast<small class="pill">stoic <svg class="caret" viewBox="0 0 10 6" aria-hidden="true"><path d="M1 1l4 4 4-4"/></svg></small></span></span></button></div>
     <div class="chips">
-      <span class="chip gold" id="chipPhase"></span>
       <span class="chip" id="chipSample" hidden>Пример</span>
-      
+      <button class="firebtn" id="fireBtn" data-go="fire" aria-label="Огоньки"></button>
+      <button class="icon-btn" id="btnSettings" aria-label="Настройки"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
     </div>
   </header>
   <main id="view" aria-live="polite"></main>
 </div>
-<div class="drawer-ov" id="drov" data-act="mclose"></div>
-<nav class="drawer" id="drawer" aria-label="Меню" aria-hidden="true" inert><div class="dr-head"><span class="brand"><svg viewBox="0 0 100 100" aria-hidden="true"><circle class="rg" cx="50" cy="50" r="44"/><path class="st" d="M80.4 11.7 L83.3 18.3 L90 21.25 L83.2 24.4 L80.6 30.4 L77.7 24.4 L70.6 21.25 L77.6 18.2 Z"/><g class="lt" transform="translate(3.125 -0.675)"><path d="M21.25 24.6H32.08V36.25C34 31 38.6 27.9 44.2 27.9C48.8 27.9 51.8 30.6 51.8 35.2V42.1H54.8V43.75H45.2V35C45.2 32.8 43.8 31.6 41.7 31.6C37.8 31.6 34 34.6 32.08 39.6V73.3H36.7V75.8H25V73.6L25.67 73.3V26.25H21.8Z"/><path d="M42.5 45.9H50.8V71.4C50.8 72.4 51.4 73.2 52.5 73.1L63.8 66.75L63.8 69.6L48.8 76.75C46.4 76.75 44.5 75.6 44.5 73.4V48.1C44.5 47.6 43.5 47.3 42.5 47.4Z"/><path d="M63.8 75.75H72.5V73.4H70.2V44.1C69.4 42 66.4 40 65 38.2C63.6 36.4 63.6 33.8 64.8 32.8C66 31.8 68.4 32 69.4 33.8L70 35.6L71.9 33.75C71.6 30 68.6 27.5 65 27.5C61 27.5 58.6 30.8 58.75 34.6C58.9 38.2 61.4 41 63.8 42.75Z"/></g></svg><span style="display:block">Imast<small>stoic</small></span></span><button class="icon-btn" data-act="mclose" aria-label="Закрыть меню"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div><div id="drlist"></div></nav>
+<button class="fab" id="fab" data-act="fab" aria-label="Наставник: Марк Аврелий"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8.2" r="3.6"/><path d="M5 20.5c.9-3.8 3.5-6 7-6s6.1 2.2 7 6"/><path d="M7.6 6.4c.6-2.2 2.3-3.6 4.4-3.6s3.8 1.4 4.4 3.6"/></svg></button>
+<nav class="tabs" id="tabs" aria-label="Разделы"><div class="inner" id="tablist"></div></nav>
 <div id="modal"></div>
 <div id="toast" class="toast" hidden></div>
 <div id="splash" role="presentation" hidden>
@@ -366,7 +375,7 @@ var QO=LANG==='en'?'\u201c':'«',QC=LANG==='en'?'\u201d':'»';
 function REF(r){return LANG==='en'?String(r).replace(/,\s*/,'.'):r;}
 var LOC=LANG==='en'?'en-US':'ru-RU';
 document.documentElement.lang=LANG;
-if(LANG==='en'){document.title='Imast demo';[['[data-act="menu"]','aria-label','Open menu'],['.brand-btn','aria-label','Imast, teaching: Stoicism. Choose a teaching'],['#drawer','aria-label','Menu'],['.dr-head [data-act="mclose"]','aria-label','Close menu']].forEach(function(x){var el=document.querySelector(x[0]);if(el)el.setAttribute(x[1],x[2]);});var cs=document.getElementById('chipSample');if(cs)cs.textContent='Sample';}
+if(LANG==='en'){document.title='Imast demo';[['.brand-btn','aria-label','Imast, teaching: Stoicism. Choose a teaching'],['#btnSettings','aria-label','Settings'],['#fab','aria-label','Mentor: Marcus Aurelius'],['#tabs','aria-label','Sections']].forEach(function(x){var el=document.querySelector(x[0]);if(el)el.setAttribute(x[1],x[2]);});var cs=document.getElementById('chipSample');if(cs)cs.textContent='Sample';}
 document.documentElement.setAttribute('data-theme','dark'); /* демо всегда тёмное, как презентация */
 /* ---------- данные: только в этом браузере ---------- */
 var KEY='imast-demo-v1', mem=null;
@@ -398,7 +407,7 @@ function onResume(){
   if(Date.now()<ignoreResumeUntil)return;
   if(away>1500&&lockActive()&&!locked&&!S.welcome)lockNow();
 }
-window.ImastNativeCallback=function(t,v){if(t==='launch'){openSess(v);return;}if(t==='resume'){widgetSync();onResume();if(typeof route==='function'&&route()==='train'&&!$('#modal').firstChild)render();return;}if(t==='pause'){onPause();return;}var f=nCbs[t];if(f){delete nCbs[t];f(v);}};
+window.ImastNativeCallback=function(t,v){if(t==='launch'){openSess(v);return;}if(t==='resume'){widgetSync();onResume();return;}if(t==='pause'){onPause();return;}var f=nCbs[t];if(f){delete nCbs[t];f(v);}};
 if(!NATIVE)document.addEventListener('visibilitychange',function(){if(document.hidden)onPause();else onResume();});
 function toMin(t){var x=hm(t);return x[0]*60+x[1];}
 function wmT(){return S.wm||'08:00';}
@@ -672,34 +681,35 @@ function treeSVG(m){
 }
 
 /* ---------- экраны ---------- */
-function viewQuotes(){
-  var d=today(),p=phase(),q=Q[quoteIdx(d)],pdone=done(d,p);
+function viewQuotes(where){
+  var d=today(),p=phase(),q=Q[quoteIdx(d)],pdone=done(d,p),inL=where==='learn';
   var kicker=(p==='m'?T_('Цитата утра'):T_('Цитата вечера'));
   var st=T_('Сегодня: утро ')+(done(d,'m')?'✓':'—')+T_(' · вечер ')+(done(d,'e')?'✓':'—');
-  var lucky=viewQuotes.lucky;
+  var lucky=inL?viewQuotes.lucky:null;
   var ci=lucky!=null?lucky:quoteIdx(d),cur=Q[ci];
   var open=viewQuotes.open;
+  if(inL&&lucky==null)return T_('<div class="card"><h3>Цитаты учения</h3><p class="muted small">Цитата дня — в «Дневнике». Здесь можно открыть любую другую.</p><div class="row"><button class="btn" data-act="luck">На удачу</button></div></div>');
   return '<div class="card"><h3>'+(lucky!=null?T_('Цитата на удачу'):kicker)+'</h3><p class="quote">'+QO+esc(cur.t)+QC+'</p><p class="author">'+esc(cur.a)+T_('</p><p class="muted small">Пересказ. Источник: ')+esc(QSRC[ci])+'</p>'+
    '<div class="row" style="justify-content:space-between"><button class="qmark" data-act="note" aria-expanded="'+(!!open)+T_('" aria-label="Простыми словами">?</button><span class="muted small">простыми словами</span></div>')+
    (open?'<div class="hint"><span>'+esc(cur.n)+'</span></div>':'')+
-   '<div class="row"><button class="btn primary" data-act="next">'+(pdone?T_('Открыть запись'):T_('Далее'))+T_('</button><button class="btn" data-act="luck">На удачу</button>')+(lucky!=null?T_('<button class="btn ghost" data-act="back">Вернуть цитату</button>'):'')+'</div></div>'+
-   '<p class="muted small">'+st+T_('. Цитата меняется после ответов на вопросы, а вечерняя приходит после 20:00.</p>');
+   (inL?T_('<div class="row"><button class="btn" data-act="luck">На удачу</button><button class="btn ghost" data-act="back">Скрыть</button></div></div>'):
+    '<p class="muted small">'+st+T_('. Цитата меняется после ответов на вопросы, а вечерняя приходит после 20:00.</p></div>'));
 }
 /* вкладка «Обучись»: напоминания, цитата дня и учебные блоки */
-function viewLearn(){
-  if(viewLearn.open!=null)return viewBlock(LEARN[viewLearn.open]);
-  var top='';
+function backupBanner(){var top='';
   if(backupDue()){var ago=S.lastBackup?daysBetween(S.lastBackup,today()):null;
     top+='<div class="banner" role="status"><p class="small">'+(ago==null?T_('Резервная копия ещё не сохранялась.'):T_('Последняя копия была ')+ago+' '+plural(ago,T_('день'),T_('дня'),T_('дней'))+T_(' назад.'))+T_(' Если телефон потеряется, записи можно будет вернуть только из копии.</p>')+
       T_('<div class="row"><button class="btn primary" data-act="export">Сохранить копию</button><button class="btn ghost" data-act="bsnooze">Позже</button></div></div>');}
-  var due=allDue();
-  if(due.length)top+=T_('<div class="banner"><p class="small"><b>Шаги задач на сегодня: ')+due.length+'.</b> '+esc(due[0].s.name)+(due.length>1?T_(' и ещё ')+(due.length-1):'')+T_('.</p><div class="row"><button class="btn" data-act="gotasks">Открыть задачи</button></div></div>');
+  return top;}
+/* «Учение»: учебные блоки, экзамены и цитаты на удачу */
+function viewLearn(){
+  if(viewLearn.open!=null)return viewBlock(LEARN[viewLearn.open]);
   var list=LEARN.map(function(b,i){var ok=learnPassed(b.id),op=learnOpen(i);
     return '<button class="card blk" style="text-align:left;width:100%" data-act="lopen" data-v="'+i+'"'+(op?'':' disabled')+T_('><span class="bt"><span class="muted small">Блок ')+(i+1)+T_(' · «Размышления», ')+esc(REF(b.ref))+'</span><span class="bn">'+esc(b.title)+'</span></span>'+
       '<span class="state'+(ok?' ok':'')+'">'+(ok?T_('Пройден'):op?T_('Открыт'):T_('Закрыт'))+'</span></button>';}).join('');
-  return T_('<span class="fmtname">Учение: стоицизм</span><h2>Прошивка</h2>')+top+viewQuotes()+
+  return T_('<span class="fmtname">Стоицизм</span><h2>Учение</h2>')+
    T_('<div style="display:flex;flex-direction:column;gap:10px"><h3>Учебные блоки · пройдено ')+learnCount()+T_(' из ')+LEARN.length+'</h3>'+list+
-   T_('<p class="muted small">Блоки открываются по очереди. Чтобы пройти блок, ответьте верно хотя бы на 4 вопроса из 5. Тексты — пересказ «Размышлений» Марка Аврелия.</p></div>');
+   T_('<p class="muted small">Блоки открываются по очереди. Чтобы пройти блок, ответьте верно хотя бы на 4 вопроса из 5. Тексты — пересказ «Размышлений» Марка Аврелия.</p></div>')+viewQuotes('learn');
 }
 function plural(n,a,b,c){if(LANG==='en')return n===1?a:c;var m=n%10,h=n%100;return (m===1&&h!==11)?a:(m>=2&&m<=4&&(h<12||h>14))?b:c;}
 function viewBlock(b){
@@ -752,13 +762,13 @@ function viewDiary(){
         return '<div class="entry-item"><span class="fmtname">'+F2.name+(e.t?' · '+esc(e.t):'')+'</span><p class="small">'+esc(lead)+'</p><div class="row"><button class="btn ghost" data-act="eopen" data-v="'+i+T_('">Открыть</button></div></div>');}).join('')
        :T_('<p class="muted small">Записей пока нет. Выберите формат: разбор дня, разбор темы, план или свободная запись. Первая запись за день открывает кубик мозаики.</p>'))+
       T_('<button class="btn primary" data-act="enew">Новая запись</button></div>');}
-  return T_('<h2>Дневник</h2>')+seg+body+ent+m;
+  return T_('<h2>Дневник</h2>')+backupBanner()+viewQuotes('diary')+seg+body+ent+m+viewMosaic();
 }
 function viewMosaic(){
   var n=Math.min(tilesEarned(),TOTAL),open={};ORDER.slice(0,n).forEach(function(i){open[i]=1;});
   var tiles='';for(var i=0;i<TOTAL;i++)tiles+='<div class="tile'+(open[i]?' open':'')+'"></div>';
   var full=n>=TOTAL;
-  return T_('<h2>Мозаика</h2><div class="card"><div class="mosaic">')+portrait()+'<div class="tiles" aria-hidden="true">'+tiles+'</div></div>'+
+  return T_('<div class="card"><h3>Мозаика</h3><div class="mosaic">')+portrait()+'<div class="tiles" aria-hidden="true">'+tiles+'</div></div>'+
    (full?T_('<p class="caption">Марк был учёным-воином</p>'):T_('<p class="muted small">Подпись откроется, когда картина соберётся.</p>'))+
    T_('<div><div class="row" style="justify-content:space-between;margin-bottom:6px"><span class="small">Кубиков открыто</span><b class="small">')+n+T_(' из ')+TOTAL+'</b></div><div class="bar"><i style="width:'+(n/TOTAL*100)+'%"></i></div></div>'+
    T_('<p class="muted small">Утренние ответы, вечерние ответы и запись в дневнике открывают по кубику, не больше трёх в день. Портрет собирается примерно за месяц. Пропуск ничего не обнуляет: картина ждёт.</p></div>')+
@@ -767,7 +777,7 @@ function viewMosaic(){
 function dayChips(h){return '<div class="days">'+WD.map(function(n,i){return '<span class="day'+(h.days.indexOf(i+1)>=0?' on':'')+'">'+n+'</span>';}).join('')+'</div>';}
 function viewHabits(){var tb=viewHabits.tab||'h',due=allDue().length;
   var seg='<div class="seg s3" style="grid-template-columns:repeat(3,1fr)" role="group" aria-label="'+T_('Раздел')+'">'+[['h',T_('Привычки')],['t',T_('Задачи')+(due?' · '+due:'')],['a',T_('Дни без')]].map(function(x){return '<button data-act="htab" data-v="'+x[0]+'" aria-pressed="'+(tb===x[0])+'">'+x[1]+'</button>';}).join('')+'</div>';
-  return '<h2>'+(tb==='t'?T_('Задачи'):tb==='a'?T_('Дни без'):T_('Привычки'))+'</h2>'+seg+(tb==='t'?viewTasks():tb==='a'?viewAbst():habitsBody());
+  return '<h2>'+T_('Привычки')+'</h2>'+seg+(tb==='t'?viewTasks():tb==='a'?viewAbst():habitsBody());
 }
 function habitsBody(){
   var d=today(),m=totalChecks()*0.2,t=tier(m);
@@ -975,34 +985,37 @@ var MI={
  people:'<circle cx="9" cy="8.5" r="3"/><path d="M3.5 20c.8-3.4 2.8-5 5.5-5s4.7 1.6 5.5 5"/><circle cx="17" cy="9.5" r="2.4"/><path d="M15.8 15.2c2.4-.1 4.1 1.3 4.7 4"/>',
  flame:'<path d="M12 21a6 6 0 0 0 6-6c0-4.5-3.5-6.5-4.5-11-2.5 2-3.5 4.5-3.5 7-1-.5-1.8-1.6-2-3C6.5 9.6 6 11.7 6 15a6 6 0 0 0 6 6z"/>',
  gear:'<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/>',
+ chisel:'<path d="M2.5 4h4v5.5h-4z"/><path d="M6.5 5h4l2 1.75-2 1.75h-4"/><path d="M8 9.5V21"/><rect x="15" y="2.5" width="5" height="7.5" rx="1.2"/><path d="M16.4 10v7.2l-.9 3.3h4.8l-.9-3.3V10"/>',
+ chart:'<path d="M4 4v16h16"/><path d="M7.5 15l3.5-4 3 2.5 5-6"/><path d="M15 7.5h4v4"/>',
+ scroll:'<path d="M17 20H6a3 3 0 0 1 0-6h11a3 3 0 0 0 0 6h1a3 3 0 0 0 3-3V6a2 2 0 0 0-2-2H9a2 2 0 0 0-2 2v8"/><path d="M11 8h6M11 11h4"/>',
  menu:'<path d="M4 7h16M4 12h16M4 17h16"/>',
  close:'<path d="M6 6l12 12M18 6L6 18"/>'
 };
 function svgI(k){return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+MI[k]+'</svg>';}
-var ROUTES=['quotes','mentor','diary','habits','train','progress','portrait','community','fire','help'];
-var ALIAS={stats:'cal',mosaic:'mosaic'};
-var MENU=[['quotes',T_('Прошивка'),'brain'],['mentor',T_('Наставник'),'mentor'],['diary',T_('Перо'),'quill'],['habits',T_('Инструменты'),'tools'],['train',T_('Тренировки'),'dumb'],['progress',T_('Прогресс'),'candle'],['portrait',T_('Автопортрет'),'portrait'],'-',['community',T_('Сообщество'),'people'],['fire',T_('Огоньки'),'flame'],['settings',T_('Настройки'),'gear'],['help',T_('Помощь ИИ'),'help']];
-function menuSub(k){return {quotes:T_('Стоицизм: уроки и цитаты'),mentor:T_('Марк Аврелий'),diary:T_('Дневник и вопросы дня'),habits:T_('Привычки, задачи, дни без'),train:T_('Программы и шаги'),progress:T_('График, мозаика, календарь'),portrait:T_('Таймлайн и рост'),community:T_('Статьи и лекции'),fire:T_('Баланс: ')+fireOf().bal+T_(' (демо)'),settings:T_('Код, копия, виджет'),help:T_('Как пользоваться Imast')}[k];}
-function menuBadge(k){return k==='mentor'?T_('<span class="soon gold">скоро</span>'):k==='community'?'<span class="soon">'+T_('скоро')+'</span>':'';}
+var ROUTES=['learn','habits','diary','progress','history','mentor','fire','help','community'];
+/* старые адреса (меню до 29.11.2026) ведут в новые разделы */
+var OLDR={quotes:'learn',portrait:'history',train:'habits'};
+var NAV=[['learn',T_('Учение'),'brain'],['habits',T_('Привычки'),'chisel'],['diary',T_('Дневник'),'quill'],['progress',T_('Прогресс'),'chart'],['history',T_('История'),'scroll']];
+var RLABEL={mentor:T_('Наставник'),fire:T_('Огоньки'),help:T_('Помощь ИИ'),community:T_('Сообщество')};
+function routeLabel(r){var n=NAV.filter(function(x){return x[0]===r;})[0];return n?n[1]:(RLABEL[r]||'');}
 function route(){var h=(location.hash||'').replace('#','');
-  if(ALIAS[h]){viewProgress.tab=ALIAS[h];try{history.replaceState(null,'','#progress');}catch(e){}return 'progress';}
-  return ROUTES.indexOf(h)>=0?h:'quotes';}
-function go(r){closeMenu();if(location.hash==='#'+r){render();window.scrollTo(0,0);}else{location.hash=r;window.scrollTo(0,0);}}
-function renderMenu(){var r=route(),el=$('#drlist');if(!el)return;
-  el.innerHTML=MENU.map(function(m){if(m==='-')return '<div class="dr-sep" role="separator"></div>';
-    return '<button class="dr-item" '+(m[0]==='settings'?'data-act="msettings"':'data-go="'+m[0]+'"')+(m[0]===r?' aria-current="page"':'')+'>'+svgI(m[2])+'<span class="t"><b>'+m[1]+'</b><span>'+esc(menuSub(m[0]))+'</span></span>'+menuBadge(m[0])+'</button>';}).join('');}
-function openMenu(){renderMenu();var d=$('#drawer'),o=$('#drov');if(!d)return;d.classList.add('open');o.classList.add('open');d.removeAttribute('inert');d.setAttribute('aria-hidden','false');
-  var c=d.querySelector('[aria-current="page"]')||d.querySelector('.dr-item');if(c)c.focus();}
-function closeMenu(){var d=$('#drawer'),o=$('#drov');if(!d||!d.classList.contains('open'))return;d.classList.remove('open');o.classList.remove('open');d.setAttribute('inert','');d.setAttribute('aria-hidden','true');}
-/* открыть меню свайпом от левого края */
-(function(){var x0=null,y0=0;
-  document.addEventListener('touchstart',function(e){var t=e.touches[0];x0=(e.touches.length===1&&t.clientX<22&&!$('#modal').firstChild)?t.clientX:null;y0=t.clientY;},{passive:true});
-  document.addEventListener('touchend',function(e){if(x0==null)return;var t=e.changedTouches[0];if(t.clientX-x0>56&&Math.abs(t.clientY-y0)<60)openMenu();x0=null;},{passive:true});
-  document.addEventListener('keydown',function(e){if(e.key==='Escape')closeMenu();});})();
+  if(h==='stats'){viewProgress.tab='cal';h='progress';}
+  if(h==='mosaic')h='diary';
+  if(OLDR[h])h=OLDR[h];
+  if(h!==(location.hash||'').replace('#','')&&ROUTES.indexOf(h)>=0){try{history.replaceState(null,'','#'+h);}catch(e){}}
+  return ROUTES.indexOf(h)>=0?h:'diary';}
+/* стартовый экран по часам: утром и вечером — «Дневник», днём — «Привычки» */
+function startA(){return S.sa||'12:00';}
+function startB(){return S.sb||'19:00';}
+function startRoute(){var n=new Date(),m=n.getHours()*60+n.getMinutes();return (m>=toMin(startA())&&m<toMin(startB()))?'habits':'diary';}
+function go(r){if(r==='mentor'&&route()!=='mentor')viewMentor.from=route();if(location.hash==='#'+r){render();window.scrollTo(0,0);}else{location.hash=r;window.scrollTo(0,0);}}
+function renderNav(){var r=route(),el=$('#tablist');if(!el)return;var cur=r==='mentor'?viewMentor.from:r;
+  el.innerHTML=NAV.map(function(m){return '<button class="tab" data-go="'+m[0]+'"'+(m[0]===cur?' aria-current="page"':'')+'>'+svgI(m[2])+'<span class="lb">'+m[1]+'</span></button>';}).join('');}
+function closeMenu(){}
 
 /* ---------- выбор учения ---------- */
 var IDEOS=[[T_('Стоицизм'),T_('Марк Аврелий, Сенека, Эпиктет'),true],[T_('Эпикурейство'),T_('Спокойная радость и дружба'),false],[T_('Буддизм'),T_('Внимание и освобождение от страданий'),false],[T_('Даосизм'),T_('Путь, мягкость и естественность'),false],[T_('Экзистенциализм'),T_('Свобода и ответственность за выбор'),false],[T_('Религии мира'),T_('Учения традиций для систематизации жизни'),false]];
-function ideoSheet(){return T_('<div class="sheet" role="dialog" aria-modal="true" aria-label="Выбор учения"><span class="fmtname">Прошивка</span><h2>Выберите учение</h2><p class="muted small">По нему Imast подбирает уроки, цитаты, вопросы дня и наставника.</p>')+
+function ideoSheet(){return T_('<div class="sheet" role="dialog" aria-modal="true" aria-label="Выбор учения"><span class="fmtname">Учение</span><h2>Выберите учение</h2><p class="muted small">По нему Imast подбирает уроки, цитаты, вопросы дня и наставника.</p>')+
   IDEOS.map(function(x){return '<button class="ideo '+(x[2]?'on':'off')+'" data-act="'+(x[2]?'close':'ideosoon')+'"><span class="t"><b>'+x[0]+'</b><span>'+x[1]+'</span></span>'+(x[2]?T_('<span class="soon gold">выбрано</span>'):'<span class="soon">coming soon</span>')+'</button>';}).join('')+
   T_('<button class="btn primary" data-act="close">Готово</button></div>');}
 
@@ -1012,17 +1025,25 @@ function spend(n,what){var f=fireOf();if(f.bal<n)return false;f.bal-=n;f.hist.un
 function fireIco(){return '<svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+MI.flame+'</svg>';}
 function viewFire(){var f=fireOf();
   return T_('<h2>Огоньки</h2><div class="card"><div class="firebal">')+fireIco()+'<div><b>'+f.bal+T_('</b><div class="muted small">огоньков на балансе</div></div></div>')+
-   T_('<p class="muted small">Это демо: огоньки ненастоящие, оплаты нет. Ими можно «купить» программу тренировок и посмотреть, как это будет работать.</p></div>')+
+   T_('<p class="muted small">Это демо: огоньки ненастоящие, оплаты нет. В бете ими будут открываться блоки обучения и вопросы наставнику.</p></div>')+
    T_('<div class="card"><h3>Наборы в бете</h3><div class="pricelist"><div><span>Ежемесячный набор, продлевается сам</span><b>100 · $8</b></div><div><span>Разовый набор</span><b>100 · $10</b></div></div><p class="muted small">Первый месяц беты все функции бесплатно.</p></div>')+
-   T_('<div class="card"><h3>На что тратятся</h3><div class="pricelist"><div><span>Вопрос наставнику</span><b>1</b></div><div><span>Недельный блок обучения с экзаменом</span><b>15</b></div><div><span>Недельный блок + наставник</span><b>25</b></div><div><span>Программа тренировок</span><b>10–15</b></div></div><p class="muted small">Дневник, привычки, задачник, мозаика и график прогресса остаются бесплатными.</p></div>')+
+   T_('<div class="card"><h3>На что тратятся</h3><div class="pricelist"><div><span>Вопрос наставнику</span><b>1</b></div><div><span>Недельный блок обучения с экзаменом</span><b>15</b></div><div><span>Недельный блок + наставник</span><b>25</b></div></div><p class="muted small">Дневник, привычки, задачник, мозаика и график прогресса остаются бесплатными.</p></div>')+
    T_('<div class="card"><h3>История</h3><div class="loglist">')+f.hist.slice(0,12).map(function(h){return '<div><span>'+fmtDate(h.d)+' · '+esc(h.t)+'</span><b class="'+(h.v>0?'chg up':'chg down')+'">'+(h.v>0?'+':'−')+Math.abs(h.v)+'</b></div>';}).join('')+'</div>'+
    T_('<button class="btn" data-act="firetop">Пополнить демо-баланс на 100</button></div>');}
 
 /* ---------- наставник: честное «скоро» ---------- */
+function mentorTop(){var fr=viewMentor.from,d=today(),r=S.days[d]||{};
+  if(fr==='learn')return T_('<div class="card"><h3>Вопрос по уроку</h3><p class="small">Наставник будет объяснять трудные слова и отвечать на вопросы прямо по уроку, который вы читаете. Появится в бете.</p></div>');
+  if(r.mentor)return '<div class="card"><h3>'+T_('Разбор дня')+'</h3><div class="mentor'+(r.mentor.safe?' safe':'')+T_('"><span class="who">Марк Аврелий, наставник</span><p>')+esc(r.mentor.text)+T_('</p></div><p class="muted small">Это симуляция наставника, а не сам Марк Аврелий. В демо комментарии заготовлены заранее.</p></div>');
+  if(done(d,'m')||done(d,'e')||entriesOf(r).length)return T_('<div class="card"><h3>Разбор дня</h3><p class="muted">Один комментарий к записи дня.</p><button class="btn primary" data-act="mentor">Спросить Марка Аврелия</button></div>');
+  return T_('<div class="card"><h3>Разбор дня</h3><p class="small">Ответьте на вопросы дня или сделайте запись в «Дневнике» — наставник прокомментирует день.</p><button class="btn" data-go="diary">Открыть дневник</button></div>');}
 function viewMentor(){
-  return T_('<h2>Наставник</h2><div class="card"><div class="mosaic">')+portrait()+T_('</div><div class="row" style="justify-content:space-between"><p class="caption">Марк Аврелий</p><span class="soon gold">скоро · в бете</span></div>')+
+  return T_('<h2>Наставник</h2>')+mentorTop()+T_('<div class="card"><div class="mosaic">')+portrait()+T_('</div><div class="row" style="justify-content:space-between"><p class="caption">Марк Аврелий</p><span class="soon gold">скоро · в бете</span></div>')+
    T_('<p>Император-философ будет читать ваши записи и отвечать как наставник: задавать вопросы, разбирать день и объяснять трудные слова прямо во время уроков.</p>')+
    T_('<ul class="plain"><li>Разбор дня по вашим ответам и записям</li><li>Вопрос наставнику в любой момент</li><li>Экзаменатор Эпиктет: проверка по блоку на основе ваших же записей</li><li>Позже голос: наставник говорит, вы отвечаете голосом</li></ul></div>')+
+   '<div class="card"><div class="head-row"><h3>'+T_('Портрет от наставника')+'</h3><span class="soon gold">'+T_('бета')+'</span></div>'+
+    '<p>'+T_('Наставник прочтёт таймлайн, дневник и данные Imast и опишет, чего вы достигли и как менялись: что тревожило раньше и с чем вы справляетесь теперь.')+'</p>'+
+    '<p class="muted small">'+T_('Появится в бета-версии. Наставник прочтёт записи только с вашего согласия. Сейчас всё хранится только на этом телефоне.')+'</p></div>'+
    T_('<div class="card"><h3>Цена в бете</h3><div class="pricelist"><div><span>Вопрос наставнику</span><b>1 огонёк</b></div><div><span>Недельный блок обучения + наставник</span><b>25</b></div><div><span>Месяц с наставником</span><b>100 ≈ $8</b></div></div></div>')+
    T_('<div class="card"><h3>Честно о демо</h3><p class="small">Сейчас живого ИИ нет. Короткие комментарии в дневнике заготовлены заранее. Настоящий наставник появится в бете в Google Play.</p>')+
    (S.betaWant?T_('<p class="small"><b>Вы в списке ожидания с ')+fmtDate(S.betaWant)+T_('.</b> Напишите Марку, чтобы он точно знал, что вы ждёте.</p><a class="btn primary" style="text-align:center;text-decoration:none" href="https://t.me/DMK8H">Написать в Telegram @DMK8H</a>'):
@@ -1038,33 +1059,33 @@ function viewCommunity(){
 /* ---------- помощь ---------- */
 var HELP=[
  ['about',T_('Что умеет Imast?'),['что умеет','умее','можешь','функци','возможност','раздел','что есть','обзор','меню','what can','feature','section','overview','menu'],
-  T_('Imast — это CRM для жизни. В меню слева:\nПрошивка — уроки и цитаты учения.\nНаставник — разбор дня и вопросы (бета).\nПеро — вопросы дня и дневник.\nИнструменты — привычки, задачи и «Дни без».\nТренировки — программы и счётчик шагов.\nПрогресс — курс, мозаика и календарь.\nАвтопортрет — таймлайн вашего роста.\nСообщество и Огоньки — статьи авторов и валюта приложения.\nВнизу меню — настройки и эта помощь.'),''],
- ['learn',T_('Как учиться в «Прошивке»?'),['прошивк','урок','учени','обучен','экзамен','тест','цитат','учебн','learn','lesson','firmware','exam','quiz','quote','teaching'],
-  T_('В «Прошивке» вы проходите учение по программе. Вверху цитата дня, кнопка «простыми словами» объясняет её проще.\nНиже учебные блоки: прочитайте тезис и термины, затем «Проверить себя». Из 5 вопросов нужно ответить верно хотя бы на 4, тогда блок засчитан.\nУчение выбирается плашкой «stoic ▾» под логотипом. Сейчас доступен стоицизм, другие учения в дорожной карте.'),'quotes'],
+  T_('Imast — это CRM для жизни. Внизу пять разделов:\nУчение — уроки, экзамены и цитаты учения.\nПривычки — привычки, задачи и «Дни без».\nДневник — цитата дня, вопросы утром и вечером, записи и мозаика.\nПрогресс — курс и календарь дней.\nИстория — таймлайн вашего роста.\nКруглая кнопка справа внизу — наставник (бета). Вверху справа огоньки и шестерёнка: настройки и эта помощь.'),''],
+ ['learn',T_('Как учиться в «Учении»?'),['прошивк','урок','учени','обучен','экзамен','тест','цитат','учебн','learn','lesson','firmware','exam','quiz','quote','teaching'],
+  T_('В «Учении» вы проходите учение по программе: прочитайте тезис и термины блока, затем «Проверить себя». Из 5 вопросов нужно ответить верно хотя бы на 4, тогда блок засчитан.\nЦитата дня с кнопкой «простыми словами» — в «Дневнике», а в «Учении» можно открыть цитату на удачу.\nУчение выбирается плашкой «stoic ▾» под логотипом. Сейчас доступен стоицизм, другие учения в дорожной карте.'),'learn'],
  ['mentor',T_('Что умеет наставник?'),['наставник','марк','аврели','эпиктет','ии','нейросет','mentor','marcus','epictetus','ai'],
-  T_('Наставник появится в бета-версии. Марк Аврелий разберёт ваш день и ответит на вопросы, Эпиктет проверит знания по вашим же записям.\nНаставник читает записи только с вашего согласия.\nВ бете вопрос наставнику стоит 1 огонёк, недельный блок обучения с наставником — 25. В демо комментарии наставника заготовлены заранее.'),'mentor'],
+  T_('Наставник — круглая кнопка справа внизу, он появится в бета-версии. Марк Аврелий разберёт ваш день, ответит на вопросы и опишет ваш путь по записям, Эпиктет проверит знания по вашим же записям.\nНаставник читает записи только с вашего согласия.\nВ бете вопрос наставнику стоит 1 огонёк, недельный блок обучения с наставником — 25. В демо комментарии наставника заготовлены заранее.'),'mentor'],
  ['diary',T_('Как вести дневник и вопросы дня?'),['перо','дневник','запис','вопрос дня','утр','вечер','формат','journal','diary','entry','morning','evening','format'],
-  T_('В «Пере» три вопроса утром и три вечером, ответ в пару слов.\nУтро или вечер приложение выбирает само по времени. Выбрать вручную можно в настройках: «Время суток для проверки».\nНиже записи дня: выберите формат, например «суть, анализ, вывод», или пишите свободно. Первая запись за день открывает кубик мозаики.'),'diary'],
+  T_('В «Дневнике» сверху цитата дня, ниже три вопроса утром и три вечером, ответ в пару слов.\nУтро или вечер приложение выбирает само по времени. Выбрать вручную можно в настройках: «Время суток для проверки».\nНиже записи дня: выберите формат, например «суть, анализ, вывод», или пишите свободно. Первая запись за день открывает кубик мозаики, она внизу «Дневника».'),'diary'],
  ['habits',T_('Как добавить привычку?'),['привычк','отметит','дерев','расписан','habit','tree','check','schedule'],
-  T_('Инструменты → Привычки → «Добавить привычку». Укажите название, дни недели, дату начала и, по желанию, время.\nВ дни по расписанию нажимайте «Отметить сегодня»: каждая отметка добавляет дереву 20 см.\nКнопка ⋯ у привычки открывает её настройки: там можно изменить или удалить привычку.'),'habits:h'],
+  T_('Привычки → вкладка «Привычки» → «Добавить привычку». Укажите название, дни недели, дату начала и, по желанию, время.\nВ дни по расписанию нажимайте «Отметить сегодня»: каждая отметка добавляет дереву 20 см.\nКнопка ⋯ у привычки открывает её настройки: там можно изменить или удалить привычку.'),'habits:h'],
  ['tasks',T_('Как работает задачник?'),['задач','цел','шаг','доск','план','task','goal','step','board','plan'],
-  T_('Инструменты → Задачи. Поставьте цель, разбейте её на крупные блоки, а блоки на маленькие шаги с датами. Шаги в блоке выполняются по порядку.\nЗадачи можно смотреть доской или списком. Шаги на сегодня видны сверху, а каждый выполненный шаг добавляет дереву 20 см.'),'habits:t'],
+  T_('Привычки → вкладка «Задачи». Поставьте цель, разбейте её на крупные блоки, а блоки на маленькие шаги с датами. Шаги в блоке выполняются по порядку.\nЗадачи можно смотреть доской или списком. Шаги на сегодня видны сверху, а каждый выполненный шаг добавляет дереву 20 см.'),'habits:t'],
  ['abst',T_('Что такое «Дни без»?'),['дни без','курен','курит','курю','сигарет','алкогол','пить','пью','брос','отказ','срыв','тяг','тянет','воздерж','smok','cigar','alcohol','drink','quit','slip','urge','days without'],
-  T_('Инструменты → Дни без → «Начать отсчёт». Наставник спросит, от чего вы отказываетесь, сколько уходило в день, зачем вам это и с какого дня считать.\nКаждый день отмечайте «Сегодня без…» или «Был срыв». Срыв обнуляет только серию: все дни без и всё сэкономленное остаются.\nКнопка «Тянет» помогает пережить тягу. Прошлый день можно исправить нажатием в календаре.'),'habits:a'],
- ['train',T_('Как работают тренировки и шаги?'),['трениров','упражнен','программ','спорт','спин','шаги','шагов','шагомер','счетчик','train','workout','exercise','program','steps','pedometer'],
-  T_('В «Тренировках» есть программы: здоровая спина, сила, выносливость. Программа открывается за огоньки, упражнения отмечаются галочками.\nСчётчик шагов работает по датчику телефона в приложении для Android: нажмите «Включить счётчик шагов» и разрешите «Физическую активность».\nТренировки и шаги хранятся только на телефоне.'),'train'],
+  T_('Привычки → вкладка «Дни без» → «Начать отсчёт». Наставник спросит, от чего вы отказываетесь, сколько уходило в день, зачем вам это и с какого дня считать.\nКаждый день отмечайте «Сегодня без…» или «Был срыв». Срыв обнуляет только серию: все дни без и всё сэкономленное остаются.\nКнопка «Тянет» помогает пережить тягу. Прошлый день можно исправить нажатием в календаре.'),'habits:a'],
  ['progress',T_('Как считается прогресс?'),['прогресс','курс','график','свеч','акци','рекорд','тренд','очк','балл','progress','rate','chart','candle','record','trend','score'],
-  T_('«Прогресс» показывает ваш курс, как график акций. Каждое дело даёт +1: ответы утром и вечером, записи, отметки привычек, шаги задач, уроки, тренировки, дни без.\nЗа привычку или шаг задачи, которые вы запланировали и не отметили, −0,5, но не больше −2 за день.\nНа графике видны тренд и рекорд. Нажмите на свечу, чтобы увидеть, из чего она сложилась. Период: день, неделя или месяц.'),'progress:chart'],
+  T_('«Прогресс» показывает ваш курс, как график акций. Каждое дело даёт +1: ответы утром и вечером, записи, отметки привычек, шаги задач, уроки, дни без.\nЗа привычку или шаг задачи, которые вы запланировали и не отметили, −0,5, но не больше −2 за день.\nНа графике видны тренд и рекорд. Нажмите на свечу, чтобы увидеть, из чего она сложилась. Период: день, неделя или месяц.'),'progress:chart'],
  ['pause',T_('Как поставить паузу?'),['пауз','отпуск','болезн','болею','заболел','перерыв','pause','vacation','sick','break'],
   T_('Прогресс → График → «Поставить на паузу». На время болезни или отпуска свечи не рисуются и ничего не теряется, как выходные на бирже.\nЧтобы продолжить, нажмите «Вернуться из паузы».'),'progress:chart'],
  ['mosaic',T_('Что такое мозаика и календарь?'),['мозаик','портрет','кубик','календар','статистик','активност','откровен','mosaic','portrait','tile','calendar','stat'],
-  T_('Прогресс → Мозаика. Ответы утром и вечером и первая запись за день открывают кубики портрета, всего их 90.\nВкладка «Календарь» показывает, в какие дни вы писали и отмечали привычки, а ниже графики активности, интереса и откровения.'),'progress:mosaic'],
- ['portrait',T_('Что такое «Мой автопортрет»?'),['автопортрет','таймлайн','хронолог','рост','событ','дат','self-portrait','selfportrait','timeline','milestone','date'],
-  T_('«Автопортрет» собирает историю вашего роста. Отметки Imast появляются сами: первые ответы, серии по 7 и 30 дней, сданные уроки, выполненные задачи, тренировки, дни без.\nНажмите «Добавить дату», чтобы отметить важное событие: переезд, новую работу. Так наставник поймёт, что происходило в жизни, когда менялись ваши записи.\nТекст портрета от наставника появится в бета-версии.'),'portrait'],
+  T_('Мозаика — внизу «Дневника». Ответы утром и вечером и первая запись за день открывают кубики портрета, всего их 90.\nКалендарь дней — в «Прогрессе», вкладка «Календарь»: в какие дни вы писали и отмечали привычки, а ниже графики активности, интереса и откровения.'),'diary'],
+ ['portrait',T_('Что такое «История»?'),['истори','автопортрет','таймлайн','хронолог','рост','событ','дат','history','self-portrait','selfportrait','timeline','milestone','date'],
+  T_('«История» собирает таймлайн вашего роста. Отметки Imast появляются сами: первые ответы, серии по 7 и 30 дней, сданные уроки, выполненные задачи, дни без.\nНажмите «Добавить дату», чтобы отметить важное событие: переезд, новую работу. Так наставник поймёт, что происходило в жизни, когда менялись ваши записи.\nПортрет от наставника появится в бета-версии, его откроет круглая кнопка наставника.'),'history'],
  ['fire',T_('Что такое огоньки?'),['огон','огоньк','валют','деньг','оплат','подписк','цен','купит','spark','currency','pay','price','subscription','cost','buy'],
-  T_('Огоньки — валюта Imast, отсылка к огню Прометея. В бете их можно будет купить: месячный набор $8 за 100 огоньков или разовый $10 за 100.\nОни тратятся на недельный блок обучения с экзаменом (15), блок с наставником (25), отдельный вопрос наставнику (1) и программы тренировок (10–15).\nДневник, привычки, задачи, дни без, мозаика и прогресс бесплатны. Сейчас баланс демонстрационный.'),'fire'],
+  T_('Огоньки — валюта Imast, отсылка к огню Прометея. Баланс виден вверху справа. В бете их можно будет купить: месячный набор $8 за 100 огоньков или разовый $10 за 100.\nОни тратятся на недельный блок обучения с экзаменом (15), блок с наставником (25) и отдельный вопрос наставнику (1).\nДневник, привычки, задачи, дни без, мозаика и прогресс бесплатны. Сейчас баланс демонстрационный.'),'fire'],
  ['community',T_('Что будет в сообществе?'),['сообществ','стать','статей','лекци','автор','специалист','community','article','lecture','author'],
   T_('«Сообщество» появится позже: статьи и лекции авторов и специалистов. Авторы будут получать за них огоньки.'),'community'],
+ ['start',T_('Какой раздел открывается первым?'),['старт','открыва','первым','первый экран','запуск','start','launch','open first','first screen'],
+  T_('До 12:00 и после 19:00 Imast открывается на «Дневнике», днём — на «Привычках». Часы меняются в настройках: «Стартовый экран».'),'settings'],
  ['backup',T_('Как сохранить резервную копию?'),['копи','резерв','бэкап','сохранит','перенес','новый телефон','восстанов','потер','backup','restore','transfer','export','import','new phone','lose'],
   T_('Настройки → «Сохранить резервную копию». Приложение покажет текст копии: скопируйте его и сохраните, например, в «Избранном» Telegram.\nЧтобы вернуть данные на новом телефоне или после переустановки, откройте Настройки → «Вставить копию текстом» или «Восстановить из файла копии».\nДелайте копию хотя бы раз в неделю: все данные хранятся только на телефоне.'),'settings'],
  ['update',T_('Как обновить приложение без потери данных?'),['обнов','апк','apk','верси','установ','update','version','install'],
@@ -1099,7 +1120,7 @@ function hlAnswer(q){var n=hlNorm(q);
   var r=hlFind(q);
   if(r.best)return {id:r.best[0],t:r.best[3],go:r.best[4],alt:r.alt};
   return {id:'none',t:T_('Точного ответа я пока не нашёл. Попробуйте спросить по-другому или выберите тему ниже.'),alt:(r.alt.length?r.alt:HELP_START.slice(0,4).map(hlTopic))};}
-function hlGoLabel(g){var r=g.split(':')[0],m=MENU.filter(function(x){return x!=='-'&&x[0]===r;})[0];return m?m[1]:'';}
+function hlGoLabel(g){return routeLabel(g.split(':')[0]);}
 function hlAsk(q,pre){var a;if(pre)a=pre;else{q=String(q||'').trim().slice(0,200);if(!q)return;a=hlAnswer(q);}
   viewHelp.msgs.push({id:a.id||'',u:pre?pre.u:q,a:a.t,go:a.go||'',alt:(a.alt||[]).map(function(h){return h[0];})});
   if(viewHelp.msgs.length>20)viewHelp.msgs.shift();render();
@@ -1138,7 +1159,7 @@ function repInfo(){var ni=null;try{if(NATIVE&&NATIVE.deviceInfo)ni=JSON.parse(NA
 function reportSheet(){var rows=repInfo();
   return '<div class="sheet" role="dialog" aria-modal="true" aria-label="'+T_('Сообщить о проблеме')+'"><h2>'+T_('Сообщить о проблеме')+'</h2>'+
    '<p class="small muted">'+T_('Опишите, что вы нажимали и что пошло не так. Скриншот можно отправить в чат отдельно.')+'</p>'+
-   '<div class="form"><label class="small" for="reptext">'+T_('Что случилось?')+'</label><textarea id="reptext" rows="4" maxlength="2000" placeholder="'+T_('Например: открыл «Прошивку», текст наезжает на карточки')+'"></textarea></div>'+
+   '<div class="form"><label class="small" for="reptext">'+T_('Что случилось?')+'</label><textarea id="reptext" rows="4" maxlength="2000" placeholder="'+T_('Например: открыл «Учение», текст наезжает на карточки')+'"></textarea></div>'+
    '<div class="card" style="margin:0"><h3>'+T_('Imast приложит')+'</h3><ul class="plain small">'+rows.map(function(r){return '<li><span class="muted">'+esc(r[0])+':</span> '+esc(r[1])+'</li>';}).join('')+'</ul>'+
    '<p class="muted small">'+T_('Ваши записи, привычки и задачи в отчёт не попадают.')+'</p></div>'+
    '<button class="btn primary" data-act="repsend">'+T_('Отправить в Telegram')+'</button>'+
@@ -1290,9 +1311,6 @@ function autoEvents(){var out=[],keys=Object.keys(S.days||{}).sort();
   LEARN.forEach(function(b){var st=S.learn&&S.learn[b.id];if(st&&st.passed&&st.date)add(st.date,T_('Сдан урок ')+QO+b.title+QC);});
   (S.tasks||[]).forEach(function(t){var ok=true,last='',n=0;(t.blocks||[]).forEach(function(b){(b.steps||[]).forEach(function(s){n++;if(!s.done)ok=false;else if((s.doneDate||'')>last)last=s.doneDate||'';});});
     if(ok&&n&&last)add(last,T_('Выполнена задача ')+QO+t.title+QC);});
-  var lg=fitOf().log.slice().sort(function(a,b){return a.d<b.d?-1:a.d>b.d?1:0;});
-  if(lg.length){var pg=progOf(lg[0].p);add(lg[0].d,T_('Первая тренировка'),pg?pg.name:'');}
-  if(lg.length>=10)add(lg[9].d,T_('10 тренировок'));
   abOf().forEach(function(a){var nmx=abName(a),run=0,prev=null,hit={},cum=0,ph={};add(a.start,T_('Начат отсчёт: дни без ')+nmx,a.why||'');
     Object.keys(a.marks||{}).sort().forEach(function(d){if(a.marks[d]!=='ok'){run=0;prev=null;return;}run=(prev&&daysBetween(prev,d)===1)?run+1:1;prev=d;cum++;
       [7,30,100,365].forEach(function(n){if(run===n&&!hit[n]){hit[n]=1;add(d,n+' '+plural(n,T_('день'),T_('дня'),T_('дней'))+T_(' без ')+nmx,n===30?T_('Эпиктет советовал продержаться тридцать дней'):'');}});
@@ -1309,16 +1327,13 @@ function viewPortrait(){var f=viewPortrait.f||'all',mine=lifeOf(),auto=autoEvent
     var inner='<span class="tl-d">'+esc(fmtDate(x.d))+(x.me?'':' · Imast')+'</span><b>'+esc(x.t)+'</b>'+(x.n?'<span class="tl-n">'+esc(x.n)+'</span>':'');
     tl+=x.me?'<li class="tl-i me"><i></i><button class="tl-b" data-act="lifeedit" data-v="'+esc(x.id)+'" aria-label="'+esc(T_('Изменить дату: ')+x.t)+'">'+inner+'</button></li>':'<li class="tl-i"><i></i>'+inner+'</li>';});
   var empty=f==='me'?T_('Своих дат пока нет. Добавьте первую: с какого события начался ваш путь?'):T_('Таймлайн начнётся с первого действия в Imast или с даты, которую вы добавите.');
-  return '<h2>'+T_('Мой автопортрет')+'</h2>'+
+  return '<h2>'+T_('История')+'</h2>'+
    '<div class="card"><p>'+T_('История вашего роста: важные даты жизни и то, что вы прошли в Imast.')+'</p>'+
     '<div class="week"><div><b>'+pd+'</b><span>'+T_('дней практики')+'</span></div><div><b>'+en+'</b><span>'+T_('записей в дневнике')+'</span></div><div><b>'+learnCount()+'</b><span>'+T_('сдано уроков')+'</span></div><div><b>'+mine.length+'</b><span>'+T_('ваших дат')+'</span></div></div></div>'+
    '<div class="card"><h3>'+T_('Таймлайн')+'</h3><p class="muted small">'+T_('Переезд, новая работа, утрата, встреча, болезнь, важное решение. Даты помогают наставнику понять, что происходило в жизни, когда менялись ваши записи.')+'</p>'+
     '<button class="btn primary" data-act="lifeadd">'+T_('Добавить дату')+'</button>'+seg+
     '<div class="legend"><span><i></i>'+T_('ваши даты')+'</span><span><i style="background:var(--surface);border:2px solid var(--ok);box-sizing:border-box"></i>'+T_('отметки Imast')+'</span></div>'+
-    (list.length?'<ol class="tl">'+tl+'</ol>':'<p class="muted small">'+empty+'</p>')+'</div>'+
-   '<div class="card"><div class="head-row"><h3>'+T_('Портрет от наставника')+'</h3><span class="soon gold">'+T_('бета')+'</span></div>'+
-    '<p>'+T_('Наставник прочтёт таймлайн, дневник и данные Imast и опишет, чего вы достигли и как менялись: что тревожило раньше и с чем вы справляетесь теперь.')+'</p>'+
-    '<p class="muted small">'+T_('Появится в бета-версии. Наставник прочтёт записи только с вашего согласия. Сейчас всё хранится только на этом телефоне.')+'</p></div>';}
+    (list.length?'<ol class="tl">'+tl+'</ol>':'<p class="muted small">'+empty+'</p>')+'</div>';}
 viewPortrait.f='all';
 function lifeSheet(){var e=modal.life||{},nw=!e.id;
   return '<div class="sheet" role="dialog" aria-modal="true" aria-label="'+T_('Дата в таймлайне')+'"><h2>'+(nw?T_('Новая дата'):T_('Изменить дату'))+'</h2>'+
@@ -1330,87 +1345,7 @@ function lifeSheet(){var e=modal.life||{},nw=!e.id;
    (nw?'':'<button class="btn ghost" data-act="lifedel">'+(e.delAsk?T_('Точно удалить дату?'):T_('Удалить дату'))+'</button>')+'</div>';}
 function lifeRead(){var lm=modal.life;if(!lm)return;var a=$('#lf_d'),b=$('#lf_t'),c=$('#lf_n');if(a)lm.d=a.value;if(b)lm.t=b.value;if(c)lm.n=c.value;}
 
-/* ---------- тренировки ---------- */
-var PROGS=[
- {id:'back',kind:T_('Здоровье'),name:T_('Здоровая спина и осанка'),min:12,price:10,
-  intro:T_('Мягкие упражнения на мышцы спины, пресса и ягодиц. Подходит для начала и для тех, кто много сидит.'),
-  warn:T_('Двигайтесь медленно и без боли. При сколиозе, грыже или боли в спине сначала посоветуйтесь с врачом: программу при сколиозе подбирает специалист.'),
-  ex:[[T_('Кошка-корова'),T_('10 раз'),T_('На четвереньках медленно прогибайте и округляйте спину вместе с дыханием.')],
-      [T_('Птица-собака'),T_('8 раз на сторону'),T_('На четвереньках вытяните противоположные руку и ногу, задержитесь на 2 секунды.')],
-      [T_('Мёртвый жук'),T_('8 раз на сторону'),T_('Лёжа на спине, поясница прижата к полу. Медленно опускайте противоположные руку и ногу.')],
-      [T_('Ягодичный мост'),T_('12 раз'),T_('Лёжа на спине поднимайте таз, напрягая ягодицы, без прогиба в пояснице.')],
-      [T_('Боковая планка с колен'),T_('20 секунд на сторону'),T_('Корпус держите ровной линией от головы до колен.')],
-      [T_('Ангел у стены'),T_('10 раз'),T_('Затылок, лопатки и таз у стены. Медленно поднимайте и опускайте руки вдоль стены.')]]},
- {id:'str',kind:T_('Сила'),name:T_('Сила'),min:20,price:15,
-  intro:T_('Три круга упражнений с собственным весом. Между кругами отдых 1 минута.'),
-  warn:T_('Начните с лёгкого варианта и добавляйте повторы, когда техника станет уверенной.'),
-  ex:[[T_('Приседания'),T_('12 раз × 3 круга'),T_('Стопы на ширине плеч, колени смотрят туда же, куда носки.')],
-      [T_('Отжимания'),T_('8–12 раз × 3'),T_('Можно с колен или от стола. Корпус прямой.')],
-      [T_('Выпады назад'),T_('8 на ногу × 3'),T_('Шаг назад, колено почти касается пола, корпус ровный.')],
-      [T_('Супермен'),T_('10 раз × 3'),T_('Лёжа на животе приподнимите руки и ноги, задержитесь на 2 секунды.')],
-      [T_('Планка'),T_('30 секунд × 3'),T_('На предплечьях, без провиса в пояснице.')],
-      [T_('Мост на одной ноге'),T_('8 на ногу × 3'),T_('Как ягодичный мост, но вторая нога вытянута.')]]},
- {id:'end',kind:T_('Выносливость'),name:T_('Выносливость'),min:15,price:15,
-  intro:T_('Интервалы: 30 секунд работы, 30 секунд отдыха. Каждое упражнение два раза.'),
-  warn:T_('Если кружится голова, давит в груди или не хватает воздуха, остановитесь. При болезнях сердца сначала спросите врача.'),
-  ex:[[T_('Разминка: шаг на месте'),T_('2 минуты'),T_('Плавно разгоните дыхание и разомните плечи.')],
-      [T_('Высокие колени'),'30/30 × 2',T_('Бег на месте, колени к поясу.')],
-      [T_('Прыжки «ноги вместе — врозь»'),'30/30 × 2',T_('Можно без прыжка: шаг в сторону и руки вверх.')],
-      [T_('Скалолаз'),'30/30 × 2',T_('В упоре лёжа по очереди подтягивайте колени к груди.')],
-      [T_('Приседания в темпе'),'30/30 × 2',T_('Быстро, но без потери техники.')],
-      [T_('Заминка: ходьба и растяжка'),T_('3 минуты'),T_('Восстановите дыхание, потяните ноги и спину.')]]}];
-function fitOf(){if(!S.fit||typeof S.fit!=='object')S.fit={};var f=S.fit;if(!f.owned)f.owned={};if(!Array.isArray(f.log))f.log=[];if(!f.goal)f.goal=6000;if(!f.steps)f.steps={};return f;}
-function progOf(id){return PROGS.filter(function(p){return p.id===id;})[0]||null;}
-function stepsState(){
-  if(!NATIVE)return 'web';
-  if(!NATIVE.stepsAvailable)return 'old';
-  try{if(!NATIVE.stepsAvailable())return 'none';if(!NATIVE.hasPermission('activity'))return 'perm';}catch(e){return 'old';}
-  return 'on';}
-function stepsSync(){var f=fitOf();if(stepsState()!=='on')return;
-  try{var h=JSON.parse(NATIVE.stepsHistory(60)||'{}');for(var k in h)f.steps[k]=h[k];f.steps[today()]=NATIVE.steps();}catch(e){}}
-function viewTrain(){
-  var f=fitOf();
-  if(viewTrain.open)return trainProgram(progOf(viewTrain.open));
-  stepsSync();
-  var st=stepsState(),stp=f.steps[today()]||0,pct=Math.min(100,stp/f.goal*100),stepsCard;
-  if(st==='on')stepsCard=T_('<div class="card"><h3>Шаги сегодня</h3><div class="row" style="justify-content:space-between;align-items:baseline"><span class="stepsbig" id="stepsNow">')+stp.toLocaleString(LOC)+T_('</span><span class="muted small">цель ')+f.goal.toLocaleString(LOC)+'</span></div><div class="bar"><i id="stepsBar" style="width:'+pct+'%"></i></div>'+
-     '<p class="small">'+(stp>=f.goal?T_('Цель дня выполнена: +1 на графике прогресса.'):T_('Дойдёте до цели — получите +1 на графике прогресса.'))+'</p>'+
-     '<div class="row">'+[4000,6000,8000,10000].map(function(g){return '<button class="chipbtn" data-act="sgoal" data-v="'+g+'" aria-pressed="'+(f.goal===g)+'">'+(g/1000)+T_(' тыс.</button>');}).join('')+'</div></div>';
-  else if(st==='perm')stepsCard=T_('<div class="card"><h3>Шаги</h3><p class="small">Imast может считать шаги по датчику телефона. Для этого Android попросит разрешение «Физическая активность».</p><button class="btn primary" data-act="stepson">Включить счётчик шагов</button><p class="muted small">Шаги хранятся только на телефоне, отдельно от дневника.</p></div>');
-  else if(st==='old')stepsCard=T_('<div class="card"><h3>Шаги</h3><p class="small">Счётчик шагов есть в приложении версии 1.7 и новее. Скачайте свежий APK и установите поверх этого.</p></div>');
-  else if(st==='none')stepsCard=T_('<div class="card"><h3>Шаги</h3><p class="small">На этом телефоне нет датчика шагов.</p></div>');
-  else stepsCard=T_('<div class="card"><h3>Шаги</h3><p class="small">Шаги считает датчик телефона в приложении Imast для Android. В веб-версии их нет.</p></div>');
-  var wk=0,i;for(i=0;i<7;i++){var dd=ymd(addDays(new Date(),-i));f.log.forEach(function(l){if(l.d===dd)wk++;});}
-  var progs=PROGS.map(function(p,idx){var own=!!f.owned[p.id];
-    return '<button class="card prog" data-act="popen" data-v="'+p.id+'"><span class="top"><span><span class="kind">'+p.kind+' · '+p.min+T_(' мин</span><br><span class="nm">')+esc(p.name)+'</span></span>'+
-      (own?T_('<span class="state ok">Ваша</span>'):'<span class="price">'+fireIco()+p.price+'</span>')+'</span><span class="muted small">'+esc(p.intro)+'</span></button>';}).join('');
-  var log=f.log.slice(0,5).map(function(l){var p=progOf(l.p);return '<div><span>'+fmtDate(l.d)+' · '+esc(p?p.name:T_('Тренировка'))+'</span><b>'+l.n+T_(' из ')+l.of+'</b></div>';}).join('');
-  return T_('<h2>Тренировки</h2>')+stepsCard+
-   T_('<div style="display:flex;flex-direction:column;gap:10px"><h3>Программы · пример для демо</h3>')+progs+'</div>'+
-   T_('<div class="card"><h3>Журнал · за 7 дней: ')+wk+'</h3>'+(log?'<div class="loglist">'+log+'</div>':T_('<p class="muted small">Пока пусто. Выберите программу и проведите первую тренировку: каждая даёт +1 на графике.</p>'))+'</div>'+
-   T_('<div class="card"><h3>Тренер</h3><span class="soon" style="align-self:flex-start">в дорожной карте</span><p class="small">Ваш тренер сможет присылать программу за огоньки и получать отчёт за день. Только если вы сами это разрешите.</p><p class="muted small">Данные тренировок хранятся отдельно от дневника и только на телефоне.</p></div>');
-}
-/* живое обновление шагов, пока открыт раздел */
-function stepsTick(){clearTimeout(stepsTick.t);if(route()!=='train'||viewTrain.open||stepsState()!=='on')return;
-  stepsTick.t=setTimeout(function(){var el=$('#stepsNow');if(!el)return;var f=fitOf(),v=0;try{v=NATIVE.steps();}catch(e){}
-    var was=f.steps[today()]||0;if(v!==was){f.steps[today()]=v;save();}el.textContent=v.toLocaleString(LOC);
-    var b=$('#stepsBar');if(b)b.style.width=Math.min(100,v/f.goal*100)+'%';if(was<f.goal&&v>=f.goal){render();toast(T_('Цель по шагам выполнена: +1 на графике'));return;}stepsTick();},2500);}
-function trainProgram(p){if(!p){viewTrain.open=null;return viewTrain();}
-  var f=fitOf(),own=!!f.owned[p.id],run=viewTrain.run&&viewTrain.run.id===p.id?viewTrain.run:null,nd=run?Object.keys(run.done).length:0;
-  var rows=p.ex.map(function(x,i){var on=run&&run.done[i];
-    return '<div class="exrow">'+(run?'<button class="chk" data-act="exchk" data-v="'+i+'" aria-pressed="'+!!on+'" aria-label="'+esc(x[0])+'">'+(on?'✓':'')+'</button>':'<span class="chk" style="display:grid;place-items:center;color:var(--gold-ink);border-style:dashed">'+(i+1)+'</span>')+
-     '<span class="t"><b>'+esc(x[0])+'</b><span class="dose">'+esc(x[1])+'</span><span class="muted small">'+esc(x[2])+'</span></span></div>';}).join('');
-  var act;
-  if(!own)act='<button class="btn primary" data-act="pbuy" data-v="'+p.id+T_('">Купить за ')+p.price+T_(' огоньков</button><p class="muted small">На балансе ')+fireOf().bal+T_(' демо-огоньков.</p>');
-  else if(!run)act=T_('<button class="btn primary" data-act="pstart">Начать тренировку</button>');
-  else act='<button class="btn primary" data-act="pfinish"'+(nd?'':' disabled')+T_('>Завершить: ')+nd+T_(' из ')+p.ex.length+T_('</button><button class="btn ghost" data-act="pstop">Отменить</button>');
-  return T_('<button class="linkbtn" style="align-self:flex-start;padding-left:0" data-act="pback">← Все программы</button>')+
-   '<span class="fmtname">'+p.kind+' · '+p.min+T_(' мин</span><h2>')+esc(p.name)+'</h2>'+
-   '<div class="card"><p>'+esc(p.intro)+'</p><p class="warnbox">'+esc(p.warn)+'</p></div>'+
-   '<div class="card"><h3>'+(run?T_('Отмечайте выполненное'):T_('Упражнения'))+'</h3><div>'+rows+'</div></div>'+act;
-}
-
-/* ---------- прогресс: график как у акций ---------- */
+/* ---------- пауза и курс прогресса ---------- */
 function inPause(ds){return (S.pauses||[]).some(function(p){return ds>=p.from&&(!p.to||ds<=p.to);});}
 function pauseNow(){var ps=S.pauses||[];return ps.length&&!ps[ps.length-1].to?ps[ps.length-1]:null;}
 /* +1 за действие, −0,5 за пропущенную запланированную привычку или шаг, не больше −2 за день */
@@ -1423,9 +1358,7 @@ function scoreIndex(){
     if(s.done&&s.doneDate)A(s.doneDate,'plus');
     if(!t.sample&&s.date&&s.date<td&&!(s.done&&s.doneDate&&s.doneDate<=s.date))A(s.date,'miss');});});});
   LEARN.forEach(function(b){var st=S.learn[b.id];if(st&&st.passed&&st.date)A(st.date,'plus');});
-  var f=fitOf();f.log.forEach(function(l){A(l.d,'plus');});
   abOf().forEach(function(a){for(var ad in (a.marks||{}))if(a.marks[ad]==='ok')A(ad,'plus');});
-  for(var sd in f.steps)if(f.steps[sd]>=f.goal)A(sd,'plus');
   return idx;}
 function habitMisses(ds){var n=0,w=wd(parse(ds));S.habits.forEach(function(h){if(!h.checks[ds]&&ds>=h.start&&h.days.indexOf(w)>=0)n++;});return n;}
 function daySeries(){
@@ -1468,8 +1401,8 @@ function candleChart(s,tf,pick){
 function chgHTML(dv,label){var cls=dv>0?'up':dv<0?'down':'flat',sg=dv>0?'▲ +':dv<0?'▼ −':'■ ';return '<span class="chg '+cls+'">'+sg+num(Math.abs(dv))+' '+label+'</span>';}
 function viewProgress(){
   var tab=viewProgress.tab||'chart';
-  var seg=T_('<div class="seg s3" style="grid-template-columns:repeat(3,1fr)" role="group" aria-label="Раздел прогресса">')+[['chart',T_('График')],['mosaic',T_('Мозаика')],['cal',T_('Календарь')]].map(function(x){return '<button data-act="ptab" data-v="'+x[0]+'" aria-pressed="'+(tab===x[0])+'">'+x[1]+'</button>';}).join('')+'</div>';
-  if(tab==='mosaic')return T_('<h2>Прогресс</h2>')+seg+viewMosaic().replace(/^<h2>[^<]*<\/h2>/,'');
+  if(tab!=='cal')tab='chart';
+  var seg=T_('<div class="seg" style="grid-template-columns:1fr 1fr" role="group" aria-label="Раздел прогресса">')+[['chart',T_('График')],['cal',T_('Календарь')]].map(function(x){return '<button data-act="ptab" data-v="'+x[0]+'" aria-pressed="'+(tab===x[0])+'">'+x[1]+'</button>';}).join('')+'</div>';
   if(tab==='cal')return T_('<h2>Прогресс</h2>')+seg+viewStats().replace(/^<h2>[^<]*<\/h2>/,'');
   var tf=viewProgress.tf||'d',ds=daySeries(),s=groupSeries(ds,tf),last=s[s.length-1],prev=s.length>1?s[s.length-2].c:0,pz=pauseNow();
   var any=ds.some(function(x){return x.plus>0;});
@@ -1488,34 +1421,40 @@ function viewProgress(){
    T_('<div class="legend"><span><i style="background:var(--ok);border-radius:2px"></i>рост</span><span><i style="background:var(--warn);border-radius:2px"></i>падение</span><span><i style="background:var(--gold);height:2px;border-radius:0;width:14px"></i>тренд ')+({d:T_('7 дней'),w:T_('4 недели'),m:T_('3 месяца')}[tf])+'</span></div></div>'+
    T_('<div class="card"><h3>Последние 7 дней</h3><div class="week"><div><b>')+acts+T_('</b><span>действий</span></div><div><b>')+miss+T_('</b><span>пропусков</span></div><div><b>')+(weekDelta>=0?'+':'−')+num(Math.abs(weekDelta))+T_('</b><span>изменение курса</span></div><div><b>')+streak+'</b><span>'+plural(streak,T_('день'),T_('дня'),T_('дней'))+T_(' роста подряд</span></div></div>')+
      (best&&best.plus?T_('<p class="small">Лучший день: <b>')+fmtDate(best.d)+'</b>, +'+best.plus+'.</p>':'')+'</div>'+
-   T_('<div class="card"><h3>Как считается</h3><div class="rules"><div><i class="up">+1</i><span>за каждое действие: вопросы утра и вечера, запись, отметка привычки, шаг задачи, урок, тренировка, цель по шагам</span></div>')+
+   T_('<div class="card"><h3>Как считается</h3><div class="rules"><div><i class="up">+1</i><span>за каждое действие: вопросы утра и вечера, запись, отметка привычки, шаг задачи, урок, день без</span></div>')+
      T_('<div><i class="down">−0,5</i><span>за привычку или шаг задачи, которые вы сами запланировали на день и не отметили</span></div><div><i class="down">−2</i><span>больше за день не падает, как стоп-лосс</span></div><div><i class="mut">‖</i><span>пауза на болезнь или отпуск: свечи не рисуются</span></div></div>')+
      (pz?'':T_('<button class="btn" data-act="pauseon">Поставить на паузу</button>'))+'</div>';}
 viewProgress.tab='chart';viewProgress.tf='d';viewProgress.pick=null;
 
 /* ---------- отрисовка ---------- */
-function renderTabs(){renderMenu();}
+function renderTabs(){renderNav();}
 function render(){
   var r=route(),v=$('#view');
-  v.innerHTML=({quotes:viewLearn,mentor:viewMentor,diary:viewDiary,habits:viewHabits,train:viewTrain,progress:viewProgress,portrait:viewPortrait,community:viewCommunity,fire:viewFire,help:viewHelp})[r]();
-  $('#chipPhase').textContent=phase()==='m'?T_('Утро'):T_('Вечер');
+  v.innerHTML=({learn:viewLearn,mentor:viewMentor,diary:viewDiary,habits:viewHabits,progress:viewProgress,history:viewPortrait,community:viewCommunity,fire:viewFire,help:viewHelp})[r]();
+  var fb=$('#fireBtn');if(fb){var bal=fireOf().bal;fb.innerHTML=fireIco()+'<b>'+bal+'</b>';fb.setAttribute('aria-label',T_('Огоньки: ')+bal);fb.setAttribute('aria-current',r==='fire'?'page':'false');}
+  var fab=$('#fab');if(fab)fab.hidden=r==='mentor';
   $('#chipSample').hidden=!S.sample;
   renderTabs();
   if(r==='habits'&&viewHabits.tab==='t'&&viewTasks.mode!=='list')boardAfterRender();
   if(S.welcome&&!$('#modal').firstChild&&!locked)modal('welcome');
-  stepsTick();
   fitText();
 }
 /* Крупный системный шрифт (Honor, Samsung и др.): если надпись не влезает, она слегка уменьшается, а не наезжает на соседей */
 function fitText(){try{
-  var els=document.querySelectorAll('.seg button,.brand-btn');
+  /* шапка: если логотипу тесно, сначала уменьшаются «Пример» и огоньки справа */
+  var bb=document.querySelector('.brand-btn'),hc=document.querySelectorAll('.chips .chip,.firebtn'),hk=1,hf=[],q;
+  for(q=0;q<hc.length;q++)hc[q].style.fontSize='';
+  if(bb){var bt=bb.querySelectorAll('.brand,.brand small');for(q=0;q<bt.length;q++)bt[q].style.fontSize='';
+    for(q=0;q<hc.length;q++)hf.push(parseFloat(getComputedStyle(hc[q]).fontSize));
+    while(bb.scrollWidth>bb.clientWidth+1&&hk>0.72){hk-=0.07;for(q=0;q<hc.length;q++)hc[q].style.fontSize=(hf[q]*hk).toFixed(1)+'px';}}
+  var els=document.querySelectorAll('.seg button,.brand-btn,.tab');
   for(var i=0;i<els.length;i++){
-    var el=els[i],isB=el.classList.contains('brand-btn'),ts=isB?el.querySelectorAll('.brand,.brand small'):[el];
+    var el=els[i],isB=el.classList.contains('brand-btn'),isT=el.classList.contains('tab'),ts=isB?el.querySelectorAll('.brand,.brand small'):isT?el.querySelectorAll('.lb'):[el];
     if(!ts.length)continue;
     var fs=[],k=1,j;
     for(j=0;j<ts.length;j++){ts[j].style.fontSize='';}
     for(j=0;j<ts.length;j++){fs.push(parseFloat(getComputedStyle(ts[j]).fontSize));}
-    while(el.scrollWidth>el.clientWidth+1&&k>(isB?0.62:0.7)){k-=0.06;for(j=0;j<ts.length;j++)ts[j].style.fontSize=(fs[j]*k).toFixed(1)+'px';}
+    while(el.scrollWidth>el.clientWidth+1&&k>(isB?0.62:isT?0.6:0.7)){k-=0.06;for(j=0;j<ts.length;j++)ts[j].style.fontSize=(fs[j]*k).toFixed(1)+'px';}
   }
 }catch(e){}}
 window.addEventListener('resize',function(){clearTimeout(fitText.t);fitText.t=setTimeout(fitText,150);});
@@ -1523,7 +1462,7 @@ function closeModal(){$('#modal').innerHTML='';}
 function modal(kind){
   var h='';
   if(kind==='welcome'){
-    h=T_('<div class="sheet" role="dialog" aria-modal="true" aria-label="Добро пожаловать"><h2>Imast</h2><p class="caption">')+esc(splashPhrase())+T_('</p><p class="muted small">Демо: вопросы дня, дневник, задачник, привычки, тренировки и график прогресса. Все разделы — в меню ☰ слева вверху.</p>')+
+    h=T_('<div class="sheet" role="dialog" aria-modal="true" aria-label="Добро пожаловать"><h2>Imast</h2><p class="caption">')+esc(splashPhrase())+T_('</p><p class="muted small">Демо: вопросы дня, дневник, задачник, привычки и график прогресса. Все разделы — на панели внизу экрана.</p>')+
      T_('<ul class="plain"><li>Данные хранятся только в этом браузере, ничего не отправляется.</li><li>Комментарии наставника заготовлены заранее.</li>')+(NATIVE?T_('<li>Напоминания, будильник и календарь работают по-настоящему.</li>'):T_('<li>Будильники в демо имитируются.</li>'))+'</ul>'+
      T_('<button class="btn primary" data-act="sample">Посмотреть с примером за 3 недели</button><button class="btn" data-act="fresh">Начать с нуля</button><button class="btn" data-act="pasteopen">Восстановить из копии</button>')+'<button class="linkbtn" data-act="lang" data-v="'+(LANG==='ru'?'en':'ru')+'">'+(LANG==='ru'?'English version':'Русская версия')+'</button></div>';
   }else if(kind==='settings'){
@@ -1533,6 +1472,9 @@ function modal(kind){
      T_('<div class="card" style="margin:0"><h3>Вход</h3><div class="switch"><span>Код из 4 цифр при каждом открытии</span><button class="chipbtn" data-act="pin" aria-pressed="')+!!(S.pin&&S.pin.h)+'">'+(S.pin&&S.pin.h?T_('Включено'):T_('Выключено'))+'</button></div>'+
        (S.pin&&S.pin.h?T_('<button class="btn ghost" data-act="pinchange">Изменить код</button>'):'')+
        T_('<p class="muted small">Если включён отпечаток, код остаётся запасным способом входа. Забытый код восстановить нельзя: останется сбросить приложение и вернуть записи из файла копии.</p></div>')+
+     T_('<div class="card" style="margin:0"><h3>Стартовый экран</h3><p class="muted small">Утром и вечером Imast открывается на «Дневнике», днём — на «Привычках».</p>')+
+       T_('<label for="saT">«Привычки» с<input type="time" id="saT" value="')+startA()+'"></label>'+
+       T_('<label for="sbT">«Дневник» снова с<input type="time" id="sbT" value="')+startB()+'"></label></div>'+
      T_('<p class="muted small">Последняя резервная копия: ')+(S.lastBackup?S.lastBackup.split('-').reverse().join('.'):T_('ещё не сохранялась'))+'.</p>'+
      T_('<div><div class="muted small" style="margin-bottom:6px">Время суток для проверки</div><div class="seg" style="grid-template-columns:repeat(3,1fr)">')+
        [['auto',T_('Авто')],['m',T_('Утро')],['e',T_('Вечер')]].map(function(x){return '<button data-act="tm" data-v="'+x[0]+'" aria-pressed="'+(S.timeMode===x[0])+'">'+x[1]+'</button>';}).join('')+'</div></div>'+
@@ -1549,6 +1491,7 @@ function modal(kind){
      T_('<label class="btn" for="importf" style="text-align:center">Восстановить из файла копии<input type="file" id="importf" accept=".txt,.json,text/plain,application/json" hidden></label>')+
      T_('<button class="btn" data-act="pasteopen">Вставить копию текстом</button>')+
      T_('<button class="btn" data-act="sample">Загрузить пример за 3 недели</button>')+
+     T_('<button class="btn" data-act="gohelp">Помощь ИИ</button>')+
      '<button class="btn" data-act="report">'+T_('Сообщить о проблеме')+'</button>'+
      '<button class="btn" data-act="erase">'+(modal.erase?T_('Точно стереть всё?'):T_('Стереть все данные'))+'</button>'+
      T_('<button class="btn primary" data-act="close">Закрыть</button></div>');
@@ -1596,6 +1539,7 @@ function modal(kind){
   $('#modal').innerHTML='<div class="overlay"'+((kind==='lock'||(kind==='forgot'&&locked))?' style="background:#0E1526;align-items:center"':'')+'>'+h+'</div>';
   if(kind==='life'){var lt=$('#lf_t');if(lt&&!lt.value)lt.focus();else{var lb=$('#modal .btn');if(lb)lb.focus();}}
   else if(kind!=='tedit'){var b=$('#modal .btn,#modal .keypad button');if(b)b.focus();}
+  fitText();
 }
 
 /* ---------- пример данных ---------- */
@@ -1628,8 +1572,6 @@ function seed(){
     if(r(10)<7)h2.checks[ds]=true;}
   [6,13].forEach(function(n){var bd=ymd(addDays(new Date(),-n));delete S.days[bd];delete h1.checks[bd];delete h2.checks[bd];});
   S.habits=[h1,h2];
-  var F=fitOf();if(!F.owned.back){fireOf();spend(10,T_('Программа «Здоровая спина и осанка»'));F.owned.back=ymd(addDays(new Date(),-20));}
-  F.log=[2,5,9,12,16,19].filter(function(n){return n!==6&&n!==13;}).map(function(n){return {d:ymd(addDays(new Date(),-n)),p:'back',n:6,of:6};});
   var abm={},abn={};for(var ai=16;ai>=1;ai--)abm[ymd(addDays(new Date(),-ai))]=ai===9?'slip':'ok';abn[ymd(addDays(new Date(),-9))]=T_('Вечер с друзьями, не удержался');
   S.abst=[{id:uid('a'),kind:'smoke',nm:'',per:15,price:LANG==='en'?9:250,cur:LANG==='en'?'$':'₽',why:T_('Хочу снова бегать без одышки'),start:ymd(addDays(new Date(),-16)),marks:abm,notes:abn,urges:6}];
   S.life=[{id:uid('l'),d:ymd(addDays(new Date(),-120)),t:T_('Переезд в новый город'),n:T_('Новые люди и порядки, тревоги стало больше.')},
@@ -1748,22 +1690,12 @@ document.addEventListener('click',function(e){
   else if(a==='pastego'){var ta2=$('#pastet');if(!ta2||!ta2.value.trim()){toast(T_('Сначала вставьте текст копии'));return;}restoreText(ta2.value);}
   else if(a==='pasteback'){modal(modal.pasteFrom==='welcome'?'welcome':'settings');}
   else if(a==='lang'){var lv=t.dataset.v;if(lv!=='ru'&&lv!=='en'||lv===LANG)return;S.lang=lv;save();if(NATIVE&&NATIVE.setLang)NATIVE.setLang(lv);location.replace(location.pathname+location.hash);}
-  else if(a==='menu'){openMenu();}
-  else if(a==='mclose'){closeMenu();}
-  else if(a==='msettings'){closeMenu();modal.erase=false;modal('settings');}
+  else if(a==='gohelp'){closeModal();go('help');}
+  else if(a==='fab'){go('mentor');}
   else if(a==='ideo'){modal('ideo');}
   else if(a==='ideosoon'){toast(T_('Скоро. Первым идёт стоицизм'));}
   else if(a==='firetop'){var ff=fireOf();ff.bal+=100;ff.hist.unshift({d:today(),t:T_('Демо-пополнение'),v:100});save();render();toast(T_('+100 демо-огоньков'));}
   else if(a==='beta'){S.betaWant=today();save();render();toast(T_('Вы в списке ожидания беты'));}
-  else if(a==='popen'){viewTrain.open=t.dataset.v;viewTrain.run=null;render();window.scrollTo(0,0);}
-  else if(a==='pback'){viewTrain.open=null;viewTrain.run=null;render();window.scrollTo(0,0);}
-  else if(a==='pbuy'){var pp=progOf(t.dataset.v);if(!pp)return;if(spend(pp.price,T_('Программа «')+pp.name+'»')){fitOf().owned[pp.id]=today();save();render();toast(T_('Программа ваша. Можно начинать'));}else toast(T_('Не хватает огоньков: пополните демо-баланс в разделе «Огоньки»'));}
-  else if(a==='pstart'){viewTrain.run={id:viewTrain.open,done:{}};render();}
-  else if(a==='exchk'){var rn=viewTrain.run;if(!rn)return;var ei=t.dataset.v;if(rn.done[ei])delete rn.done[ei];else rn.done[ei]=1;render();}
-  else if(a==='pstop'){viewTrain.run=null;render();}
-  else if(a==='pfinish'){var rn2=viewTrain.run,pg=rn2&&progOf(rn2.id);if(!pg)return;var nn=Object.keys(rn2.done).length;if(!nn)return;fitOf().log.unshift({d:today(),p:pg.id,n:nn,of:pg.ex.length});viewTrain.run=null;save();render();window.scrollTo(0,0);toast(T_('Тренировка записана: +1 на графике'));}
-  else if(a==='sgoal'){fitOf().goal=+t.dataset.v;save();render();}
-  else if(a==='stepson'){nPerm('activity',function(ok){if(ok){render();setTimeout(function(){if(route()==='train')render();},1800);toast(T_('Счётчик шагов включён'));}else toast(T_('Разрешение не дано. Его можно включить в настройках Android'));});}
   else if(a==='ptab'){viewProgress.tab=t.dataset.v;viewProgress.pick=null;render();}
   else if(a==='ptf'){viewProgress.tf=t.dataset.v;viewProgress.pick=null;render();}
   else if(a==='cpick'){var pv=+t.dataset.v;viewProgress.pick=viewProgress.pick===pv?null:pv;render();}
@@ -1793,7 +1725,7 @@ document.addEventListener('click',function(e){
   else if(a==='abeddel'){abRead();if(!modal.ab)return;if(!modal.ab.delAsk){modal.ab.delAsk=true;modal('abedit');return;}var dlid=modal.ab.id;S.abst=abOf().filter(function(x){return x.id!==dlid;});modal.ab=null;save();closeModal();render();toast(T_('Отсчёт удалён'));}
   else if(a==='hask'){var ht=hlTopic(t.dataset.v);if(ht)hlAsk(null,{id:ht[0],u:ht[1],t:ht[3],go:ht[4],alt:hlFind(ht[1]).alt.filter(function(x){return x[0]!==ht[0];})});}
   else if(a==='hgo'){var hv=(t.dataset.v||'').split(':');if(hv[0]==='settings'){modal.erase=false;modal('settings');return;}if(hv[0]==='report'){modal('report');return;}
-    if(hv[0]==='habits'&&hv[1])viewHabits.tab=hv[1];if(hv[0]==='progress'&&hv[1])viewProgress.tab=hv[1];go(hv[0]);}
+    if(OLDR[hv[0]])hv[0]=OLDR[hv[0]];if(hv[0]==='habits'&&hv[1])viewHabits.tab=hv[1];if(hv[0]==='progress'&&hv[1])viewProgress.tab=hv[1];go(hv[0]);}
   else if(a==='hclear'){viewHelp.msgs=[];render();}
   else if(a==='report'){modal('report');}
   else if(a==='repsend'){var rt=repText();copyText(rt,function(ok){toast(ok?T_('Отчёт скопирован: вставьте его в чат'):T_('Не удалось скопировать'));setTimeout(function(){openExt('https://t.me/'+SUPPORT_TG);},ok?600:0);});}
@@ -1845,7 +1777,9 @@ document.addEventListener('submit',function(e){
     viewHabits.form=false;save();render();toast(T_('Привычка добавлена'));}
 });
 window.addEventListener('hashchange',function(){closeMenu();render();});
-document.addEventListener('change',function(e){var t=e.target;if(t&&(t.id==='wmT'||t.id==='weT')&&t.value){
+document.addEventListener('change',function(e){var t=e.target;if(t&&(t.id==='saT'||t.id==='sbT')&&t.value){
+  if(t.id==='saT')S.sa=t.value;else S.sb=t.value;save();toast(T_('Время сохранено'));modal('settings');return;}
+  if(t&&(t.id==='wmT'||t.id==='weT')&&t.value){
   if(t.id==='wmT')S.wm=t.value;else S.we=t.value;save();widgetSync();journalSync();toast(T_('Время сохранено'));modal('settings');return;}});
 /* восстановление из копии: файл или вставленный текст */
 function restoreText(txt){try{txt=String(txt||'');var a=txt.indexOf('{'),b=txt.lastIndexOf('}');if(a<0||b<=a)throw 0;
@@ -1862,6 +1796,7 @@ function runSplash(next){var sp=$('#splash');if(!sp){next();return;}sp.hidden=fa
   function end(){if(fin)return;fin=true;clearTimeout(tm);sp.classList.add('hide');setTimeout(function(){sp.hidden=true;next();},450);}
   setTimeout(function(){sp.classList.add('show-phrase');},900);tm=setTimeout(end,3600);
   sp.addEventListener('click',end);}
+if(!location.hash){try{history.replaceState(null,'','#'+startRoute());}catch(e){}}
 render();
 widgetSync();
 var L0=(NATIVE&&NATIVE.takeLaunch)?NATIVE.takeLaunch():'';
