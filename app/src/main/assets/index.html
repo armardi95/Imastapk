@@ -1415,6 +1415,7 @@ function viewProgress(){
   for(i=ds.length-1;i>=0;i--){if(ds[i].c>ds[i].o)streak++;else if(i===ds.length-1&&ds[i].plus===0)continue;else break;}
   var weekDelta=w7.length?w7[w7.length-1].c-w7[0].o:0;
   return T_('<h2>Прогресс</h2>')+seg+
+   T_('<p class="muted small">Пока курс считает число действий. Скоро он будет показывать, какую долю запланированного вы сделали.</p>')+
    (pz?T_('<div class="banner" role="status"><p class="small"><b>Пауза с ')+fmtDate(pz.from)+T_('.</b> Свечи не рисуются и ничего не теряется, как выходные на бирже.</p><div class="row"><button class="btn primary" data-act="pauseoff">Вернуться из паузы</button></div></div>'):'')+
    T_('<div class="card"><div class="ticker"><div><div class="sym">Ваш курс · stoic</div><div class="px">')+num(last?last.c:0)+'</div></div>'+(last?chgHTML(last.c-last.o,tf==='d'?T_('за день'):tf==='w'?T_('за неделю'):T_('за месяц')):'')+'</div>'+
    tfs+chart+(any?'<div class="pick" aria-live="polite">'+pickTxt+'</div>':'')+
