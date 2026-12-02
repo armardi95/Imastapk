@@ -22,7 +22,11 @@ public class ReminderReceiver extends BroadcastReceiver {
         Reminders.ensureChannel(c);
         Intent open = new Intent(c, MainActivity.class);
         open.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TOP);
-        PendingIntent pi = PendingIntent.getActivity(c, 0, open,
+        // напоминание о дневнике открывает «Дневник» сразу с вопросами наверху (как кнопка «Ответить» в виджете)
+        if ("journal-m".equals(id)) open.putExtra("sess", "m");
+        else if ("journal-e".equals(id)) open.putExtra("sess", "e");
+        // свой requestCode у каждого напоминания, чтобы их PendingIntent не перезаписывали друг другу extras
+        PendingIntent pi = PendingIntent.getActivity(c, id.hashCode(), open,
                 PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
 
         Notification.Builder b = Build.VERSION.SDK_INT >= 26

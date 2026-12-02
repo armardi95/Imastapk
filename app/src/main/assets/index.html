@@ -94,7 +94,7 @@ p{margin:0}
 .chipbtn[aria-pressed="true"]{color:var(--on-gold);background:var(--gold);border-color:var(--gold)}
 .form{display:flex;flex-direction:column;gap:12px}
 .form label{display:flex;flex-direction:column;gap:6px;font-size:14px;font-weight:500;color:var(--muted)}
-.switch{display:flex;align-items:center;justify-content:space-between;gap:12px;font-size:15px}
+.switch{display:flex;align-items:center;justify-content:space-between;gap:8px 12px;font-size:15px;flex-wrap:wrap}
 .cal{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;text-align:center}
 .cal .dow{font-size:12px;font-weight:600;color:var(--muted)}
 .cal .d{aspect-ratio:1;border-radius:10px;border:1px solid var(--line);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:13px;font-variant-numeric:tabular-nums;color:var(--muted);min-width:0}
@@ -120,8 +120,30 @@ nav.tabs .inner{max-width:520px;margin:0 auto;display:grid;grid-template-columns
 .tab[aria-current="page"]{color:var(--gold-ink)}
 .tab[aria-current="page"] svg{stroke:var(--gold)}
 .tab[aria-current="page"]{background:var(--surface)}
-.fab{position:fixed;z-index:6;right:max(16px,env(safe-area-inset-right,0px));bottom:calc(84px + env(safe-area-inset-bottom,0px));width:56px;height:56px;border-radius:50%;border:1px solid var(--gold);background:var(--surface2);color:var(--gold-ink);display:grid;place-items:center;padding:0}
-.fab svg{width:30px;height:30px}
+.fab{position:fixed;z-index:6;right:max(16px,env(safe-area-inset-right,0px));bottom:calc(84px + env(safe-area-inset-bottom,0px));width:48px;height:48px;border-radius:50%;border:1px solid var(--gold);background:var(--surface2);color:var(--gold-ink);display:grid;place-items:center;padding:0;box-shadow:0 2px 10px rgba(0,0,0,.25)}
+.fab svg{width:26px;height:26px}
+/* «Дневник» по приоритету: карточка «сейчас пора», компактная прогрессия, свёрнутые вопросы дня */
+.due{border-color:var(--gold)}
+button.due.fold{width:100%;text-align:left;display:flex;flex-direction:column;align-items:stretch;gap:4px;padding:16px 20px;font:inherit;color:var(--fg)}
+.due-t{font-family:var(--display);font-size:24px;font-weight:600;line-height:1.2}
+.due-go{align-self:flex-start;margin-top:6px;background:var(--gold);color:var(--on-gold);border-radius:12px;padding:10px 18px;font-weight:600;font-size:15px;min-height:44px;display:inline-flex;align-items:center}
+.pmini{padding:14px 16px;gap:10px}
+.pm-row{border:0;background:transparent;padding:0;display:flex;gap:14px;align-items:center;text-align:left;width:100%;font:inherit;color:inherit;min-height:48px}
+.pm-pic{flex:none;width:96px;border-radius:10px}
+.pm-txt{flex:1;min-width:0;display:flex;flex-direction:column;gap:5px}
+.pm-n{font-family:var(--display);font-size:22px;font-weight:600;line-height:1.1;color:var(--gold-ink);font-variant-numeric:tabular-nums}
+.pm-more{color:var(--gold-ink);font-weight:600;font-size:14px}
+.pm-day{display:flex;flex-wrap:wrap;gap:6px 8px;align-items:center;font-size:13px;color:var(--muted)}
+.pm-c{white-space:nowrap;border:1px solid var(--line);border-radius:99px;padding:3px 10px}
+.pm-c.on{border-color:var(--ok);color:var(--ok)}
+.qrow{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;width:100%;min-height:52px;padding:10px 0;border:0;border-top:1px solid var(--line);background:transparent;text-align:left;font:inherit;color:inherit}
+.qday h3+.qrow{border-top:0}
+.qrow .qn{font-weight:600}
+.qrow .qs{font-size:14px;color:var(--gold-ink);white-space:nowrap}
+.qrow .qs.ok{color:var(--ok)}
+.qrow .qs.mut{color:var(--muted)}
+.qbody{display:flex;flex-direction:column;gap:14px;padding-bottom:8px}
+.fmts{display:flex;flex-wrap:wrap;gap:8px}
 .fab[hidden]{display:none}
 @media (min-width:560px){.fab{right:calc(50% - 260px + 16px)}}
 .firebtn{display:flex;align-items:center;gap:5px;min-height:44px;padding:0 12px;border-radius:99px;border:1px solid var(--line);background:var(--surface);font-size:15px;color:var(--gold-ink);white-space:nowrap}
@@ -352,7 +374,7 @@ button.card{font:inherit;color:inherit;background:var(--surface)}
   </header>
   <main id="view" aria-live="polite"></main>
 </div>
-<button class="fab" id="fab" data-act="fab" aria-label="Наставник: Марк Аврелий"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8.2" r="3.6"/><path d="M5 20.5c.9-3.8 3.5-6 7-6s6.1 2.2 7 6"/><path d="M7.6 6.4c.6-2.2 2.3-3.6 4.4-3.6s3.8 1.4 4.4 3.6"/></svg></button>
+<button class="fab" id="fab" data-act="fab" aria-label="Помощь"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8.6 8.6a3.5 3.5 0 0 1 6.8 1.1c0 2.4-3.4 3-3.4 5.1"/><path d="M12 19.2h.01"/></svg></button>
 <nav class="tabs" id="tabs" aria-label="Разделы"><div class="inner" id="tablist"></div></nav>
 <div id="modal"></div>
 <div id="toast" class="toast" hidden></div>
@@ -375,7 +397,7 @@ var QO=LANG==='en'?'\u201c':'«',QC=LANG==='en'?'\u201d':'»';
 function REF(r){return LANG==='en'?String(r).replace(/,\s*/,'.'):r;}
 var LOC=LANG==='en'?'en-US':'ru-RU';
 document.documentElement.lang=LANG;
-if(LANG==='en'){document.title='Imast demo';[['.brand-btn','aria-label','Imast, teaching: Stoicism. Choose a teaching'],['#btnSettings','aria-label','Settings'],['#fab','aria-label','Mentor: Marcus Aurelius'],['#tabs','aria-label','Sections']].forEach(function(x){var el=document.querySelector(x[0]);if(el)el.setAttribute(x[1],x[2]);});var cs=document.getElementById('chipSample');if(cs)cs.textContent='Sample';}
+if(LANG==='en'){document.title='Imast demo';[['.brand-btn','aria-label','Imast, teaching: Stoicism. Choose a teaching'],['#btnSettings','aria-label','Settings'],['#fab','aria-label','Help'],['#tabs','aria-label','Sections']].forEach(function(x){var el=document.querySelector(x[0]);if(el)el.setAttribute(x[1],x[2]);});var cs=document.getElementById('chipSample');if(cs)cs.textContent='Sample';}
 document.documentElement.setAttribute('data-theme','dark'); /* демо всегда тёмное, как презентация */
 /* ---------- данные: только в этом браузере ---------- */
 var KEY='imast-demo-v1', mem=null;
@@ -407,8 +429,8 @@ function onResume(){
   if(Date.now()<ignoreResumeUntil)return;
   if(away>1500&&lockActive()&&!locked&&!S.welcome)lockNow();
 }
-window.ImastNativeCallback=function(t,v){if(t==='launch'){openSess(v);return;}if(t==='resume'){widgetSync();onResume();return;}if(t==='pause'){onPause();return;}var f=nCbs[t];if(f){delete nCbs[t];f(v);}};
-if(!NATIVE)document.addEventListener('visibilitychange',function(){if(document.hidden)onPause();else onResume();});
+window.ImastNativeCallback=function(t,v){if(t==='launch'){openSess(v);return;}if(t==='resume'){widgetSync();onResume();diaryTick();return;}if(t==='pause'){onPause();return;}var f=nCbs[t];if(f){delete nCbs[t];f(v);}};
+if(!NATIVE)document.addEventListener('visibilitychange',function(){if(document.hidden)onPause();else{onResume();diaryTick();}});
 function toMin(t){var x=hm(t);return x[0]*60+x[1];}
 function wmT(){return S.wm||'08:00';}
 function weT(){return S.we||'20:30';}
@@ -418,7 +440,9 @@ function widgetSync(){if(!NATIVE||!NATIVE.setWidgetData)return;try{
   var a=hm(wmT()),b=hm(weT());NATIVE.setWidgetTimes(a[0],a[1],b[0],b[1]);
   var d=today();NATIVE.markAnswered('m',done(d,'m')?d:'');NATIVE.markAnswered('e',done(d,'e')?d:'');
   var v=JSON.parse(NATIVE.getWidgetVotes()||'{}');S.votes=v;save();}catch(e){}}
-function openSess(s){if(s!=='m'&&s!=='e')return;wiz={sess:s,i:0,ans:[]};closeModal();go('diary');}
+function openSess(s){if(s!=='m'&&s!=='e')return;var d=today();if(!locked)closeModal();
+  if(done(d,s)){go('diary');toast(s==='m'?T_('Утро уже записано'):T_('Вечер уже записан'));return;}
+  viewDiary.pri={d:d,s:s};viewDiary.fold=null;viewDiary.bot=null;wizTo(s);go('diary');}
 function nPerm(name,fn){if(!NATIVE){fn(true);return;}if(NATIVE.hasPermission(name)){fn(true);return;}nCbs['permission:'+name]=fn;NATIVE.requestPermission(name);}
 function hm(t){var p=(t||'08:00').split(':');return [+p[0]||0,+p[1]||0];}
 function habitOn(h){if(!NATIVE||!h.time)return;var t=hm(h.time);NATIVE.setReminder(h.id,'Imast · '+h.name,T_('Время для привычки'),t[0],t[1],h.days.join(','));}
@@ -608,7 +632,9 @@ var QS={
  e:[T_('Что получилось?'),T_('Где отступил от плана?'),T_('Что возьмёшь на завтра?')]
 };
 var MAXLEN=28;
-var wiz={sess:'m',i:0,ans:[]};
+var wiz={sess:'m',i:0,ans:[]},wizBuf={};
+/* ответы утра и вечера набираются отдельно: переключение не стирает начатое */
+function wizTo(s){if(wiz.sess===s)return;wizBuf[wiz.sess]={i:wiz.i,ans:wiz.ans};var o=wizBuf[s]||{i:0,ans:[]};wiz={sess:s,i:o.i,ans:o.ans};}
 
 /* ---------- наставник Марк Аврелий: заготовленные комментарии ---------- */
 var MC={
@@ -696,8 +722,10 @@ function viewQuotes(where){
     '<p class="muted small">'+st+T_('. Цитата меняется после ответов на вопросы, а вечерняя приходит после 20:00.</p></div>'));
 }
 /* вкладка «Обучись»: напоминания, цитата дня и учебные блоки */
+/* напоминание о копии — не чаще раза в неделю: показывается один день, потом ждёт 7 дней */
+function backupNag(){if(!backupDue())return false;var td=today();if(S.backupNag===td)return true;if(S.backupNag&&daysBetween(S.backupNag,td)<7)return false;S.backupNag=td;save();return true;}
 function backupBanner(){var top='';
-  if(backupDue()){var ago=S.lastBackup?daysBetween(S.lastBackup,today()):null;
+  if(backupNag()){var ago=S.lastBackup?daysBetween(S.lastBackup,today()):null;
     top+='<div class="banner" role="status"><p class="small">'+(ago==null?T_('Резервная копия ещё не сохранялась.'):T_('Последняя копия была ')+ago+' '+plural(ago,T_('день'),T_('дня'),T_('дней'))+T_(' назад.'))+T_(' Если телефон потеряется, записи можно будет вернуть только из копии.</p>')+
       T_('<div class="row"><button class="btn primary" data-act="export">Сохранить копию</button><button class="btn ghost" data-act="bsnooze">Позже</button></div></div>');}
   return top;}
@@ -711,6 +739,7 @@ function viewLearn(){
    T_('<div style="display:flex;flex-direction:column;gap:10px"><h3>Учебные блоки · пройдено ')+learnCount()+T_(' из ')+LEARN.length+'</h3>'+list+
    T_('<p class="muted small">Блоки открываются по очереди. Чтобы пройти блок, ответьте верно хотя бы на 4 вопроса из 5. Тексты — пересказ «Размышлений» Марка Аврелия.</p></div>')+viewQuotes('learn');
 }
+function askLearn(){return '<div class="card"><p class="small">'+T_('Непонятно слово или мысль в этом блоке?')+'</p><button class="btn" data-act="askl">'+T_('Уточнить у наставника')+'</button></div>';}
 function plural(n,a,b,c){if(LANG==='en')return n===1?a:c;var m=n%10,h=n%100;return (m===1&&h!==11)?a:(m>=2&&m<=4&&(h<12||h>14))?b:c;}
 function viewBlock(b){
   var qz=viewLearn.quiz,head=T_('<div class="row" style="justify-content:space-between"><button class="btn ghost" data-act="lback">← К блокам</button><span class="muted small">«Размышления», ')+esc(REF(b.ref))+'</span></div><h2>'+esc(b.title)+'</h2>';
@@ -718,38 +747,86 @@ function viewBlock(b){
     return head+T_('<div class="card lsec"><h3>Тезис</h3><p>')+esc(b.thesis)+'</p></div>'+
      T_('<div class="card lsec"><h3>Термины</h3>')+b.terms.map(function(t){return '<div class="term"><b lang="grc">'+t[0]+'</b><span class="muted small">['+t[1]+']</span><span class="small">'+esc(t[2])+'</span></div>';}).join('')+'</div>'+
      T_('<div class="card lsec"><h3>Контекст</h3><ul class="plain">')+b.context.map(function(c){return '<li>'+esc(c)+'</li>';}).join('')+'</ul></div>'+
-     T_('<div class="card lsec"><h3>Вывод</h3><p>')+esc(b.conclusion)+'</p></div>'+
+     T_('<div class="card lsec"><h3>Вывод</h3><p>')+esc(b.conclusion)+'</p></div>'+askLearn()+
      T_('<button class="btn primary" data-act="qstart">Проверить себя: 5 вопросов</button>');}
   if(qz.i>=b.quiz.length){var ok=qz.score>=4;
     return head+T_('<div class="card"><h3>Результат</h3><p class="q-title">Верно ')+qz.score+T_(' из ')+b.quiz.length+'</p>'+
       '<p>'+(ok?T_('Блок пройден.')+(viewLearn.open<LEARN.length-1?T_(' Открыт следующий блок.'):T_(' Это был последний блок.')):T_('Чтобы пройти блок, нужно 4 верных ответа из 5. Перечитайте блок и попробуйте снова.'))+'</p>'+
-      T_('<div class="row"><button class="btn primary" data-act="lback">К блокам</button><button class="btn" data-act="qretry">Пройти ещё раз</button></div></div>');}
+      T_('<div class="row"><button class="btn primary" data-act="lback">К блокам</button><button class="btn" data-act="qretry">Пройти ещё раз</button></div></div>')+askLearn();}
   var Qn=b.quiz[qz.i],picked=qz.pick,ans=picked!=null;
   var opts=Qn.o.map(function(o,j){var cls=ans?(j===Qn.a?' right':(j===picked?' wrong':'')):'';return '<button class="opt'+cls+'" data-act="qpick" data-v="'+j+'"'+(ans?' disabled':'')+'>'+esc(o)+'</button>';}).join('');
   return head+T_('<div class="card"><div class="stepper"><span class="step">Вопрос ')+(qz.i+1)+T_(' из ')+b.quiz.length+T_('</span><span class="muted small">Верно: ')+qz.score+'</span></div>'+
     '<p class="q-title" style="font-size:24px">'+esc(Qn.q)+'</p><div style="display:flex;flex-direction:column;gap:8px">'+opts+'</div>'+
     (ans?'<p class="verdict '+(picked===Qn.a?T_('ok">Верно.'):T_('no">Не совсем.'))+'</p><p class="small">'+esc(Qn.e)+'</p><button class="btn primary" data-act="qnext">'+(qz.i<b.quiz.length-1?T_('Следующий вопрос'):T_('Результат'))+'</button>':'')+'</div>';
 }
+/* «Дневник» по приоритету (решение 02.12.2026).
+   Наверху — карточка «сейчас пора»: с утреннего времени до вечернего — утренние вопросы, с вечернего до полуночи — вечерние.
+   Первый час (или после перехода из уведомления, пуша, виджета) — полным блоком, потом свёрнутой; после ответа пропадает.
+   Двигается только эта карточка и всегда в одно место. Остальное стоит на своих местах:
+   компактная прогрессия (мозаика и отметки дня) → записи по форматам → наставник → цитата дня → вопросы дня (свёрнутые, на весь день) → копия. */
+function eOpenT(){return (S.we&&toMin(S.we)<20*60)?S.we:'20:00';}
+function nowMin(){if(S.timeMode==='m')return toMin(wmT())+5;if(S.timeMode==='e')return toMin(weT())+5;var n=new Date();return n.getHours()*60+n.getMinutes();}
+function dueSess(){var d=today(),pr=viewDiary.pri,now=nowMin();
+  if(pr&&pr.d===d&&!done(d,pr.s))return pr.s;
+  if(now>=toMin(weT()))return done(d,'e')?null:'e';
+  if(now>=toMin(wmT()))return done(d,'m')?null:'m';
+  return null;}
+function dueFull(s){var d=today(),f=viewDiary.fold,pr=viewDiary.pri;if(f&&f.k===d+s)return f.open;
+  if(pr&&pr.d===d&&pr.s===s)return true;
+  return nowMin()<toMin(s==='m'?wmT():weT())+60;}
+function eveOpen(){return phase()==='e'||dueSess()==='e';}
+function sessName(s){return s==='m'?T_('Утренние вопросы'):T_('Вечерние вопросы');}
+function sessDone(s){return wiz.sess===s?wiz.i:((wizBuf[s]||{}).i||0);}
+function diaryKey(){var s=dueSess();return today()+'|'+s+'|'+(s?dueFull(s):'')+'|'+eveOpen();}
+function diaryTick(){if(route()!=='diary'||locked||$('#modal').firstChild)return;var a=document.activeElement;if(a&&/INPUT|TEXTAREA/.test(a.tagName))return;if(diaryKey()!==viewDiary.key)render();}
+function wizCard(s){wizTo(s);if(wiz.i>2)wiz.i=0;var val=wiz.ans[wiz.i]||'';
+  return '<div class="stepper"><span class="step">'+(wiz.i+1)+T_(' из 3</span><span class="muted small">')+sessName(s)+'</span></div>'+
+    '<p class="q-title">'+esc(QS[s][wiz.i])+'</p>'+
+    '<div class="field"><input type="text" id="ans" maxlength="'+MAXLEN+T_('" autocomplete="off" placeholder="Пара слов" value="')+esc(val)+T_('" aria-label="Ответ"><span class="counter" id="cnt">')+val.length+'/'+MAXLEN+'</span></div>'+
+    '<div class="row" style="margin-top:14px"><button class="btn primary" id="go" data-act="answer"'+(val.trim()?'':' disabled')+'>'+(wiz.i<2?T_('Далее'):T_('Готово'))+'</button>'+(wiz.i>0?T_('<button class="btn ghost" data-act="prev">Назад</button>'):'')+'</div>';}
+function dueCard(s,full){
+  if(!full){var n=sessDone(s);
+    return '<button class="card due fold" data-act="duex" data-v="1" aria-expanded="false"><span class="fmtname">'+T_('Сейчас пора')+'</span><span class="due-t">'+sessName(s)+'</span>'+
+      '<span class="muted small">'+(n?n+T_(' из 3 отвечено'):T_('3 вопроса, ответ в пару слов'))+'</span><span class="due-go">'+T_('Ответить')+'</span></button>';}
+  return '<div class="card due" id="due"><div class="head-row"><span class="fmtname">'+T_('Сейчас пора')+'</span><button class="linkbtn" data-act="duex" data-v="0" aria-expanded="true">'+T_('Свернуть')+'</button></div>'+wizCard(s)+'</div>';}
+function mosaicPic(){var n=Math.min(tilesEarned(),TOTAL),open={};ORDER.slice(0,n).forEach(function(i){open[i]=1;});
+  var tiles='';for(var i=0;i<TOTAL;i++)tiles+='<span class="tile'+(open[i]?' open':'')+'"></span>';
+  return portrait()+'<span class="tiles" aria-hidden="true">'+tiles+'</span>';}
+/* компактная прогрессия: мозаика и три кубика дня; нажатие раскрывает картину целиком */
+function progMini(){var d=today(),r=S.days[d]||{},n=Math.min(tilesEarned(),TOTAL),op=!!viewDiary.mos;
+  var ch=[[done(d,'m'),T_('утро')],[done(d,'e'),T_('вечер')],[entriesOf(r).length>0,T_('запись')]];
+  var h='<div class="card pmini"><button class="pm-row" data-act="mos" aria-expanded="'+op+'">'+(op?'':'<span class="mosaic pm-pic">'+mosaicPic()+'</span>')+
+    '<span class="pm-txt"><span class="fmtname">'+T_('Мозаика')+'</span><b class="pm-n">'+n+T_(' из ')+TOTAL+'</b><span class="bar"><i style="width:'+(n/TOTAL*100)+'%"></i></span>'+
+    '<span class="pm-more">'+(op?T_('Свернуть картину'):T_('Открыть картину'))+'</span></span></button>'+
+    '<div class="pm-day" role="group" aria-label="'+T_('Кубики сегодня')+'">'+ch.map(function(c){return '<span class="pm-c'+(c[0]?' on':'')+'">'+(c[0]?'✓ ':'')+c[1]+'</span>';}).join('')+'</div>';
+  if(op){var full=n>=TOTAL;
+    h+='<div class="mosaic">'+mosaicPic()+'</div>'+(full?T_('<p class="caption">Марк был учёным-воином</p>'):T_('<p class="muted small">Подпись откроется, когда картина соберётся.</p>'))+
+      T_('<p class="muted small">Утренние ответы, вечерние ответы и запись в дневнике открывают по кубику, не больше трёх в день. Портрет собирается примерно за месяц. Пропуск ничего не обнуляет: картина ждёт.</p>')+
+      '<p class="small"><span class="soon gold">'+T_('бета')+'</span> '+T_('12 портретов за год, золотой венок и медаль «Я превзошёл себя».')+'</p>';}
+  return h+'</div>';}
+/* вопросы дня внизу: всегда свёрнуты, ответить можно до конца дня */
+function qRow(s,top){var d=today(),ok=done(d,s),closed=s==='e'&&!ok&&!eveOpen(),op=viewDiary.bot===s&&top!==s,st,cls='qs';
+  if(ok){st='✓ '+(s==='m'?T_('утро записано'):T_('вечер записан'));cls+=' ok';}
+  else if(top===s)st=T_('сейчас наверху ↑');
+  else if(closed){st=T_('откроются в ')+eOpenT();cls+=' mut';}
+  else{var n=sessDone(s);st=n?n+T_(' из 3'):T_('ответить');}
+  var h='<button class="qrow" data-act="qrow" data-v="'+s+'" aria-expanded="'+op+'"><span class="qn">'+sessName(s)+'</span><span class="'+cls+'">'+st+'</span></button>';
+  if(!op)return h;
+  var body;
+  if(ok)body='<div class="answers">'+QS[s].map(function(q,i){return '<div class="ans"><b>'+(i+1)+'</b><span><span class="muted">'+esc(q)+'</span><br>'+esc(S.days[d][s][i])+'</span></div>';}).join('')+'</div>';
+  else if(closed)body='<p class="small">'+T_('Вечерние вопросы открываются в ')+eOpenT()+'.</p><button class="btn" data-act="demoeve">'+T_('Демо: показать вечер сейчас')+'</button>';
+  else body=wizCard(s);
+  return h+'<div class="qbody">'+body+'</div>';}
 function viewDiary(){
-  var d=today(),sess=wiz.sess,p=phase();
-  var seg=T_('<div class="seg" role="group" aria-label="Время суток"><button data-act="sess" data-v="m" aria-pressed="')+(sess==='m')+T_('">Утро')+(done(d,'m')?' ✓':'')+'</button><button data-act="sess" data-v="e" aria-pressed="'+(sess==='e')+T_('">Вечер')+(done(d,'e')?' ✓':'')+'</button></div>';
-  var body='';
-  if(sess==='e'&&p==='m'&&!done(d,'e')){
-    body=T_('<div class="card"><h3>Вечерние вопросы</h3><p>Они открываются после ')+(S.we&&toMin(S.we)<20*60?esc(S.we):'20:00')+T_('.</p><button class="btn" data-act="demoeve">Демо: показать вечер сейчас</button></div>');
-  }else if(done(d,sess)){
-    body='<div class="card"><h3>'+(sess==='m'?T_('Утро'):T_('Вечер'))+T_(' записано</h3><div class="answers">')+
-      QS[sess].map(function(q,i){return '<div class="ans"><b>'+(i+1)+'</b><span><span class="muted">'+esc(q)+'</span><br>'+esc(S.days[d][sess][i])+'</span></div>';}).join('')+'</div></div>';
-  }else{
-    if(wiz.i>2)wiz.i=0;
-    var val=wiz.ans[wiz.i]||'';
-    body='<div class="card"><div class="stepper"><span class="step">'+(wiz.i+1)+T_(' из 3</span><span class="muted small">')+(sess==='m'?T_('Утренние вопросы'):T_('Вечерние вопросы'))+'</span></div>'+
-      '<p class="q-title">'+esc(QS[sess][wiz.i])+'</p>'+
-      '<div class="field"><input type="text" id="ans" maxlength="'+MAXLEN+T_('" autocomplete="off" placeholder="Пара слов" value="')+esc(val)+T_('" aria-label="Ответ"><span class="counter" id="cnt">')+val.length+'/'+MAXLEN+'</span></div>'+
-      '<div class="row" style="margin-top:14px"><button class="btn primary" id="go" data-act="answer"'+(val.trim()?'':' disabled')+'>'+(wiz.i<2?T_('Далее'):T_('Готово'))+'</button>'+(wiz.i>0?T_('<button class="btn ghost" data-act="prev">Назад</button>'):'')+'</div></div>';
-  }
-  var r=S.days[d]||{},m='';
-  if(r.mentor){m='<div class="card"><div class="mentor'+(r.mentor.safe?' safe':'')+T_('"><span class="who">Марк Аврелий, наставник</span><p>')+esc(r.mentor.text)+T_('</p></div><p class="muted small">Это симуляция наставника, а не сам Марк Аврелий. В демо комментарии заготовлены заранее.</p></div>');}
-  else if(done(d,'m')||done(d,'e')||entriesOf(r).length){m=T_('<div class="card"><h3>Наставник</h3><p class="muted">Один комментарий к записи дня.</p><button class="btn" data-act="mentor">Спросить Марка Аврелия</button></div>');}
+  var d=today(),r=S.days[d]||{},top=dueSess(),bot=viewDiary.bot,m;
+  if(viewDiary.pri&&(viewDiary.pri.d!==d||done(d,viewDiary.pri.s)))viewDiary.pri=null;
+  var full=top?dueFull(top):false;
+  /* одна форма ответа на экране: если внизу открыт другой незаконченный блок, верхний сворачивается */
+  if(full&&bot&&bot!==top&&!done(d,bot)&&(bot==='m'||eveOpen()))full=false;
+  viewDiary.key=diaryKey();
+  if(r.mentor){m='<div class="card"><div class="mentor'+(r.mentor.safe?' safe':'')+T_('"><span class="who">Марк Аврелий, наставник</span><p>')+esc(r.mentor.text)+T_('</p></div><p class="muted small">Это симуляция наставника, а не сам Марк Аврелий. В демо комментарии заготовлены заранее.</p>')+
+    '<button class="btn" data-go="mentor">'+T_('Спросить наставника')+'</button></div>';}
+  else{m='<div class="card"><h3>'+T_('Наставник')+'</h3><p class="muted small">'+T_('Марк Аврелий прокомментирует день по вашим ответам и записям.')+'</p><button class="btn" data-go="mentor">'+T_('Спросить наставника')+'</button></div>';}
   var list=entriesOf(r),ed=viewDiary.ed,ent;
   if(ed){var F=FORMATS[ed.f]||FORMATS.day,isNew=ed.idx==null;
     ent='<form class="card form" id="eform"><h3>'+(isNew?T_('Новая запись'):T_('Запись'))+'</h3>'+
@@ -760,19 +837,10 @@ function viewDiary(){
   else{ent=T_('<div class="card"><h3>Записи за сегодня</h3>')+
       (list.length?list.map(function(e,i){var F2=FORMATS[e.f]||FORMATS.day,lead=entryLead(e);if(lead.length>140)lead=lead.slice(0,140)+'…';
         return '<div class="entry-item"><span class="fmtname">'+F2.name+(e.t?' · '+esc(e.t):'')+'</span><p class="small">'+esc(lead)+'</p><div class="row"><button class="btn ghost" data-act="eopen" data-v="'+i+T_('">Открыть</button></div></div>');}).join('')
-       :T_('<p class="muted small">Записей пока нет. Выберите формат: разбор дня, разбор темы, план или свободная запись. Первая запись за день открывает кубик мозаики.</p>'))+
-      T_('<button class="btn primary" data-act="enew">Новая запись</button></div>');}
-  return T_('<h2>Дневник</h2>')+backupBanner()+viewQuotes('diary')+seg+body+ent+m+viewMosaic();
-}
-function viewMosaic(){
-  var n=Math.min(tilesEarned(),TOTAL),open={};ORDER.slice(0,n).forEach(function(i){open[i]=1;});
-  var tiles='';for(var i=0;i<TOTAL;i++)tiles+='<div class="tile'+(open[i]?' open':'')+'"></div>';
-  var full=n>=TOTAL;
-  return T_('<div class="card"><h3>Мозаика</h3><div class="mosaic">')+portrait()+'<div class="tiles" aria-hidden="true">'+tiles+'</div></div>'+
-   (full?T_('<p class="caption">Марк был учёным-воином</p>'):T_('<p class="muted small">Подпись откроется, когда картина соберётся.</p>'))+
-   T_('<div><div class="row" style="justify-content:space-between;margin-bottom:6px"><span class="small">Кубиков открыто</span><b class="small">')+n+T_(' из ')+TOTAL+'</b></div><div class="bar"><i style="width:'+(n/TOTAL*100)+'%"></i></div></div>'+
-   T_('<p class="muted small">Утренние ответы, вечерние ответы и запись в дневнике открывают по кубику, не больше трёх в день. Портрет собирается примерно за месяц. Пропуск ничего не обнуляет: картина ждёт.</p></div>')+
-   T_('<div class="card"><h3>В бете</h3><p class="small">12 портретов за год, золотой венок и медаль «Я превзошёл себя».</p></div>');
+       :'<p class="muted small">'+T_('Записей пока нет. Первая запись за день открывает кубик мозаики.')+'</p>')+
+      '<p class="small"><b>'+T_('Новая запись:')+'</b></p><div class="fmts">'+FKEYS.map(function(k){return '<button class="chipbtn" data-act="enew" data-v="'+k+'">'+FORMATS[k].name+'</button>';}).join('')+'</div></div>';}
+  var q='<div class="card qday"><h3>'+T_('Вопросы дня')+'</h3>'+qRow('m',top)+qRow('e',top)+'<p class="muted small">'+T_('Ответить можно в любое время до конца дня.')+'</p></div>';
+  return T_('<h2>Дневник</h2>')+(top?dueCard(top,full):'')+progMini()+ent+m+viewQuotes('diary')+q+backupBanner();
 }
 function dayChips(h){return '<div class="days">'+WD.map(function(n,i){return '<span class="day'+(h.days.indexOf(i+1)>=0?' on':'')+'">'+n+'</span>';}).join('')+'</div>';}
 function viewHabits(){var tb=viewHabits.tab||'h',due=allDue().length;
@@ -996,7 +1064,7 @@ var ROUTES=['learn','habits','diary','progress','history','mentor','fire','help'
 /* старые адреса (меню до 29.11.2026) ведут в новые разделы */
 var OLDR={quotes:'learn',portrait:'history',train:'habits'};
 var NAV=[['learn',T_('Учение'),'brain'],['habits',T_('Привычки'),'chisel'],['diary',T_('Дневник'),'quill'],['progress',T_('Прогресс'),'chart'],['history',T_('История'),'scroll']];
-var RLABEL={mentor:T_('Наставник'),fire:T_('Огоньки'),help:T_('Помощь ИИ'),community:T_('Сообщество')};
+var RLABEL={mentor:T_('Наставник'),fire:T_('Огоньки'),help:T_('Помощь'),community:T_('Сообщество')};
 function routeLabel(r){var n=NAV.filter(function(x){return x[0]===r;})[0];return n?n[1]:(RLABEL[r]||'');}
 function route(){var h=(location.hash||'').replace('#','');
   if(h==='stats'){viewProgress.tab='cal';h='progress';}
@@ -1033,12 +1101,12 @@ function viewFire(){var f=fireOf();
 
 /* ---------- наставник: честное «скоро» ---------- */
 function mentorTop(){var fr=viewMentor.from,d=today(),r=S.days[d]||{};
-  if(fr==='learn')return T_('<div class="card"><h3>Вопрос по уроку</h3><p class="small">Наставник будет объяснять трудные слова и отвечать на вопросы прямо по уроку, который вы читаете. Появится в бете.</p></div>');
+  if(fr==='learn')return '<div class="card"><h3>'+T_('Вопрос по блоку')+'</h3>'+(viewMentor.ctx?'<p class="q-title" style="font-size:22px">'+QO+esc(viewMentor.ctx)+QC+'</p>':'')+'<p class="small">'+T_('Наставник будет объяснять трудные слова и отвечать на вопросы прямо по блоку, который вы читаете. Появится в бете.')+'</p></div>';
   if(r.mentor)return '<div class="card"><h3>'+T_('Разбор дня')+'</h3><div class="mentor'+(r.mentor.safe?' safe':'')+T_('"><span class="who">Марк Аврелий, наставник</span><p>')+esc(r.mentor.text)+T_('</p></div><p class="muted small">Это симуляция наставника, а не сам Марк Аврелий. В демо комментарии заготовлены заранее.</p></div>');
   if(done(d,'m')||done(d,'e')||entriesOf(r).length)return T_('<div class="card"><h3>Разбор дня</h3><p class="muted">Один комментарий к записи дня.</p><button class="btn primary" data-act="mentor">Спросить Марка Аврелия</button></div>');
   return T_('<div class="card"><h3>Разбор дня</h3><p class="small">Ответьте на вопросы дня или сделайте запись в «Дневнике» — наставник прокомментирует день.</p><button class="btn" data-go="diary">Открыть дневник</button></div>');}
 function viewMentor(){
-  return T_('<h2>Наставник</h2>')+mentorTop()+T_('<div class="card"><div class="mosaic">')+portrait()+T_('</div><div class="row" style="justify-content:space-between"><p class="caption">Марк Аврелий</p><span class="soon gold">скоро · в бете</span></div>')+
+  return '<div class="row"><button class="btn ghost" data-act="mback">'+(viewMentor.from==='learn'?T_('← К блоку'):viewMentor.from&&viewMentor.from!=='diary'?T_('← Назад'):T_('← К дневнику'))+'</button></div>'+T_('<h2>Наставник</h2>')+mentorTop()+T_('<div class="card"><div class="mosaic">')+portrait()+T_('</div><div class="row" style="justify-content:space-between"><p class="caption">Марк Аврелий</p><span class="soon gold">скоро · в бете</span></div>')+
    T_('<p>Император-философ будет читать ваши записи и отвечать как наставник: задавать вопросы, разбирать день и объяснять трудные слова прямо во время уроков.</p>')+
    T_('<ul class="plain"><li>Разбор дня по вашим ответам и записям</li><li>Вопрос наставнику в любой момент</li><li>Экзаменатор Эпиктет: проверка по блоку на основе ваших же записей</li><li>Позже голос: наставник говорит, вы отвечаете голосом</li></ul></div>')+
    '<div class="card"><div class="head-row"><h3>'+T_('Портрет от наставника')+'</h3><span class="soon gold">'+T_('бета')+'</span></div>'+
@@ -1059,13 +1127,13 @@ function viewCommunity(){
 /* ---------- помощь ---------- */
 var HELP=[
  ['about',T_('Что умеет Imast?'),['что умеет','умее','можешь','функци','возможност','раздел','что есть','обзор','меню','what can','feature','section','overview','menu'],
-  T_('Imast — это CRM для жизни. Внизу пять разделов:\nУчение — уроки, экзамены и цитаты учения.\nПривычки — привычки, задачи и «Дни без».\nДневник — цитата дня, вопросы утром и вечером, записи и мозаика.\nПрогресс — курс и календарь дней.\nИстория — таймлайн вашего роста.\nКруглая кнопка справа внизу — наставник (бета). Вверху справа огоньки и шестерёнка: настройки и эта помощь.'),''],
+  T_('Imast — это CRM для жизни. Внизу пять разделов:\nУчение — уроки, экзамены и цитаты учения.\nПривычки — привычки, задачи и «Дни без».\nДневник — цитата дня, вопросы утром и вечером, записи и мозаика.\nПрогресс — курс и календарь дней.\nИстория — таймлайн вашего роста.\nКруглая кнопка «?» справа внизу — эта помощь. Наставник (бета) — кнопки «Спросить наставника» в «Дневнике» и «Уточнить у наставника» в блоках «Учения». Вверху справа огоньки и шестерёнка с настройками.'),''],
  ['learn',T_('Как учиться в «Учении»?'),['прошивк','урок','учени','обучен','экзамен','тест','цитат','учебн','learn','lesson','firmware','exam','quiz','quote','teaching'],
-  T_('В «Учении» вы проходите учение по программе: прочитайте тезис и термины блока, затем «Проверить себя». Из 5 вопросов нужно ответить верно хотя бы на 4, тогда блок засчитан.\nЦитата дня с кнопкой «простыми словами» — в «Дневнике», а в «Учении» можно открыть цитату на удачу.\nУчение выбирается плашкой «stoic ▾» под логотипом. Сейчас доступен стоицизм, другие учения в дорожной карте.'),'learn'],
+  T_('В «Учении» вы проходите учение по программе: прочитайте тезис и термины блока, затем «Проверить себя». Из 5 вопросов нужно ответить верно хотя бы на 4, тогда блок засчитан. Если что-то непонятно, внизу блока есть «Уточнить у наставника».\nЦитата дня с кнопкой «простыми словами» — в «Дневнике», а в «Учении» можно открыть цитату на удачу.\nУчение выбирается плашкой «stoic ▾» под логотипом. Сейчас доступен стоицизм, другие учения в дорожной карте.'),'learn'],
  ['mentor',T_('Что умеет наставник?'),['наставник','марк','аврели','эпиктет','ии','нейросет','mentor','marcus','epictetus','ai'],
-  T_('Наставник — круглая кнопка справа внизу, он появится в бета-версии. Марк Аврелий разберёт ваш день, ответит на вопросы и опишет ваш путь по записям, Эпиктет проверит знания по вашим же записям.\nНаставник читает записи только с вашего согласия.\nВ бете вопрос наставнику стоит 1 огонёк, недельный блок обучения с наставником — 25. В демо комментарии наставника заготовлены заранее.'),'mentor'],
+  T_('Наставника открывают кнопка «Спросить наставника» в «Дневнике» и «Уточнить у наставника» внизу блоков «Учения». Он появится в бета-версии. Марк Аврелий разберёт ваш день, ответит на вопросы и опишет ваш путь по записям, Эпиктет проверит знания по вашим же записям.\nНаставник читает записи только с вашего согласия.\nВ бете вопрос наставнику стоит 1 огонёк, недельный блок обучения с наставником — 25. В демо комментарии наставника заготовлены заранее.'),'mentor'],
  ['diary',T_('Как вести дневник и вопросы дня?'),['перо','дневник','запис','вопрос дня','утр','вечер','формат','journal','diary','entry','morning','evening','format'],
-  T_('В «Дневнике» сверху цитата дня, ниже три вопроса утром и три вечером, ответ в пару слов.\nУтро или вечер приложение выбирает само по времени. Выбрать вручную можно в настройках: «Время суток для проверки».\nНиже записи дня: выберите формат, например «суть, анализ, вывод», или пишите свободно. Первая запись за день открывает кубик мозаики, она внизу «Дневника».'),'diary'],
+  T_('В «Дневнике» наверху то, что пора сделать сейчас. Утром и вечером там три вопроса дня, ответ в пару слов: первый час — открытым блоком, потом свёрнутым, пока не ответите. Уведомление и виджет открывают вопросы сразу.\nВ остальное время наверху мозаика и кубики дня, ниже записи: выберите формат, например «Разбор дня», или пишите свободно.\nВнизу «Вопросы дня»: ответить можно в любое время до конца дня. Проверить утро или вечер вручную можно в настройках: «Время суток для проверки».'),'diary'],
  ['habits',T_('Как добавить привычку?'),['привычк','отметит','дерев','расписан','habit','tree','check','schedule'],
   T_('Привычки → вкладка «Привычки» → «Добавить привычку». Укажите название, дни недели, дату начала и, по желанию, время.\nВ дни по расписанию нажимайте «Отметить сегодня»: каждая отметка добавляет дереву 20 см.\nКнопка ⋯ у привычки открывает её настройки: там можно изменить или удалить привычку.'),'habits:h'],
  ['tasks',T_('Как работает задачник?'),['задач','цел','шаг','доск','план','task','goal','step','board','plan'],
@@ -1077,9 +1145,9 @@ var HELP=[
  ['pause',T_('Как поставить паузу?'),['пауз','отпуск','болезн','болею','заболел','перерыв','pause','vacation','sick','break'],
   T_('Прогресс → График → «Поставить на паузу». На время болезни или отпуска свечи не рисуются и ничего не теряется, как выходные на бирже.\nЧтобы продолжить, нажмите «Вернуться из паузы».'),'progress:chart'],
  ['mosaic',T_('Что такое мозаика и календарь?'),['мозаик','портрет','кубик','календар','статистик','активност','откровен','mosaic','portrait','tile','calendar','stat'],
-  T_('Мозаика — внизу «Дневника». Ответы утром и вечером и первая запись за день открывают кубики портрета, всего их 90.\nКалендарь дней — в «Прогрессе», вкладка «Календарь»: в какие дни вы писали и отмечали привычки, а ниже графики активности, интереса и откровения.'),'diary'],
+  T_('Мозаика — наверху «Дневника», нажмите на неё, чтобы открыть картину целиком. Ответы утром и вечером и первая запись за день открывают кубики портрета, всего их 90.\nКалендарь дней — в «Прогрессе», вкладка «Календарь»: в какие дни вы писали и отмечали привычки, а ниже графики активности, интереса и откровения.'),'diary'],
  ['portrait',T_('Что такое «История»?'),['истори','автопортрет','таймлайн','хронолог','рост','событ','дат','history','self-portrait','selfportrait','timeline','milestone','date'],
-  T_('«История» собирает таймлайн вашего роста. Отметки Imast появляются сами: первые ответы, серии по 7 и 30 дней, сданные уроки, выполненные задачи, дни без.\nНажмите «Добавить дату», чтобы отметить важное событие: переезд, новую работу. Так наставник поймёт, что происходило в жизни, когда менялись ваши записи.\nПортрет от наставника появится в бета-версии, его откроет круглая кнопка наставника.'),'history'],
+  T_('«История» собирает таймлайн вашего роста. Отметки Imast появляются сами: первые ответы, серии по 7 и 30 дней, сданные блоки, выполненные задачи, дни без.\nНажмите «Добавить дату», чтобы отметить важное событие: переезд, новую работу. Так наставник поймёт, что происходило в жизни, когда менялись ваши записи.\nПортрет от наставника появится в бета-версии, его откроет кнопка «Спросить наставника» в «Дневнике».'),'history'],
  ['fire',T_('Что такое огоньки?'),['огон','огоньк','валют','деньг','оплат','подписк','цен','купит','spark','currency','pay','price','subscription','cost','buy'],
   T_('Огоньки — валюта Imast, отсылка к огню Прометея. Баланс виден вверху справа. В бете их можно будет купить: месячный набор $8 за 100 огоньков или разовый $10 за 100.\nОни тратятся на недельный блок обучения с экзаменом (15), блок с наставником (25) и отдельный вопрос наставнику (1).\nДневник, привычки, задачи, дни без, мозаика и прогресс бесплатны. Сейчас баланс демонстрационный.'),'fire'],
  ['community',T_('Что будет в сообществе?'),['сообществ','стать','статей','лекци','автор','специалист','community','article','lecture','author'],
@@ -1131,8 +1199,8 @@ function viewHelp(){var ms=viewHelp.msgs,last=ms[ms.length-1];
       m.a.split('\n').map(function(p){return '<p>'+esc(p)+'</p>';}).join('')+
       (m.go?'<button class="btn" data-act="hgo" data-v="'+esc(m.go)+'">'+(m.go==='report'?T_('Сообщить о проблеме'):T_('Открыть: ')+esc(m.go==='settings'?T_('Настройки'):hlGoLabel(m.go)))+'</button>':'')+'</div>';}).join('');
   var sug=(last?last.alt:HELP_START).map(hlTopic).filter(Boolean);
-  return '<h2>'+T_('Помощь ИИ')+'</h2>'+
-   '<div class="card"><p>'+T_('Спросите, как пользоваться Imast и что в нём есть.')+'</p><p class="muted small">'+T_('Сейчас отвечает встроенный справочник по приложению. В бета-версии на те же вопросы будет отвечать нейросеть.')+'</p></div>'+
+  return '<h2>'+T_('Помощь')+'</h2>'+
+   '<div class="card"><p class="muted small">'+T_('Сейчас это справочник. В будущем здесь будет отвечать ИИ.')+'</p><p>'+T_('Спросите, как пользоваться Imast и что значит каждый экран.')+'</p></div>'+
    (thread?'<div class="hl-thread" aria-live="polite">'+thread+'</div>':'')+
    (sug.length?'<div><div class="muted small" style="margin-bottom:8px">'+(last?T_('Ещё по теме'):T_('Частые вопросы'))+'</div><div class="hl-chips">'+sug.map(function(h){return '<button class="chipbtn" data-act="hask" data-v="'+h[0]+'">'+esc(h[1])+'</button>';}).join('')+'</div></div>':'')+
    '<form class="hl-form" id="hlform" autocomplete="off"><input type="text" id="hlq" maxlength="200" enterkeyhint="send" aria-label="'+T_('Ваш вопрос')+'" placeholder="'+T_('Задайте вопрос')+'"><button class="btn primary" type="submit">'+T_('Спросить')+'</button></form>'+
@@ -1308,7 +1376,7 @@ function autoEvents(){var out=[],keys=Object.keys(S.days||{}).sort();
     tiles+=(done(k,'m')?1:0)+(done(k,'e')?1:0)+(entriesOf(S.days[k]).length?1:0);
     if(!hm&&tiles>=90){hm=true;add(k,T_('Мозаика собрана'));}});
   (S.habits||[]).forEach(function(h){var c=Object.keys(h.checks||{}).filter(function(x){return h.checks[x];}).sort()[0];if(c)add(c,T_('Первая отметка привычки ')+QO+h.name+QC);});
-  LEARN.forEach(function(b){var st=S.learn&&S.learn[b.id];if(st&&st.passed&&st.date)add(st.date,T_('Сдан урок ')+QO+b.title+QC);});
+  LEARN.forEach(function(b){var st=S.learn&&S.learn[b.id];if(st&&st.passed&&st.date)add(st.date,T_('Сдан блок ')+QO+b.title+QC);});
   (S.tasks||[]).forEach(function(t){var ok=true,last='',n=0;(t.blocks||[]).forEach(function(b){(b.steps||[]).forEach(function(s){n++;if(!s.done)ok=false;else if((s.doneDate||'')>last)last=s.doneDate||'';});});
     if(ok&&n&&last)add(last,T_('Выполнена задача ')+QO+t.title+QC);});
   abOf().forEach(function(a){var nmx=abName(a),run=0,prev=null,hit={},cum=0,ph={};add(a.start,T_('Начат отсчёт: дни без ')+nmx,a.why||'');
@@ -1329,7 +1397,7 @@ function viewPortrait(){var f=viewPortrait.f||'all',mine=lifeOf(),auto=autoEvent
   var empty=f==='me'?T_('Своих дат пока нет. Добавьте первую: с какого события начался ваш путь?'):T_('Таймлайн начнётся с первого действия в Imast или с даты, которую вы добавите.');
   return '<h2>'+T_('История')+'</h2>'+
    '<div class="card"><p>'+T_('История вашего роста: важные даты жизни и то, что вы прошли в Imast.')+'</p>'+
-    '<div class="week"><div><b>'+pd+'</b><span>'+T_('дней практики')+'</span></div><div><b>'+en+'</b><span>'+T_('записей в дневнике')+'</span></div><div><b>'+learnCount()+'</b><span>'+T_('сдано уроков')+'</span></div><div><b>'+mine.length+'</b><span>'+T_('ваших дат')+'</span></div></div></div>'+
+    '<div class="week"><div><b>'+pd+'</b><span>'+T_('дней практики')+'</span></div><div><b>'+en+'</b><span>'+T_('записей в дневнике')+'</span></div><div><b>'+learnCount()+'</b><span>'+T_('сдано блоков')+'</span></div><div><b>'+mine.length+'</b><span>'+T_('ваших дат')+'</span></div></div></div>'+
    '<div class="card"><h3>'+T_('Таймлайн')+'</h3><p class="muted small">'+T_('Переезд, новая работа, утрата, встреча, болезнь, важное решение. Даты помогают наставнику понять, что происходило в жизни, когда менялись ваши записи.')+'</p>'+
     '<button class="btn primary" data-act="lifeadd">'+T_('Добавить дату')+'</button>'+seg+
     '<div class="legend"><span><i></i>'+T_('ваши даты')+'</span><span><i style="background:var(--surface);border:2px solid var(--ok);box-sizing:border-box"></i>'+T_('отметки Imast')+'</span></div>'+
@@ -1433,7 +1501,7 @@ function render(){
   var r=route(),v=$('#view');
   v.innerHTML=({learn:viewLearn,mentor:viewMentor,diary:viewDiary,habits:viewHabits,progress:viewProgress,history:viewPortrait,community:viewCommunity,fire:viewFire,help:viewHelp})[r]();
   var fb=$('#fireBtn');if(fb){var bal=fireOf().bal;fb.innerHTML=fireIco()+'<b>'+bal+'</b>';fb.setAttribute('aria-label',T_('Огоньки: ')+bal);fb.setAttribute('aria-current',r==='fire'?'page':'false');}
-  var fab=$('#fab');if(fab)fab.hidden=r==='mentor';
+  var fab=$('#fab');if(fab)fab.hidden=r==='help';
   $('#chipSample').hidden=!S.sample;
   renderTabs();
   if(r==='habits'&&viewHabits.tab==='t'&&viewTasks.mode!=='list')boardAfterRender();
@@ -1441,7 +1509,12 @@ function render(){
   fitText();
 }
 /* Крупный системный шрифт (Honor, Samsung и др.): если надпись не влезает, она слегка уменьшается, а не наезжает на соседей */
-function fitText(){try{
+function padBottom(){try{var tb=$('#tabs'),fb=$('#fab'),app=document.querySelector('.app');if(!tb||!app)return;
+  var th=Math.ceil(tb.getBoundingClientRect().height);
+  if(fb)fb.style.bottom=(th+14)+'px';
+  app.style.paddingBottom=(th+(fb&&!fb.hidden?fb.offsetHeight+28:24))+'px';
+  var ts=$('#toast');if(ts)ts.style.bottom=(th+12)+'px';}catch(e){}}
+function fitText(){padBottom();try{
   /* шапка: если логотипу тесно, сначала уменьшаются «Пример» и огоньки справа */
   var bb=document.querySelector('.brand-btn'),hc=document.querySelectorAll('.chips .chip,.firebtn'),hk=1,hf=[],q;
   for(q=0;q<hc.length;q++)hc[q].style.fontSize='';
@@ -1492,7 +1565,6 @@ function modal(kind){
      T_('<label class="btn" for="importf" style="text-align:center">Восстановить из файла копии<input type="file" id="importf" accept=".txt,.json,text/plain,application/json" hidden></label>')+
      T_('<button class="btn" data-act="pasteopen">Вставить копию текстом</button>')+
      T_('<button class="btn" data-act="sample">Загрузить пример за 3 недели</button>')+
-     T_('<button class="btn" data-act="gohelp">Помощь ИИ</button>')+
      '<button class="btn" data-act="report">'+T_('Сообщить о проблеме')+'</button>'+
      '<button class="btn" data-act="erase">'+(modal.erase?T_('Точно стереть всё?'):T_('Стереть все данные'))+'</button>'+
      T_('<button class="btn primary" data-act="close">Закрыть</button></div>');
@@ -1591,19 +1663,29 @@ document.addEventListener('click',function(e){
   else if(a==='luck'){var n;do{n=Math.floor(Math.random()*Q.length);}while(n===viewQuotes.lucky||(viewQuotes.lucky==null&&n===quoteIdx(d)));viewQuotes.lucky=n;viewQuotes.open=false;render();}
   else if(a==='back'){viewQuotes.lucky=null;viewQuotes.open=false;render();}
   else if(a==='next'){var p=phase();wiz.sess=p;wiz.i=0;wiz.ans=[];viewQuotes.lucky=null;viewQuotes.open=false;go('diary');}
-  else if(a==='sess'){wiz.sess=t.dataset.v;wiz.i=0;wiz.ans=[];render();}
-  else if(a==='demoeve'){S.timeMode='e';save();wiz.sess='e';render();}
+  else if(a==='sess'){wizTo(t.dataset.v);render();}
+  else if(a==='demoeve'){S.timeMode='e';save();viewDiary.bot='e';wizTo('e');render();}
+  else if(a==='duex'){var ds=dueSess();if(!ds)return;var op=t.dataset.v==='1';viewDiary.fold={k:d+ds,open:op};if(op){viewDiary.bot=null;wizTo(ds);}render();var dc=$('#due');if(op&&dc)dc.scrollIntoView({block:'start'});}
+  else if(a==='qrow'){var qs=t.dataset.v,tp=dueSess();
+    if(qs===tp){viewDiary.fold={k:d+tp,open:true};viewDiary.bot=null;wizTo(tp);render();window.scrollTo(0,0);return;}
+    if(viewDiary.bot===qs){viewDiary.bot=null;render();return;}
+    viewDiary.bot=qs;if(tp&&!done(d,qs)&&(qs==='m'||eveOpen()))viewDiary.fold={k:d+tp,open:false};
+    if(!done(d,qs))wizTo(qs);render();var qr=document.querySelector('.qrow[data-v="'+qs+'"]');if(qr)qr.scrollIntoView({block:'nearest'});}
+  else if(a==='mos'){viewDiary.mos=!viewDiary.mos;render();}
   else if(a==='prev'){wiz.ans[wiz.i]=($('#ans').value||'').trim();wiz.i=Math.max(0,wiz.i-1);render();}
   else if(a==='answer'){
     var v=($('#ans').value||'').trim();if(!v)return;wiz.ans[wiz.i]=v;
     if(wiz.i<2){wiz.i++;render();var inp=$('#ans');if(inp)inp.focus();}
     else{var r2=rec(d);r2[wiz.sess]=wiz.ans.slice(0,3);wiz.ans=[];wiz.i=0;var before=sessions()-1;
       if(wiz.sess==='e'&&!r2.mentor){r2.mentor=mentor(r2.e.join(' '));}
+      if(viewDiary.bot===wiz.sess)viewDiary.bot=null;if(viewDiary.pri&&viewDiary.pri.s===wiz.sess)viewDiary.pri=null;
       save();if(NATIVE&&NATIVE.markAnswered)NATIVE.markAnswered(wiz.sess,d);render();toast(T_('Записано. Открыт ещё один кубик мозаики'));}
   }
+  else if(a==='askl'){var lb=LEARN[viewLearn.open];viewMentor.ctx=lb?lb.title:'';viewMentor.from='learn';go('mentor');}
+  else if(a==='mback'){go(viewMentor.from||'diary');}
   else if(a==='mentor'){var r3=rec(d);r3.mentor=mentor(entryText(r3).concat(r3.m||[],r3.e||[]).join(' '));save();render();}
   /* записи дневника */
-  else if(a==='enew'){viewDiary.ed={f:'day',idx:null,v:{}};render();var f0=$('#eform');if(f0)f0.scrollIntoView({block:'start'});}
+  else if(a==='enew'){viewDiary.ed={f:FORMATS[t.dataset.v]?t.dataset.v:'day',idx:null,v:{}};render();var f0=$('#eform');if(f0)f0.scrollIntoView({block:'start'});}
   else if(a==='efmt'){if(viewDiary.ed){viewDiary.ed.f=t.dataset.v;render();}}
   else if(a==='eopen'){var r5=rec(d),e5=entriesOf(r5)[+t.dataset.v];if(e5){viewDiary.ed={f:e5.f,idx:+t.dataset.v,v:Object.assign({},e5.v)};render();var f1=$('#eform');if(f1)f1.scrollIntoView({block:'start'});}}
   else if(a==='ecancel'){viewDiary.ed=null;render();}
@@ -1651,7 +1733,7 @@ document.addEventListener('click',function(e){
   else if(a==='forgotback'){modal('lock');}
   else if(a==='reset'){if(!modal.reset){modal.reset=true;modal('forgot');return;}
     S.habits.forEach(function(x){habitOff(x.id);});S=blank();S.welcome=false;journalSync();save();widgetSync();modal.reset=false;locked=false;pinState=null;
-    wiz={sess:'m',i:0,ans:[]};viewDiary.ed=null;viewTasks.cur=null;closeModal();render();modal('settings');toast(T_('Данные стёрты. Верните их из файла копии'));}
+    wiz={sess:'m',i:0,ans:[]};wizBuf={};viewDiary.ed=null;viewTasks.cur=null;closeModal();render();modal('settings');toast(T_('Данные стёрты. Верните их из файла копии'));}
   else if(a==='hadd'){viewHabits.form=true;viewHabits.days=[1,2,3,4,5];render();}
   else if(a==='hcancel'){viewHabits.form=false;render();}
   else if(a==='wday'){var k=+t.dataset.v,ix=viewHabits.days.indexOf(k);if(ix>=0)viewHabits.days.splice(ix,1);else viewHabits.days.push(k);t.setAttribute('aria-pressed',ix<0);}
@@ -1685,14 +1767,14 @@ document.addEventListener('click',function(e){
   else if(a==='sample'){seed();closeModal();widgetSync();render();toast(T_('Загружен пример данных'));}
   else if(a==='fresh'){S.welcome=false;save();closeModal();render();}
   else if(a==='tm'){S.timeMode=t.dataset.v;save();modal('settings');render();}
-  else if(a==='erase'){if(!modal.erase){modal.erase=true;modal('settings');}else{S.habits.forEach(function(x){habitOff(x.id);});S=blank();S.welcome=false;S.sample=false;journalSync();modal.erase=false;save();widgetSync();wiz={sess:'m',i:0,ans:[]};closeModal();render();toast(T_('Данные стёрты'));}}
+  else if(a==='erase'){if(!modal.erase){modal.erase=true;modal('settings');}else{S.habits.forEach(function(x){habitOff(x.id);});S=blank();S.welcome=false;S.sample=false;journalSync();modal.erase=false;save();widgetSync();wiz={sess:'m',i:0,ans:[]};wizBuf={};closeModal();render();toast(T_('Данные стёрты'));}}
   else if(a==='pasteopen'){modal.pasteFrom=S.welcome?'welcome':'settings';modal('paste');var ta=$('#pastet');if(ta)ta.focus();}
   else if(a==='pasteclip'){navigator.clipboard.readText().then(function(v){var ta=$('#pastet');if(ta)ta.value=v||'';if(!v)toast(T_('Буфер пуст'));}).catch(function(){toast(T_('Нет доступа к буферу: нажмите на поле и выберите «Вставить»'));});}
   else if(a==='pastego'){var ta2=$('#pastet');if(!ta2||!ta2.value.trim()){toast(T_('Сначала вставьте текст копии'));return;}restoreText(ta2.value);}
   else if(a==='pasteback'){modal(modal.pasteFrom==='welcome'?'welcome':'settings');}
   else if(a==='lang'){var lv=t.dataset.v;if(lv!=='ru'&&lv!=='en'||lv===LANG)return;S.lang=lv;save();if(NATIVE&&NATIVE.setLang)NATIVE.setLang(lv);location.replace(location.pathname+location.hash);}
   else if(a==='gohelp'){closeModal();go('help');}
-  else if(a==='fab'){go('mentor');}
+  else if(a==='fab'){go('help');}
   else if(a==='ideo'){modal('ideo');}
   else if(a==='ideosoon'){toast(T_('Скоро. Первым идёт стоицизм'));}
   else if(a==='firetop'){var ff=fireOf();ff.bal+=100;ff.hist.unshift({d:today(),t:T_('Демо-пополнение'),v:100});save();render();toast(T_('+100 демо-огоньков'));}
@@ -1801,7 +1883,9 @@ if(!location.hash){try{history.replaceState(null,'','#'+startRoute());}catch(e){
 render();
 widgetSync();
 var L0=(NATIVE&&NATIVE.takeLaunch)?NATIVE.takeLaunch():'';
+if(!L0)L0=(location.search.match(/[?&]ask=(m|e)\b/)||[])[1]||''; /* ссылка из пуша или веб-уведомления: ?ask=m или ?ask=e */
 if(L0&&!S.welcome)openSess(L0);
+setInterval(diaryTick,30000);
 var needLock=lockActive()&&!S.welcome;
 if(needLock){locked=true;pinState=null;modal('lock');}
 runSplash(function(){if(needLock&&locked&&NATIVE&&S.bio)unlock();});
