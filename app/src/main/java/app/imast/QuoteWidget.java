@@ -1,6 +1,7 @@
 package app.imast;
 
 import android.app.AlarmManager;
+import android.app.NotificationManager;
 import android.app.PendingIntent;
 import android.appwidget.AppWidgetManager;
 import android.appwidget.AppWidgetProvider;
@@ -260,7 +261,19 @@ public class QuoteWidget extends AppWidgetProvider {
 
     static void markAnswered(Context c, String sess, String date) {
         prefs(c).edit().putString("m".equals(sess) ? "doneM" : "doneE", date).apply();
+        // ответили сегодня — уже показанное напоминание о дневнике больше не нужно
+        if (date != null && date.equals(today())) {
+            try {
+                NotificationManager nm = (NotificationManager) c.getSystemService(Context.NOTIFICATION_SERVICE);
+                nm.cancel(("m".equals(sess) ? "journal-m" : "journal-e").hashCode());
+            } catch (Exception ignored) {}
+        }
         updateAll(c);
+    }
+
+    /** Ответили ли сегодня на утренние ("m") или вечерние ("e") вопросы — по отметке, которую ставит страница. */
+    static boolean answeredToday(Context c, String sess) {
+        return today().equals(prefs(c).getString("m".equals(sess) ? "doneM" : "doneE", ""));
     }
 
     static String votesJson(Context c) {

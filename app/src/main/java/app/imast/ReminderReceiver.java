@@ -19,12 +19,18 @@ public class ReminderReceiver extends BroadcastReceiver {
         JSONObject o = Reminders.get(c, id);
         if (o == null) return;
 
+        // на вопросы дня уже ответили раньше назначенного времени — сегодня не напоминаем, ставим на завтра
+        String sess = "journal-m".equals(id) ? "m" : "journal-e".equals(id) ? "e" : null;
+        if (sess != null && QuoteWidget.answeredToday(c, sess)) {
+            Reminders.schedule(c, id, o);
+            return;
+        }
+
         Reminders.ensureChannel(c);
         Intent open = new Intent(c, MainActivity.class);
         open.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TOP);
         // напоминание о дневнике открывает «Дневник» сразу с вопросами наверху (как кнопка «Ответить» в виджете)
-        if ("journal-m".equals(id)) open.putExtra("sess", "m");
-        else if ("journal-e".equals(id)) open.putExtra("sess", "e");
+        if (sess != null) open.putExtra("sess", sess);
         // свой requestCode у каждого напоминания, чтобы их PendingIntent не перезаписывали друг другу extras
         PendingIntent pi = PendingIntent.getActivity(c, id.hashCode(), open,
                 PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
