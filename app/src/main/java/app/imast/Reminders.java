@@ -11,12 +11,16 @@ import android.os.Build;
 
 import org.json.JSONObject;
 
+import java.text.SimpleDateFormat;
 import java.util.Calendar;
+import java.util.Locale;
 
 /** Повторяющиеся напоминания: хранятся на телефоне, переживают перезагрузку. */
 public final class Reminders {
     static final String CHANNEL = "reminders";
     private static final String PREFS = "imast_reminders";
+    /** id напоминания → дата (yyyy-MM-dd), когда дело уже сделано: привычку отметили */
+    private static final String DONE = "imast_done";
 
     private Reminders() {}
 
@@ -43,6 +47,26 @@ public final class Reminders {
             prefs(c).edit().putString(id, o.toString()).apply();
             schedule(c, id, o);
         } catch (Exception ignored) {}
+    }
+
+    /** Привычку отметили (date = сегодня) или сняли отметку (date = ""). Отмеченное сегодня не напоминается. */
+    static void markDone(Context c, String id, String date) {
+        if (id == null) return;
+        c.getSharedPreferences(DONE, Context.MODE_PRIVATE).edit().putString(id, date == null ? "" : date).apply();
+        if (date != null && date.equals(today())) {
+            try {
+                NotificationManager nm = (NotificationManager) c.getSystemService(Context.NOTIFICATION_SERVICE);
+                nm.cancel(id.hashCode()); // уже показанное напоминание больше не нужно
+            } catch (Exception ignored) {}
+        }
+    }
+
+    static boolean doneToday(Context c, String id) {
+        return today().equals(c.getSharedPreferences(DONE, Context.MODE_PRIVATE).getString(id, ""));
+    }
+
+    private static String today() {
+        return new SimpleDateFormat("yyyy-MM-dd", Locale.US).format(Calendar.getInstance().getTime());
     }
 
     static void cancel(Context c, String id) {

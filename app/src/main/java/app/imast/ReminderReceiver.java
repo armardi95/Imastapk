@@ -19,9 +19,9 @@ public class ReminderReceiver extends BroadcastReceiver {
         JSONObject o = Reminders.get(c, id);
         if (o == null) return;
 
-        // на вопросы дня уже ответили раньше назначенного времени — сегодня не напоминаем, ставим на завтра
+        // на вопросы дня уже ответили или привычку уже отметили раньше назначенного времени — сегодня не напоминаем, ставим следующее
         String sess = "journal-m".equals(id) ? "m" : "journal-e".equals(id) ? "e" : null;
-        if (sess != null && QuoteWidget.answeredToday(c, sess)) {
+        if (sess != null ? QuoteWidget.answeredToday(c, sess) : Reminders.doneToday(c, id)) {
             Reminders.schedule(c, id, o);
             return;
         }

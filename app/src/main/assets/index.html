@@ -437,11 +437,15 @@ if(!NATIVE)document.addEventListener('visibilitychange',function(){if(document.h
 function toMin(t){var x=hm(t);return x[0]*60+x[1];}
 function wmT(){return S.wm||'08:00';}
 function weT(){return S.we||'20:30';}
-function widgetSync(){if(!NATIVE||!NATIVE.setWidgetData)return;try{
+/* reset=true — только после стирания или восстановления данных: тогда снимаем и отметки «сделано сегодня».
+   В обычном запуске отметки только ставим: страница без интернета (встроенная копия) хранит свои данные отдельно и не должна стирать ответы, сделанные онлайн */
+function doneSync(reset){if(!NATIVE)return;var d=today();try{
+  if(NATIVE.markAnswered)['m','e'].forEach(function(s){if(done(d,s))NATIVE.markAnswered(s,d);else if(reset)NATIVE.markAnswered(s,'');});
+  if(NATIVE.markDone)S.habits.forEach(function(h){if(h.checks&&h.checks[d])NATIVE.markDone(h.id,d);else if(reset)NATIVE.markDone(h.id,'');});}catch(e){}}
+function widgetSync(reset){doneSync(reset);if(!NATIVE||!NATIVE.setWidgetData)return;try{
   if(NATIVE.setLang)NATIVE.setLang(LANG);
   NATIVE.setWidgetData(JSON.stringify(Q.map(function(q){return {t:q.t,a:q.a,n:q.n};})),QS.m[0],QS.e[0]);
   var a=hm(wmT()),b=hm(weT());NATIVE.setWidgetTimes(a[0],a[1],b[0],b[1]);
-  var d=today();NATIVE.markAnswered('m',done(d,'m')?d:'');NATIVE.markAnswered('e',done(d,'e')?d:'');
   var v=JSON.parse(NATIVE.getWidgetVotes()||'{}');S.votes=v;save();}catch(e){}}
 function openSess(s){if(s!=='m'&&s!=='e')return;var d=today();if(!locked)closeModal();
   if(done(d,s)){go('diary');toast(s==='m'?T_('Утро уже записано'):T_('Вечер уже записан'));return;}
@@ -1173,7 +1177,7 @@ var HELP=[
  ['privacy',T_('Где хранятся мои данные?'),['данн','приватн','конфиденц','хран','сервер','облак','кто видит','privacy','data','server','cloud','private','stored'],
   T_('Все записи хранятся только на этом телефоне: аккаунтов и серверов нет.\nНаставник в бета-версии будет читать записи только с вашего согласия. Облачное хранение есть в дорожной карте, и тоже по желанию.'),''],
  ['remind',T_('Как включить напоминания?'),['напомин','уведомл','будильн','notification','remind','alarm'],
-  T_('В приложении для Android: Настройки → «Напоминать о дневнике». Напоминания приходят во время утренних и вечерних вопросов виджета, это время меняется там же. Если вы ответили раньше, напоминание в этот день не придёт.\nЕсли уведомления не приходят, нажмите «Настройки разрешений Android».'),'settings'],
+  T_('В приложении для Android: Настройки → «Напоминать о дневнике». Напоминания приходят во время утренних и вечерних вопросов виджета, это время меняется там же. Если вы уже ответили на вопросы или отметили привычку раньше, напоминание в этот день не придёт.\nЕсли уведомления не приходят, нажмите «Настройки разрешений Android».'),'settings'],
  ['sample',T_('Что за пример данных?'),['пример','демо','тестов','стерет','удалит','сброс','заново','с нуля','sample','demo','reset','erase','delete','start over'],
   T_('«Загрузить пример за 3 недели» в настройках заполняет приложение примерными данными, чтобы всё посмотреть. Пока он загружен, вверху видна метка «Пример».\nПример заменяет ваши записи, поэтому сначала сохраните резервную копию. Чтобы начать со своими данными, в настройках нажмите «Стереть все данные».'),'settings'],
  ['report',T_('Как сообщить о проблеме?'),['ошибк','баг','сломал','не работает','проблем','глюк','вылет','завис','поддержк','разработчик','bug','error','broken','crash','problem','support','developer'],
@@ -1738,12 +1742,13 @@ document.addEventListener('click',function(e){
   else if(a==='forgot'){modal.reset=false;modal('forgot');}
   else if(a==='forgotback'){modal('lock');}
   else if(a==='reset'){if(!modal.reset){modal.reset=true;modal('forgot');return;}
-    S.habits.forEach(function(x){habitOff(x.id);});S=blank();S.welcome=false;journalSync();save();widgetSync();modal.reset=false;locked=false;pinState=null;
+    S.habits.forEach(function(x){habitOff(x.id);});S=blank();S.welcome=false;journalSync();save();widgetSync(true);modal.reset=false;locked=false;pinState=null;
     wiz={sess:'m',i:0,ans:[]};wizBuf={};viewDiary.ed=null;viewTasks.cur=null;closeModal();render();modal('settings');toast(T_('Данные стёрты. Верните их из файла копии'));}
   else if(a==='hadd'){viewHabits.form=true;viewHabits.days=[1,2,3,4,5];render();}
   else if(a==='hcancel'){viewHabits.form=false;render();}
   else if(a==='wday'){var k=+t.dataset.v,ix=viewHabits.days.indexOf(k);if(ix>=0)viewHabits.days.splice(ix,1);else viewHabits.days.push(k);t.setAttribute('aria-pressed',ix<0);}
-  else if(a==='check'){var h=S.habits.filter(function(x){return x.id===t.dataset.id;})[0];if(h){if(h.checks[d])delete h.checks[d];else h.checks[d]=true;save();render();}}
+  else if(a==='check'){var h=S.habits.filter(function(x){return x.id===t.dataset.id;})[0];if(h){if(h.checks[d])delete h.checks[d];else h.checks[d]=true;save();
+    if(NATIVE&&NATIVE.markDone)try{NATIVE.markDone(h.id,h.checks[d]?d:'');}catch(e2){}render();}}
   else if(a==='hmenu'){hsOpen(t.dataset.id);}
   else if(a==='hsday'){hsRead();var k2=+t.dataset.v,hs=modal.hs,i2=hs.days.indexOf(k2);if(i2>=0)hs.days.splice(i2,1);else hs.days.push(k2);t.setAttribute('aria-pressed',i2<0);}
   else if(a==='hsnotime'){hsRead();modal.hs.time='';modal('hset');}
@@ -1770,10 +1775,10 @@ document.addEventListener('click',function(e){
   else if(a==='permyes'){var hh=S.habits.filter(function(x){return x.id===modal.pending;})[0];closeModal();
     nPerm('notifications',function(ok){if(!ok){toast(T_('Уведомления запрещены в настройках Android'));return;}S.perm='granted';if(hh){hh.notify=true;habitOn(hh);}save();render();if(modal.hs&&hh&&modal.hs.id===hh.id)modal('hset');toast(NATIVE?T_('Напоминание в ')+(hh?hh.time:''):T_('Напоминание включено (имитация)'));});}
   else if(a==='permno'){if(modal.hs&&modal.hs.id===modal.pending)modal('hset');else closeModal();}
-  else if(a==='sample'){seed();closeModal();widgetSync();render();toast(T_('Загружен пример данных'));}
+  else if(a==='sample'){seed();closeModal();widgetSync(true);render();toast(T_('Загружен пример данных'));}
   else if(a==='fresh'){S.welcome=false;save();closeModal();render();}
   else if(a==='tm'){S.timeMode=t.dataset.v;save();modal('settings');render();}
-  else if(a==='erase'){if(!modal.erase){modal.erase=true;modal('settings');}else{S.habits.forEach(function(x){habitOff(x.id);});S=blank();S.welcome=false;S.sample=false;journalSync();modal.erase=false;save();widgetSync();wiz={sess:'m',i:0,ans:[]};wizBuf={};closeModal();render();toast(T_('Данные стёрты'));}}
+  else if(a==='erase'){if(!modal.erase){modal.erase=true;modal('settings');}else{S.habits.forEach(function(x){habitOff(x.id);});S=blank();S.welcome=false;S.sample=false;journalSync();modal.erase=false;save();widgetSync(true);wiz={sess:'m',i:0,ans:[]};wizBuf={};closeModal();render();toast(T_('Данные стёрты'));}}
   else if(a==='pasteopen'){modal.pasteFrom=S.welcome?'welcome':'settings';modal('paste');var ta=$('#pastet');if(ta)ta.focus();}
   else if(a==='pasteclip'){navigator.clipboard.readText().then(function(v){var ta=$('#pastet');if(ta)ta.value=v||'';if(!v)toast(T_('Буфер пуст'));}).catch(function(){toast(T_('Нет доступа к буферу: нажмите на поле и выберите «Вставить»'));});}
   else if(a==='pastego'){var ta2=$('#pastet');if(!ta2||!ta2.value.trim()){toast(T_('Сначала вставьте текст копии'));return;}restoreText(ta2.value);}
@@ -1873,7 +1878,7 @@ document.addEventListener('change',function(e){var t=e.target;if(t&&(t.id==='saT
 /* восстановление из копии: файл или вставленный текст */
 function restoreText(txt){try{txt=String(txt||'');var a=txt.indexOf('{'),b=txt.lastIndexOf('}');if(a<0||b<=a)throw 0;
     var d=JSON.parse(txt.slice(a,b+1));if(!d||typeof d.days!=='object')throw 0;S.habits.forEach(function(x){habitOff(x.id);});S=Object.assign(blank(),d);migrate();S.welcome=false;viewDiary.ed=null;viewTasks.cur=null;save();
-    S.habits.forEach(function(x){if(x.notify)habitOn(x);});journalSync();widgetSync();closeModal();render();toast(T_('Данные восстановлены'));return true;}catch(err){toast(T_('Это не похоже на копию Imast: вставьте текст целиком'));return false;}}
+    S.habits.forEach(function(x){if(x.notify)habitOn(x);});journalSync();widgetSync(true);closeModal();render();toast(T_('Данные восстановлены'));return true;}catch(err){toast(T_('Это не похоже на копию Imast: вставьте текст целиком'));return false;}}
 document.addEventListener('change',function(e){if(!e.target||e.target.id!=='importf'||!e.target.files[0])return;var fr=new FileReader();
   fr.onload=function(){restoreText(fr.result);};
   fr.readAsText(e.target.files[0]);});

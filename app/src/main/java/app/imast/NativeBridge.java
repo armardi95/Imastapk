@@ -222,6 +222,10 @@ public class NativeBridge {
     @JavascriptInterface
     public void markAnswered(String sess, String date) { QuoteWidget.markAnswered(a, sess, date); }
 
+    /** Привычка id отмечена сегодня (date = yyyy-MM-dd) или отметку сняли (date = ""): напоминание в этот день не придёт */
+    @JavascriptInterface
+    public void markDone(String id, String date) { Reminders.markDone(a, id, date); }
+
     /** Голоса за цитаты, поставленные в виджете: {"индекс": 1 | -1} */
     @JavascriptInterface public String getWidgetVotes() { return QuoteWidget.votesJson(a); }
 
