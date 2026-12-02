@@ -146,6 +146,33 @@ button.due.fold{width:100%;text-align:left;display:flex;flex-direction:column;al
 .fmts{display:flex;flex-wrap:wrap;gap:8px}
 .fab[hidden]{display:none}
 @media (min-width:560px){.fab{right:calc(50% - 260px + 16px)}}
+/* Альбомная ориентация телефона, монитор, телевизор (02.12.2026): вкладки — колонкой слева, кнопка «?» — в правом нижнем углу.
+   Тот же запрос — в JS (RAILQ), им пользуется padBottom(). */
+:root{--rail:88px}
+@media (orientation:landscape) and (max-height:560px), (min-width:900px){
+  body{padding-left:calc(var(--rail) + 16px + env(safe-area-inset-left,0px))}
+  nav.tabs{top:0;bottom:0;right:auto;width:calc(var(--rail) + env(safe-area-inset-left,0px));border-top:0;border-right:1px solid var(--line);
+    padding:max(10px,env(safe-area-inset-top,0px)) 6px max(10px,env(safe-area-inset-bottom,0px)) max(6px,env(safe-area-inset-left,0px));display:flex;flex-direction:column;justify-content:center;overflow-y:auto}
+  nav.tabs .inner{grid-template-columns:1fr;gap:4px;width:100%;margin:0}
+  .fab{right:max(16px,env(safe-area-inset-right,0px));left:auto}
+  .overlay{align-items:center}
+}
+@media (orientation:landscape) and (max-height:560px){
+  .tab{min-height:50px;padding:4px 1px}
+  header.top{padding-top:10px}
+  .board-wrap{height:calc(100vh - 36px);min-height:220px}
+  .sheet{max-height:calc(100vh - 32px)}
+}
+@media (min-width:900px){
+  :root{--rail:104px}
+  .app{max-width:760px}
+  .tab{font-size:13px;min-height:66px}
+  .tab svg{width:26px;height:26px}
+  .sheet{max-width:600px}
+}
+@media (min-width:1280px){.app{max-width:880px}}
+.hl-a p{overflow-wrap:anywhere}
+@media (hover:hover){.btn:hover,.chipbtn:hover,.tab:hover,.qrow:hover{filter:brightness(1.1)}.bc:hover{box-shadow:0 0 0 2px #E8342D,0 3px 7px rgba(0,0,0,.5)}}
 .firebtn{display:flex;align-items:center;gap:5px;min-height:44px;padding:0 12px;border-radius:99px;border:1px solid var(--line);background:var(--surface);font-size:15px;color:var(--gold-ink);white-space:nowrap}
 .firebtn svg{width:20px;height:20px;stroke:var(--gold)}
 .firebtn[aria-current="page"]{border-color:var(--gold)}
@@ -1170,6 +1197,8 @@ var HELP=[
   T_('Экраны приложения обновляются через интернет сами, переустанавливать ничего не нужно.\nНовый APK ставьте поверх старого: подпись та же, данные сохранятся. На всякий случай перед установкой сохраните резервную копию.'),'settings'],
  ['widget',T_('Как добавить виджет?'),['виджет','рабоч стол','главн экран','widget','home screen'],
   T_('В приложении для Android: Настройки → «Добавить виджет на экран». Или долгое нажатие на рабочем столе → Виджеты → Imast.\nЦитаты сменяются сами каждые 5 минут. «Простыми словами ?» объясняет цитату проще, «Далее» показывает следующую.\nУтром и вечером на час виджет показывает вопросы дня. Время меняется в настройках.'),'settings'],
+ ['screen',T_('Можно ли пользоваться на компьютере или телевизоре?'),['компьютер','ноутбук','монитор','телевизор','тв','dex','hdmi','альбом','повернут','горизонт','планшет','большой экран','computer','laptop','monitor','tv','television','landscape','rotate','tablet','big screen'],
+  T_('Да. Поверните телефон боком — вкладки уйдут в колонку слева. Если подключить телефон к монитору или телевизору (Samsung DeX, режим рабочего стола, HDMI), Imast растянется на большой экран, работают мышь и клавиатура.\nНа компьютере можно открыть веб-версию armardi95.github.io/Imastapk, но её записи хранятся в браузере отдельно от телефона. Перенести данные можно резервной копией: Настройки → «Сохранить резервную копию» на одном устройстве и «Вставить копию текстом» на другом.'),'settings'],
  ['lang',T_('Как поменять язык?'),['язык','английск','русск','language','english','russian'],
   T_('Настройки → «Язык · Language»: русский или английский. Виджет и уведомления переключатся вместе с приложением.'),'settings'],
  ['pin',T_('Как поставить код или отпечаток?'),['код','парол','пин','отпечат','защит','блокир','вход','pin','password','fingerprint','lock','security'],
@@ -1519,11 +1548,16 @@ function render(){
   fitText();
 }
 /* Крупный системный шрифт (Honor, Samsung и др.): если надпись не влезает, она слегка уменьшается, а не наезжает на соседей */
+var RAILQ='(orientation:landscape) and (max-height:560px), (min-width:900px)';
 function padBottom(){try{var tb=$('#tabs'),fb=$('#fab'),app=document.querySelector('.app');if(!tb||!app)return;
+  var ts=$('#toast');
+  /* вкладки слева: снизу нужен только запас под кнопку «?» */
+  if(window.matchMedia&&matchMedia(RAILQ).matches){if(fb)fb.style.bottom='16px';if(ts)ts.style.bottom='16px';
+    app.style.paddingBottom=(fb&&!fb.hidden?fb.offsetHeight+32:24)+'px';return;}
   var th=Math.ceil(tb.getBoundingClientRect().height);
   if(fb)fb.style.bottom=(th+14)+'px';
   app.style.paddingBottom=(th+(fb&&!fb.hidden?fb.offsetHeight+28:24))+'px';
-  var ts=$('#toast');if(ts)ts.style.bottom=(th+12)+'px';}catch(e){}}
+  if(ts)ts.style.bottom=(th+12)+'px';}catch(e){}}
 function fitText(){padBottom();try{
   /* шапка: если логотипу тесно, сначала уменьшаются «Пример» и огоньки справа */
   var bb=document.querySelector('.brand-btn'),hc=document.querySelectorAll('.chips .chip,.firebtn'),hk=1,hf=[],q;
