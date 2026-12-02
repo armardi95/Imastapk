@@ -309,7 +309,7 @@ button.card{font:inherit;color:inherit;background:var(--surface)}
 .week span{font-size:12px;color:var(--muted)}
 .rules{display:flex;flex-direction:column;gap:6px;font-size:14px}
 .rules div{display:flex;gap:10px;align-items:flex-start}
-.rules i{flex:none;font-style:normal;font-weight:700;width:44px;text-align:right;font-variant-numeric:tabular-nums}
+.rules i{flex:none;font-style:normal;font-weight:700;min-width:44px;text-align:right;font-variant-numeric:tabular-nums}
 .rules i.up{color:var(--ok)}.rules i.down{color:var(--warn)}.rules i.mut{color:var(--muted)}.rules i.gold{color:var(--gold-ink)}
 /* тренировки */
 .prog{display:flex;flex-direction:column;gap:10px;text-align:left;width:100%}
@@ -1192,7 +1192,7 @@ var HELP=[
  ['abst',T_('Что такое «Дни без»?'),['дни без','курен','курит','курю','сигарет','алкогол','пить','пью','брос','отказ','срыв','тяг','тянет','воздерж','smok','cigar','alcohol','drink','quit','slip','urge','days without'],
   T_('Привычки → вкладка «Дни без» → «Начать отсчёт». Наставник спросит, от чего вы отказываетесь, сколько уходило в день, зачем вам это и с какого дня считать.\nКаждый день отмечайте «Сегодня без…» или «Был срыв». Срыв обнуляет только серию: все дни без и всё сэкономленное остаются.\nКнопка «Тянет» помогает пережить тягу. Прошлый день можно исправить нажатием в календаре.'),'habits:a'],
  ['progress',T_('Как считается прогресс?'),['прогресс','курс','график','свеч','акци','рекорд','тренд','очк','балл','процент','доля','средн','percent','average','progress','rate','chart','candle','record','trend','score'],
-  T_('«Прогресс» показывает ваш курс, как график акций. Свеча — какую долю запланированного на день вы сделали, от 0 до 100%: вопросы утра и вечера, привычки по расписанию, шаги задач на этот день, «Дни без».\nЛиния — среднее за 7 дней, рекорд — лучшее среднее. Сегодняшняя свеча бледная: день ещё идёт, в среднее она войдёт, когда он закончится.\nЗаписи, сданные блоки и дела сверх плана видны при нажатии на свечу, но процент не меняют. Период: день, неделя или месяц.'),'progress:chart'],
+  T_('«Прогресс» показывает ваш курс, как цену монеты. Каждое дело даёт +1: вопросы утра и вечера, отметка привычки, шаг задачи, сданный блок, день без, запись (до 3 в день).\nКаждый день курс списывает 0,6 нормы — меньшего из плана на сегодня и того, что вы обычно делаете за день. Сделали больше 60% нормы — свеча зелёная и тем длиннее, чем больше дел; меньше — красная. В перерыве норма снижается сама, и красные свечи мельчают.\nЛиния — среднее за 7 дней, пунктир — рекорд. Нажмите на свечу, чтобы увидеть, из чего она сложилась. Курс видите только вы: обманув приложение, вы обманываете себя.'),'progress:chart'],
  ['pause',T_('Как поставить паузу?'),['пауз','отпуск','болезн','болею','заболел','перерыв','pause','vacation','sick','break'],
   T_('Прогресс → График → «Поставить на паузу». На время болезни или отпуска свечи не рисуются и ничего не теряется, как выходные на бирже.\nЧтобы продолжить, нажмите «Вернуться из паузы».'),'progress:chart'],
  ['mosaic',T_('Что такое мозаика и календарь?'),['мозаик','портрет','кубик','календар','статистик','активност','откровен','mosaic','portrait','tile','calendar','stat'],
@@ -1469,61 +1469,59 @@ function lifeRead(){var lm=modal.life;if(!lm)return;var a=$('#lf_d'),b=$('#lf_t'
 /* ---------- пауза и курс прогресса ---------- */
 function inPause(ds){return (S.pauses||[]).some(function(p){return ds>=p.from&&(!p.to||ds<=p.to);});}
 function pauseNow(){var ps=S.pauses||[];return ps.length&&!ps[ps.length-1].to?ps[ps.length-1]:null;}
-/* Курс (решение 02.12.2026): свеча — доля сделанного от запланированного за день (0–100%), линия — среднее за 7 дней.
-   План дня: вопросы утра и вечера, привычки по расписанию, шаги своих задач с датой этого дня, «Дни без».
-   Записи, сданные блоки и дела вне плана — «сверх плана»: видны в разборе свечи, но процент не меняют.
-   Сегодняшняя свеча бледная и в среднее не входит, пока день не закончился. */
+/* Курс (Марк, 02.12.2026 вечер): график как цена монеты.
+   Очки дня E: +1 за каждое дело (вопросы утра и вечера, отметка привычки, шаг задачи, сданный блок, день без, запись — до 3 в день).
+   Норма N = меньшее из плана на сегодня и того, что человек обычно делает (сглаженное среднее за 7 дней).
+   Свеча: закрытие = открытие + E − 0,6 × N (не ниже 0). Больше 60% нормы — зелёная и тем длиннее, чем больше дел; меньше — красная.
+   В перерыве норма снижается сама, красные свечи мельчают. Сегодняшняя свеча бледная и в среднее не входит. */
+var CK=0.6,CWIN=7;
 function hDue(h,ds){return ds>=(h.start||'')&&(h.days||[]).indexOf(wd(parse(ds)))>=0;}
-function planIndex(){
-  var st={},ex={},k;function X(ds,n){if(ds)ex[ds]=(ex[ds]||0)+(n||1);}
-  (S.tasks||[]).forEach(function(t){(t.blocks||[]).forEach(function(b){(b.steps||[]).forEach(function(s){
-    if(!t.sample&&s.date)(st[s.date]||(st[s.date]=[])).push({n:s.name,ok:!!(s.done&&(!s.doneDate||s.doneDate<=s.date))});
-    if(s.done&&s.doneDate&&(t.sample||!s.date||s.doneDate!==s.date))X(s.doneDate);});});});
-  for(k in S.days){var en=entriesOf(S.days[k]).length;if(en)X(k,en);}
-  LEARN.forEach(function(b){var l=S.learn&&S.learn[b.id];if(l&&l.passed&&l.date)X(l.date);});
-  S.habits.forEach(function(h){for(var c in (h.checks||{}))if(h.checks[c]&&!hDue(h,c))X(c);});
-  return {st:st,ex:ex};}
+function planIndex(){var st={};
+  (S.tasks||[]).forEach(function(t){if(t.sample)return;(t.blocks||[]).forEach(function(b){(b.steps||[]).forEach(function(s){
+    if(s.date)(st[s.date]||(st[s.date]=[])).push({n:s.name,ok:!!(s.done&&(!s.doneDate||s.doneDate<=s.date))});});});});
+  return {st:st};}
+function effortIndex(){var idx={},k;function A(ds,n){if(ds)idx[ds]=(idx[ds]||0)+(n||1);}
+  for(k in S.days){var r=S.days[k];if(!r)continue;if(done(k,'m'))A(k);if(done(k,'e'))A(k);var en=entriesOf(r).length;if(en)A(k,Math.min(en,3));}
+  S.habits.forEach(function(h){for(var c in (h.checks||{}))if(h.checks[c])A(c);});
+  (S.tasks||[]).forEach(function(t){(t.blocks||[]).forEach(function(b){(b.steps||[]).forEach(function(s){if(s.done&&s.doneDate)A(s.doneDate);});});});
+  LEARN.forEach(function(b){var l=S.learn&&S.learn[b.id];if(l&&l.passed&&l.date)A(l.date);});
+  abOf().forEach(function(a){for(var d in (a.marks||{}))if(a.marks[d]==='ok')A(d);});
+  return idx;}
 function dayPlan(ds,ix){var it=[],ok=0;function P(n,v){it.push({n:n,ok:!!v});if(v)ok++;}
   P(T_('утренние вопросы'),done(ds,'m'));P(T_('вечерние вопросы'),done(ds,'e'));
   S.habits.forEach(function(h){if(hDue(h,ds))P(QO+h.name+QC,h.checks&&h.checks[ds]);});
   (ix.st[ds]||[]).forEach(function(s){P(T_('шаг ')+QO+s.n+QC,s.ok);});
   abOf().forEach(function(a){if(a.start&&a.start<=ds)P(T_('дни без ')+abName(a),(a.marks||{})[ds]==='ok');});
-  return {d:ds,it:it,ok:ok,n:it.length,p:Math.round(ok/it.length*100),ex:ix.ex[ds]||0};}
+  return {d:ds,it:it,ok:ok,n:it.length};}
 function daySeries(){
-  var td=today(),ix=planIndex(),first=null,lim=ymd(addDays(new Date(),-400)),k;
-  function F(d){if(d&&d<=td&&(!first||d<first))first=d;}
-  for(k in S.days)if(done(k,'m')||done(k,'e'))F(k);
-  for(k in ix.ex)F(k);
-  for(k in ix.st)if(ix.st[k].some(function(s){return s.ok;}))F(k);
-  S.habits.forEach(function(h){for(var c in (h.checks||{}))if(h.checks[c])F(c);});
-  abOf().forEach(function(a){for(var m in (a.marks||{}))if(a.marks[m]==='ok')F(m);});
+  var td=today(),ix=planIndex(),ef=effortIndex(),first=null,lim=ymd(addDays(new Date(),-400)),k;
+  for(k in ef)if(ef[k]>0&&k<=td&&(!first||k<first))first=k;
   if(!first)return [];if(first<lim)first=lim;
-  var out=[],prev=null,d=parse(first),end=parse(td);
+  var out=[],P=0,B=null,a=2/(CWIN+1),d=parse(first),end=parse(td);
   while(d<=end){var ds=ymd(d);d=addDays(d,1);if(inPause(ds))continue;
-    var x=dayPlan(ds,ix);x.live=x.part=ds===td;x.c=x.hi=x.lo=x.p;x.o=prev==null?x.p:prev;x.h=Math.max(x.o,x.c);x.l=Math.min(x.o,x.c);x.cnt=1;
-    out.push(x);prev=x.p;}
+    var x=dayPlan(ds,ix),E=ef[ds]||0;if(B==null)B=E>0?E:3;
+    x.E=E;x.norm=Math.min(x.n,B);x.drag=CK*x.norm;x.o=P;x.c=Math.max(0,P+E-x.drag);x.h=P+E;x.l=Math.max(0,P-x.drag);
+    x.live=x.part=ds===td;x.cnt=1;out.push(x);P=x.c;if(!x.live)B=B+a*(E-B);}
   return out;}
-/* неделя и месяц: среднее дневных процентов по законченным дням; фитиль — лучший и худший день */
-function groupSeries(s,tf){if(tf==='d')return s;var out=[],cur=null,prev=null;
+/* неделя и месяц: открытие первого дня, закрытие последнего, фитили — крайние значения */
+function groupSeries(s,tf){if(tf==='d')return s;var out=[],cur=null;
   s.forEach(function(x){var dt=parse(x.d),key=tf==='w'?ymd(addDays(dt,1-wd(dt))):x.d.slice(0,7);
-    if(!cur||cur.key!==key){cur={key:key,d:x.d,days:[]};out.push(cur);}cur.days.push(x);cur.end=x.d;if(x.live)cur.live=true;});
-  out.forEach(function(g){var fin=g.days.filter(function(x){return !x.live;}),use=fin.length?fin:g.days,sm=0;
-    g.ok=0;g.n=0;g.ex=0;g.hi=0;g.lo=100;
-    use.forEach(function(x){sm+=x.p;g.ok+=x.ok;g.n+=x.n;g.ex+=x.ex;g.hi=Math.max(g.hi,x.p);g.lo=Math.min(g.lo,x.p);});
-    g.cnt=use.length;g.c=Math.round(sm/use.length);g.part=!fin.length;g.o=prev==null?g.c:prev;
-    g.h=Math.max(g.hi,g.o,g.c);g.l=Math.min(g.lo,g.o,g.c);prev=g.c;});
+    if(!cur||cur.key!==key){cur={key:key,d:x.d,o:x.o,h:x.h,l:x.l,c:x.c,E:0,ok:0,n:0,cnt:0};out.push(cur);}
+    cur.c=x.c;cur.h=Math.max(cur.h,x.h);cur.l=Math.min(cur.l,x.l);cur.E+=x.E;cur.ok+=x.ok;cur.n+=x.n;cur.cnt++;cur.end=x.d;if(x.live)cur.live=true;});
   return out;}
-/* линия: среднее за N последних готовых свечей; свеча из одного сегодняшнего дня в него не входит */
+/* линия: среднее закрытий за N свечей; незаконченный сегодняшний день не входит */
 function trendOf(s,N){var vals=[];return s.map(function(x){if(x.part)return null;vals.push(x.c);var w=vals.slice(-N),sm=0;w.forEach(function(v){sm+=v;});return {v:sm/w.length,k:w.length};});}
 function num(v){return fmt(v);}
 function candleLabel(x,tf){if(tf==='d')return fmtDate(x.d);if(tf==='w')return T_('неделя с ')+fmtDate(x.key);var p=x.key.split('-');return MONTHS[+p[1]-1]+' '+p[0];}
 function candleChart(s,tf,pick,tr,rec){
   var N={d:30,w:26,m:12}[tf],vis=s.slice(-N),off=s.length-vis.length,W=330,H=190,top=14,bot=22,R=38,pw=W-R,ph=H-top-bot;
   if(!vis.length)return '';
-  function Y(v){return top+(100-v)/100*ph;}
+  var lo=Infinity,hi=-Infinity;vis.forEach(function(x){lo=Math.min(lo,x.l);hi=Math.max(hi,x.h);});if(rec!=null)hi=Math.max(hi,rec);
+  if(hi-lo<4)hi=lo+4;var padv=(hi-lo)*0.08;lo=Math.max(0,lo-padv);hi=hi+padv;
+  function Y(v){return top+(hi-v)/(hi-lo)*ph;}
   var slot=pw/N,cw=Math.max(3,Math.min(14,slot*0.62)),x0=pw-vis.length*slot,g='';
-  [0,25,50,75,100].forEach(function(v){var gy=Y(v);g+='<line x1="0" x2="'+pw+'" y1="'+gy.toFixed(1)+'" y2="'+gy.toFixed(1)+'" style="stroke:var(--line)" stroke-width="1"/><text x="'+(pw+6)+'" y="'+(gy+3.5).toFixed(1)+'" font-size="10" style="fill:var(--muted)">'+v+'%</text>';});
-  if(rec!=null){var ry=Y(rec),ty=ry<top+12?ry+12:ry-4;g+='<line x1="0" x2="'+pw+'" y1="'+ry.toFixed(1)+'" y2="'+ry.toFixed(1)+'" style="stroke:var(--gold)" stroke-dasharray="4 4" stroke-width="1"/><text x="4" y="'+ty.toFixed(1)+'" font-size="10" style="fill:var(--gold-ink)">'+T_('рекорд ')+Math.round(rec)+'%</text>';}
+  for(var gi=0;gi<=3;gi++){var gv=lo+(hi-lo)*gi/3,gy=Y(gv);g+='<line x1="0" x2="'+pw+'" y1="'+gy.toFixed(1)+'" y2="'+gy.toFixed(1)+'" style="stroke:var(--line)" stroke-width="1"/><text x="'+(pw+6)+'" y="'+(gy+3.5).toFixed(1)+'" font-size="10" style="fill:var(--muted)">'+num(Math.round(gv))+'</text>';}
+  if(rec!=null){var ry=Y(rec),ty=ry<top+12?ry+12:ry-4;g+='<line x1="0" x2="'+pw+'" y1="'+ry.toFixed(1)+'" y2="'+ry.toFixed(1)+'" style="stroke:var(--gold)" stroke-dasharray="4 4" stroke-width="1"/><text x="4" y="'+ty.toFixed(1)+'" font-size="10" style="fill:var(--gold-ink)">'+T_('рекорд ')+num(rec)+'</text>';}
   var pts=[];vis.forEach(function(x,i){var t=tr[off+i];if(t)pts.push((x0+i*slot+slot/2).toFixed(1)+','+Y(t.v).toFixed(1));});
   var cs='';vis.forEach(function(x,i){var cx=x0+i*slot+slot/2,up=x.c>x.o,down=x.c<x.o,col=up?'var(--ok)':down?'var(--warn)':'var(--muted)';
     var yt=Y(Math.max(x.o,x.c)),yb=Y(Math.min(x.o,x.c)),bh=Math.max(1.6,yb-yt),gi2=off+i,lv=x.live;
@@ -1532,60 +1530,59 @@ function candleChart(s,tf,pick,tr,rec){
       (pick===gi2?'<rect x="'+(cx-slot/2+0.5).toFixed(1)+'" y="'+top+'" width="'+(slot-1).toFixed(1)+'" height="'+ph+'" rx="3" style="fill:var(--gold)" fill-opacity=".12"/>':'')+
       '<rect x="'+(cx-slot/2).toFixed(1)+'" y="0" width="'+slot.toFixed(1)+'" height="'+H+'" fill="transparent" data-act="cpick" data-v="'+gi2+'"><title>'+esc(candleLabel(x,tf))+'</title></rect></g>';});
   var lab=(x0+slot/2<pw-120?'<text x="'+(x0+slot/2).toFixed(1)+'" y="'+(H-6)+'" font-size="10" style="fill:var(--muted)">'+esc(candleLabel(vis[0],tf))+'</text>':'')+'<text x="'+pw+'" y="'+(H-6)+'" font-size="10" text-anchor="end" style="fill:var(--muted)">'+(tf==='d'?T_('сегодня'):tf==='w'?T_('эта неделя'):T_('этот месяц'))+'</text>';
-  var last=vis[vis.length-1],lt=null;for(var j=tr.length-1;j>=0;j--)if(tr[j]){lt=tr[j];break;}
-  return '<svg class="chart" viewBox="0 0 '+W+' '+H+'" role="img" aria-label="'+esc(T_('График прогресса: ')+vis.length+T_(' свечей, последняя ')+last.c+'%'+(lt?T_(', среднее ')+Math.round(lt.v)+'%':'')+(rec!=null?T_(', рекорд ')+Math.round(rec)+'%':''))+'">'+g+
+  var last=vis[vis.length-1];
+  return '<svg class="chart" viewBox="0 0 '+W+' '+H+'" role="img" aria-label="'+esc(T_('График курса: ')+vis.length+T_(' свечей, сейчас ')+num(last.c)+(rec!=null?T_(', рекорд ')+num(rec):''))+'">'+g+
    (pts.length>1?'<polyline points="'+pts.join(' ')+'" fill="none" style="stroke:var(--gold)" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" opacity=".9"/>':'')+cs+lab+'</svg>';}
-function pctChg(dv,label){var r=Math.round(dv),cls=r>0?'up':r<0?'down':'flat',sg=r>0?'▲ +':r<0?'▼ −':'■ ';return '<span class="chg '+cls+'">'+sg+Math.abs(r)+T_(' п.п. ')+label+'</span>';}
+function chgHTML(dv,label){var cls=dv>0.05?'up':dv<-0.05?'down':'flat',sg=cls==='up'?'▲ +':cls==='down'?'▼ −':'■ ';return '<span class="chg '+cls+'">'+sg+num(Math.abs(dv))+' '+label+'</span>';}
 function missList(x){var m=x.it.filter(function(y){return !y.ok;}).map(function(y){return esc(y.n);}),more=m.length-3;
   return m.length?m.slice(0,3).join(', ')+(more>0?T_(' и ещё ')+more:''):'';}
-function pickText(x,tf){var t;
-  if(tf==='d'){var ml=missList(x);
-    t=(x.live?'<b>'+T_('Сегодня')+'</b>'+T_(' пока '):'<b>'+esc(fmtDate(x.d))+':</b> ')+x.ok+T_(' из ')+x.n+T_(' по плану')+' — '+x.p+'%'+(x.live?T_(', день ещё идёт'):'')+'.'+
-      (ml?(x.live?T_(' Осталось: '):T_(' Не сделано: '))+ml+'.':T_(' Всё по плану.'));}
-  else t='<b>'+esc(candleLabel(x,tf))+':</b> '+T_('в среднем ')+x.c+T_('% за день')+(x.part?T_(', день ещё идёт'):'')+', '+x.ok+T_(' из ')+x.n+T_(' по плану')+
-    (x.cnt>1?T_('. Лучший день ')+x.hi+T_('%, самый трудный ')+x.lo+'%':'')+'.';
-  return t+(x.ex?T_(' Сверх плана: +')+x.ex+'.':'');}
+function toGreen(x){return x.E>x.drag?0:Math.floor(x.drag-x.E)+1;}
+function actWord(n){return plural(n,T_('дело'),T_('дела'),T_('дел'));}
+function signed(v){return (v>=0.05?'+':v<=-0.05?'−':'')+num(Math.abs(v));}
+function pickText(x,tf){var t,dv=x.c-x.o;
+  if(tf==='d'){var ml=missList(x),need=toGreen(x);
+    t=(x.live?'<b>'+T_('Сегодня')+':</b> ':'<b>'+esc(fmtDate(x.d))+':</b> ')+T_('за дела +')+x.E+T_(', норма дня −')+num(x.drag)+' → '+T_('курс ')+signed(dv)+'.';
+    if(x.live)t+=need?T_(' До зелёной свечи ещё ')+need+' '+actWord(need)+'.':T_(' Свеча уже зелёная.');
+    t+=T_(' По плану ')+x.ok+T_(' из ')+x.n+(ml?(x.live?T_('; осталось: '):T_('; не сделано: '))+ml:'')+'.';}
+  else t='<b>'+esc(candleLabel(x,tf))+':</b> '+T_('за дела +')+x.E+', '+T_('курс ')+signed(dv)+T_(' (с ')+num(x.o)+T_(' до ')+num(x.c)+'). '+T_('По плану ')+x.ok+T_(' из ')+x.n+'.';
+  return t;}
 function viewProgress(){
   var tab=viewProgress.tab||'chart';
   if(tab!=='cal')tab='chart';
   var seg=T_('<div class="seg" style="grid-template-columns:1fr 1fr" role="group" aria-label="Раздел прогресса">')+[['chart',T_('График')],['cal',T_('Календарь')]].map(function(x){return '<button data-act="ptab" data-v="'+x[0]+'" aria-pressed="'+(tab===x[0])+'">'+x[1]+'</button>';}).join('')+'</div>';
   if(tab==='cal')return T_('<h2>Прогресс</h2>')+seg+viewStats().replace(/^<h2>[^<]*<\/h2>/,'');
-  var tf=viewProgress.tf||'d',ds=daySeries(),s=groupSeries(ds,tf),pz=pauseNow(),any=ds.length>0,i;
-  var TN={d:7,w:4,m:3}[tf],tr=trendOf(s,TN),li=-1,pi=-1,rec=null;
-  for(i=tr.length-1;i>=0;i--)if(tr[i]){if(li<0)li=i;else{pi=i;break;}}
-  tr.forEach(function(t){if(t&&t.k>=TN&&(rec==null||t.v>rec))rec=t.v;});
-  var cur=li>=0?tr[li]:null,live=any&&ds[ds.length-1].live?ds[ds.length-1]:null;
-  var unit={d:[T_('день'),T_('дня'),T_('дней')],w:[T_('неделю'),T_('недели'),T_('недель')],m:[T_('месяц'),T_('месяца'),T_('месяцев')]}[tf];
-  var big=cur?Math.round(cur.v)+'%':live?live.p+'%':'—';
-  var sub=cur?T_('в среднем за ')+cur.k+' '+plural(cur.k,unit[0],unit[1],unit[2]):live?T_('сегодня, день ещё идёт'):'';
-  var chg=cur&&pi>=0?pctChg(cur.v-tr[pi].v,{d:T_('за день'),w:T_('за неделю'),m:T_('за месяц')}[tf]):'';
+  var tf=viewProgress.tf||'d',ds=daySeries(),s=groupSeries(ds,tf),pz=pauseNow(),any=ds.length>0;
+  var TN={d:7,w:4,m:3}[tf],tr=trendOf(s,TN),fin=ds.filter(function(x){return !x.live;}),last=fin[fin.length-1],live=any&&ds[ds.length-1].live?ds[ds.length-1]:null,rec=null;
+  fin.forEach(function(x){if(rec==null||x.c>rec)rec=x.c;});if(!rec)rec=null;
+  var big=num(last?last.c:live?live.c:0),need=live?toGreen(live):0;
+  var sub=live?(need?T_('Сегодня: до зелёной свечи ещё ')+need+' '+actWord(need):T_('Сегодня свеча уже зелёная: ')+signed(live.c-live.o)):'';
   var tfs=T_('<div class="seg" style="grid-template-columns:repeat(3,1fr)" role="group" aria-label="Период свечи">')+[['d',T_('День')],['w',T_('Неделя')],['m',T_('Месяц')]].map(function(x){return '<button data-act="ptf" data-v="'+x[0]+'" aria-pressed="'+(tf===x[0])+'">'+x[1]+'</button>';}).join('')+'</div>';
   var pick=viewProgress.pick!=null&&viewProgress.pick<s.length?viewProgress.pick:null,px=pick!=null?s[pick]:(tf==='d'?live:null);
   var pickTxt=(px?pickText(px,tf)+' ':'')+(pick==null?'<span class="muted">'+T_('Нажмите на свечу, чтобы увидеть, из чего она сложилась.')+'</span>':'');
   var chart=any?candleChart(s,tf,pick,tr,rec):T_('<p class="muted small">График начнётся с первого действия: ответьте на вопросы дня, отметьте привычку или сделайте шаг задачи.</p>');
-  /* последние 7 законченных дней */
-  var fin=ds.filter(function(x){return !x.live;}),w7=fin.slice(-7),p7=fin.slice(-14,-7),ok7=0,n7=0,sm=0,smP=0,full=0,best=null,worst=null;
-  w7.forEach(function(x){ok7+=x.ok;n7+=x.n;sm+=x.p;if(x.p===100)full++;if(!best||x.p>=best.p)best=x;if(!worst||x.p<=worst.p)worst=x;});
-  p7.forEach(function(x){smP+=x.p;});
-  var avg7=w7.length?Math.round(sm/w7.length):0,dlt=w7.length&&p7.length?Math.round(sm/w7.length-smP/p7.length):null;
+  var w7=fin.slice(-7),E7=0,ok7=0,n7=0,green=0,best=null;
+  w7.forEach(function(x){E7+=x.E;ok7+=x.ok;n7+=x.n;if(x.c>x.o)green++;if(!best||x.E>=best.E)best=x;});
+  var d7=w7.length?w7[w7.length-1].c-w7[0].o:0;
   var week='<div class="card"><h3>'+T_('Последние 7 дней')+'</h3>'+(w7.length?
-    '<div class="week"><div><b>'+ok7+'</b><span>'+T_('из ')+n7+T_(' сделано по плану')+'</span></div>'+
-    '<div><b>'+avg7+'%</b><span>'+T_('в среднем за день')+'</span></div>'+
-    '<div><b>'+(dlt==null?'—':(dlt>0?'+':dlt<0?'−':'')+Math.abs(dlt))+'</b><span>'+T_('п.п. к прошлым 7 дням')+'</span></div>'+
-    '<div><b>'+full+'</b><span>'+plural(full,T_('день'),T_('дня'),T_('дней'))+T_(' на 100%')+'</span></div></div>'+
-    '<p class="small">'+T_('Лучший день: ')+'<b>'+esc(fmtDate(best.d))+'</b>, '+best.p+'%'+(worst.p<best.p?T_('. Самый трудный: ')+'<b>'+esc(fmtDate(worst.d))+'</b>, '+worst.p+'%':'')+'.</p>':
+    '<div class="week"><div><b>+'+E7+'</b><span>'+T_('очков за дела')+'</span></div>'+
+    '<div><b>'+signed(d7)+'</b><span>'+T_('изменение курса')+'</span></div>'+
+    '<div><b>'+green+'</b><span>'+T_('зелёных свечей из ')+w7.length+'</span></div>'+
+    '<div><b>'+ok7+'</b><span>'+T_('из ')+n7+T_(' сделано по плану')+'</span></div></div>'+
+    (best&&best.E?'<p class="small">'+T_('Лучший день: ')+'<b>'+esc(fmtDate(best.d))+'</b>, +'+best.E+'.</p>':''):
     '<p class="muted small">'+T_('Итоги появятся, когда закончится первый день.')+'</p>')+'</div>';
   return T_('<h2>Прогресс</h2>')+seg+
    (pz?T_('<div class="banner" role="status"><p class="small"><b>Пауза с ')+fmtDate(pz.from)+T_('.</b> Свечи не рисуются и ничего не теряется, как выходные на бирже.</p><div class="row"><button class="btn primary" data-act="pauseoff">Вернуться из паузы</button></div></div>'):'')+
-   '<div class="card"><div class="ticker"><div><div class="sym">'+T_('Ваш курс · stoic')+'</div><div class="px">'+big+'</div>'+(sub?'<div class="muted small">'+sub+'</div>':'')+'</div>'+chg+'</div>'+
+   '<div class="card"><div class="ticker"><div><div class="sym">'+T_('Ваш курс · stoic')+'</div><div class="px">'+big+'</div>'+(sub?'<div class="muted small">'+sub+'</div>':'')+'</div>'+(last?chgHTML(last.c-last.o,T_('за день')):'')+'</div>'+
    tfs+chart+(any?'<div class="pick" aria-live="polite">'+pickTxt+'</div>':'')+
    (any?'<div class="legend"><span><i style="background:var(--ok);border-radius:2px"></i>'+T_('рост')+'</span><span><i style="background:var(--warn);border-radius:2px"></i>'+T_('спад')+'</span><span><i style="background:var(--gold);height:2px;border-radius:0;width:14px"></i>'+T_('среднее за ')+({d:T_('7 дней'),w:T_('4 недели'),m:T_('3 месяца')}[tf])+'</span></div>':'')+'</div>'+
    week+
    '<div class="card"><h3>'+T_('Как считается')+'</h3><div class="rules">'+
-     '<div><i class="up">%</i><span>'+T_('свеча — доля сделанного от запланированного за день: вопросы утра и вечера, привычки по расписанию, шаги задач на этот день, «Дни без»')+'</span></div>'+
-     '<div><i class="gold">∼</i><span>'+T_('линия — среднее за 7 дней: один слабый день сдвигает её немного. Сегодняшняя свеча бледная и войдёт в среднее, когда день закончится')+'</span></div>'+
-     '<div><i class="mut">+</i><span>'+T_('записи, сданные блоки и дела сверх плана видны при нажатии на свечу, но процент не меняют')+'</span></div>'+
+     '<div><i class="up">+1</i><span>'+T_('за каждое дело: вопросы утра и вечера, отметка привычки, шаг задачи, сданный блок, день без, запись (до 3 в день)')+'</span></div>'+
+     '<div><i class="down">−'+num(CK)+'</i><span>'+T_('× норма дня: меньшее из плана на сегодня и того, что вы обычно делаете за день. Сделали больше 60% нормы — свеча зелёная и тем длиннее, чем больше сделано; меньше — красная')+'</span></div>'+
+     '<div><i class="mut">↘</i><span>'+T_('в перерыве норма снижается сама: красные свечи становятся всё меньше, а возвращение сразу даёт рост')+'</span></div>'+
+     '<div><i class="gold">∼</i><span>'+T_('линия — среднее курса за 7 дней; сегодняшняя свеча бледная, пока день идёт')+'</span></div>'+
      '<div><i class="mut">‖</i><span>'+T_('пауза на болезнь или отпуск: свечи не рисуются')+'</span></div></div>'+
+     '<p class="muted small">'+T_('Курс видите только вы. Его можно накрутить, но, обманув приложение, вы обманываете себя.')+'</p>'+
      (pz?'':T_('<button class="btn" data-act="pauseon">Поставить на паузу</button>'))+'</div>';}
 viewProgress.tab='chart';viewProgress.tf='d';viewProgress.pick=null;
 
@@ -1636,7 +1633,7 @@ function modal(kind){
   var h='';
   if(kind==='welcome'){
     h=T_('<div class="sheet" role="dialog" aria-modal="true" aria-label="Добро пожаловать"><h2>Imast</h2><p class="caption">')+esc(splashPhrase())+T_('</p><p class="muted small">Демо: вопросы дня, дневник, задачник, привычки и график прогресса. Все разделы — на панели внизу экрана.</p>')+
-     T_('<ul class="plain"><li>Данные хранятся только в этом браузере, ничего не отправляется.</li><li>Комментарии наставника заготовлены заранее.</li>')+(NATIVE?T_('<li>Напоминания, будильник и календарь работают по-настоящему.</li>'):T_('<li>Будильники в демо имитируются.</li>'))+'</ul>'+
+     T_('<ul class="plain"><li>Данные хранятся только на этом устройстве, ничего не отправляется.</li><li>Всё внутри видите только вы: обманув приложение, вы обманываете себя.</li><li>Комментарии наставника заготовлены заранее.</li>')+(NATIVE?T_('<li>Напоминания, будильник и календарь работают по-настоящему.</li>'):T_('<li>Будильники в демо имитируются.</li>'))+'</ul>'+
      T_('<button class="btn primary" data-act="sample">Посмотреть с примером за 3 недели</button><button class="btn" data-act="fresh">Начать с нуля</button><button class="btn" data-act="pasteopen">Восстановить из копии</button>')+'<button class="linkbtn" data-act="lang" data-v="'+(LANG==='ru'?'en':'ru')+'">'+(LANG==='ru'?'English version':'Русская версия')+'</button></div>';
   }else if(kind==='settings'){
     h=T_('<div class="sheet" role="dialog" aria-modal="true" aria-label="Настройки"><h2>Настройки</h2>')+
