@@ -1,6 +1,6 @@
 """Генерирует все файлы логотипа Imast из одного описания (эскиз Марка, доска 7, буквы по центру).
 Запуск: python3 tools/make_icons.py . /tmp/icons  (нужен rsvg-convert)."""
-import os, subprocess, sys
+import math, os, subprocess, sys
 
 REPO = sys.argv[1]
 OUT = sys.argv[2]
@@ -18,6 +18,18 @@ STAR = 'M80.4 11.7 L83.3 18.3 L90 21.25 L83.2 24.4 L80.6 30.4 L77.7 24.4 L70.6 2
 TICKS = ['M50 4 V7', 'M50 93 V96', 'M4 50 H7', 'M93 50 H96', 'M17.47 17.47 L19.6 19.6',
          'M17.47 82.53 L19.6 80.4', 'M82.53 82.53 L80.4 80.4']
 SHIFT = (3.125, -0.675)  # буквы по центру кольца
+STAR_C = (80.502, 21.25)  # пересечение лучей звезды из эскиза
+
+
+def star_shift(r):
+    """Сдвиг звезды так, чтобы её центр лёг на кольцо радиуса r по диагонали на северо-восток."""
+    k = r * math.sqrt(0.5)
+    return round(50 + k - STAR_C[0], 3), round(50 - k - STAR_C[1], 3)
+
+
+def star_tf(r):
+    dx, dy = star_shift(r)
+    return f' transform="translate({dx} {dy})"'
 LETTERS = (LI, LM1, LM2)
 
 
@@ -31,14 +43,14 @@ def full_mark(gold=GOLD, ink=INK, cut=BG):
     """Полный знак: двойное кольцо, деления, звезда — для заставки и крупных размеров."""
     return (f'<g fill="none" stroke="{gold}" stroke-width="1"><circle cx="50" cy="50" r="46"/><circle cx="50" cy="50" r="43"/>'
             + ''.join(f'<path d="{d}"/>' for d in TICKS) + '</g>'
-            + f'<path d="{STAR}" fill="{gold}" stroke="{cut}" stroke-width="0.9" stroke-linejoin="round"/>'
+            + f'<path d="{STAR}"{star_tf(44.5)} fill="{gold}" stroke="{cut}" stroke-width="0.9" stroke-linejoin="round"/>'
             + letters_svg(ink))
 
 
 def small_mark(gold=GOLD, ink=INK, cut=TILE, ring=3.6, bold=1.0):
     """Упрощённый знак для иконок: одно кольцо, без делений, буквы чуть жирнее."""
     return (f'<circle cx="50" cy="50" r="44" fill="none" stroke="{gold}" stroke-width="{ring}"/>'
-            + f'<path d="{STAR}" fill="{gold}" stroke="{cut}" stroke-width="1.4" stroke-linejoin="round"/>'
+            + f'<path d="{STAR}"{star_tf(44)} fill="{gold}" stroke="{cut}" stroke-width="1.4" stroke-linejoin="round"/>'
             + letters_svg(ink, bold))
 
 
@@ -55,7 +67,7 @@ def render(svg_text, name, size):
 
 
 # 1. Android: адаптивная иконка. Знак (радиус со звездой ~49.5 ед.) * 0.64 = ~32 dp — в безопасной зоне 66 dp.
-S = 0.64
+S = 0.62
 def vec_path(d, **a):
     attrs = ' '.join(f'android:{k}="{v}"' for k, v in a.items())
     return f'        <path android:pathData="{d}" {attrs} />\n'
@@ -73,10 +85,13 @@ def vector(mono=False):
            f'    <group android:pivotX="50" android:pivotY="50" android:scaleX="{S}" android:scaleY="{S}"\n'
            '        android:translateX="4" android:translateY="4">\n')
     out += vec_path(RING, fillColor='#00000000', strokeColor=g, strokeWidth='3.6')
+    sx, sy = star_shift(44)
+    out += f'        <group android:translateX="{sx}" android:translateY="{sy}">\n'
     if mono:
-        out += vec_path(STAR, fillColor=g)
+        out += '    ' + vec_path(STAR, fillColor=g)
     else:
-        out += vec_path(STAR, fillColor=g, strokeColor=TILE, strokeWidth='1.4', strokeLineJoin='round')
+        out += '    ' + vec_path(STAR, fillColor=g, strokeColor=TILE, strokeWidth='1.4', strokeLineJoin='round')
+    out += '        </group>\n'
     out += f'        <group android:translateX="{SHIFT[0]}" android:translateY="{SHIFT[1]}">\n'
     for d in LETTERS:
         out += '    ' + vec_path(d, fillColor=i, strokeColor=i, strokeWidth='1.0', strokeLineJoin='round')
