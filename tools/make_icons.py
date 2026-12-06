@@ -1,5 +1,4 @@
 """Генерирует все файлы логотипа Imast из одного описания (эскиз Марка, доска 7, буквы по центру).
-С 06.12.2026 буквы металлические: свет слева, блики по левым краям, тонкая тень вправо (доска 12).
 Запуск: python3 tools/make_icons.py . /tmp/icons  (нужен rsvg-convert)."""
 import math, os, subprocess, sys
 
@@ -34,52 +33,25 @@ def star_tf(r):
 LETTERS = (LI, LM1, LM2)
 
 
-def metal_defs(uid):
-    """Металл для букв: градиент с отливом и фильтр — блик слева, затемнение справа, тонкая тень вправо-вниз."""
-    return (f'<defs><linearGradient id="{uid}g" gradientUnits="userSpaceOnUse" x1="20" y1="22" x2="80" y2="80">'
-            '<stop offset="0" stop-color="#FFF8E1"/><stop offset="0.24" stop-color="#F4E4B0"/><stop offset="0.44" stop-color="#D9BF80"/>'
-            '<stop offset="0.57" stop-color="#F7EABF"/><stop offset="0.74" stop-color="#E0C68A"/><stop offset="1" stop-color="#B99A5C"/>'
-            '</linearGradient>'
-            f'<filter id="{uid}f" x="-15%" y="-15%" width="135%" height="135%" color-interpolation-filters="sRGB">'
-            '<feOffset in="SourceAlpha" dx="0.75" dy="0.35" result="r"/>'
-            '<feComposite in="SourceAlpha" in2="r" operator="out" result="lb"/>'
-            '<feGaussianBlur in="lb" stdDeviation="0.3" result="lbb"/>'
-            '<feFlood flood-color="#FFFFFF" flood-opacity="0.8"/><feComposite in2="lbb" operator="in"/>'
-            '<feComposite in2="SourceAlpha" operator="in" result="hi"/>'
-            '<feOffset in="SourceAlpha" dx="-0.75" dy="-0.35" result="l"/>'
-            '<feComposite in="SourceAlpha" in2="l" operator="out" result="rb"/>'
-            '<feGaussianBlur in="rb" stdDeviation="0.35" result="rbb"/>'
-            '<feFlood flood-color="#5E4415" flood-opacity="0.6"/><feComposite in2="rbb" operator="in"/>'
-            '<feComposite in2="SourceAlpha" operator="in" result="lo"/>'
-            '<feGaussianBlur in="SourceAlpha" stdDeviation="0.55" result="sb"/>'
-            '<feOffset in="sb" dx="0.9" dy="0.45" result="so"/>'
-            '<feFlood flood-color="#03070F" flood-opacity="0.75"/><feComposite in2="so" operator="in" result="shadow"/>'
-            '<feMerge><feMergeNode in="shadow"/><feMergeNode in="SourceGraphic"/><feMergeNode in="lo"/><feMergeNode in="hi"/></feMerge>'
-            '</filter></defs>')
-
-
-def letters_svg(fill, bold=0.0, metal=None):
-    if metal:
-        fill = f'url(#{metal}g)'
+def letters_svg(fill, bold=0.0):
     st = f' stroke="{fill}" stroke-width="{bold}" stroke-linejoin="round"' if bold else ''
-    g = (f'<g transform="translate({SHIFT[0]} {SHIFT[1]})" fill="{fill}"{st}>'
-         + ''.join(f'<path d="{d}"/>' for d in LETTERS) + '</g>')
-    return metal_defs(metal) + f'<g filter="url(#{metal}f)">{g}</g>' if metal else g
+    return (f'<g transform="translate({SHIFT[0]} {SHIFT[1]})" fill="{fill}"{st}>'
+            + ''.join(f'<path d="{d}"/>' for d in LETTERS) + '</g>')
 
 
-def full_mark(gold=GOLD, ink=INK, cut=BG, metal=None):
+def full_mark(gold=GOLD, ink=INK, cut=BG):
     """Полный знак: двойное кольцо, деления, звезда — для заставки и крупных размеров."""
     return (f'<g fill="none" stroke="{gold}" stroke-width="1"><circle cx="50" cy="50" r="46"/><circle cx="50" cy="50" r="43"/>'
             + ''.join(f'<path d="{d}"/>' for d in TICKS) + '</g>'
             + f'<path d="{STAR}"{star_tf(44.5)} fill="{gold}" stroke="{cut}" stroke-width="0.9" stroke-linejoin="round"/>'
-            + letters_svg(ink, metal=metal))
+            + letters_svg(ink))
 
 
-def small_mark(gold=GOLD, ink=INK, cut=TILE, ring=3.6, bold=1.0, metal=None):
+def small_mark(gold=GOLD, ink=INK, cut=TILE, ring=3.6, bold=1.0):
     """Упрощённый знак для иконок: одно кольцо, без делений, буквы чуть жирнее."""
     return (f'<circle cx="50" cy="50" r="44" fill="none" stroke="{gold}" stroke-width="{ring}"/>'
             + f'<path d="{STAR}"{star_tf(44)} fill="{gold}" stroke="{cut}" stroke-width="1.4" stroke-linejoin="round"/>'
-            + letters_svg(ink, bold, metal))
+            + letters_svg(ink, bold))
 
 
 def svg(view, body):
@@ -94,7 +66,7 @@ def render(svg_text, name, size):
     return png
 
 
-# 1. Android: адаптивная иконка. Знак (радиус со звездой ~52 ед.) * 0.62 = ~32 dp — в безопасной зоне 66 dp.
+# 1. Android: адаптивная иконка. Знак (радиус со звездой ~49.5 ед.) * 0.64 = ~32 dp — в безопасной зоне 66 dp.
 S = 0.62
 def vec_path(d, **a):
     attrs = ' '.join(f'android:{k}="{v}"' for k, v in a.items())
@@ -127,18 +99,15 @@ def vector(mono=False):
     return out
 
 res = os.path.join(REPO, 'app/src/main/res')
-# Монохромный слой (тематические значки Android 13+) — плоский вектор: система всё равно красит его в один цвет.
+open(os.path.join(res, 'drawable/ic_launcher_fg.xml'), 'w').write(vector())
 open(os.path.join(res, 'drawable/ic_launcher_mono.xml'), 'w').write(vector(mono=True))
 
-# Передний слой адаптивной иконки — PNG, потому что вектор Android не умеет тени и блики металла.
-adaptive_fg = f'<g transform="translate(54 54) scale({S}) translate(-50 -50)">' + small_mark(metal='m') + '</g>'
-fg = svg('0 0 108 108', adaptive_fg)
-for folder, px in [('mdpi', 108), ('hdpi', 162), ('xhdpi', 216), ('xxhdpi', 324), ('xxxhdpi', 432)]:
-    subprocess.run(['cp', render(fg, 'fg', px), os.path.join(res, f'mipmap-{folder}/ic_launcher_fg.png')], check=True)
+# Тот же знак в SVG, как его рисует Android (108 dp), — для превью с масками.
+adaptive_fg = f'<g transform="translate(54 54) scale({S}) translate(-50 -50)">' + small_mark() + '</g>'
 
 # 2. Старые Android (7.x): PNG — плитка со скруглёнными углами.
 legacy = svg('0 0 48 48', f'<rect x="2" y="2" width="44" height="44" rx="9" fill="{TILE}"/>'
-             '<g transform="translate(24 24) scale(0.40) translate(-50 -50)">' + small_mark(metal='m') + '</g>')
+             '<g transform="translate(24 24) scale(0.40) translate(-50 -50)">' + small_mark() + '</g>')
 for folder, px in [('mdpi', 48), ('hdpi', 72), ('xhdpi', 96), ('xxhdpi', 144), ('xxxhdpi', 192)]:
     p = render(legacy, 'legacy', px)
     subprocess.run(['cp', p, os.path.join(res, f'mipmap-{folder}/ic_launcher.png')], check=True)
@@ -150,7 +119,7 @@ subprocess.run(['cp', render(play, 'play', 512), os.path.join(REPO, 'store/icon-
 
 # 4. Веб: значок вкладки.
 fav = svg('0 0 100 100', f'<rect width="100" height="100" rx="22" fill="{TILE}"/>'
-          '<g transform="translate(50 50) scale(0.92) translate(-50 -50)">' + small_mark(ring=5, bold=1.4, metal='m') + '</g>')
+          '<g transform="translate(50 50) scale(0.92) translate(-50 -50)">' + small_mark(ring=5, bold=1.4) + '</g>')
 open(os.path.join(REPO, 'app/src/main/assets/icon.svg'), 'w').write(fav + '\n')
 
 # 5. Превью для Марка: маски лаунчеров и реальные размеры.
@@ -161,5 +130,5 @@ for k, m in masks.items():
     s = svg('18 18 72 72', f'<defs><clipPath id="c">{m}</clipPath></defs><g clip-path="url(#c)">'
             f'<rect width="108" height="108" fill="{TILE}"/>{adaptive_fg}</g>')
     render(s, 'mask-' + k, 432)
-render(svg('0 0 100 100', full_mark(metal='m')), 'splash-mark', 600)
+render(svg('0 0 100 100', full_mark()), 'splash-mark', 600)
 print('ok')
