@@ -10,8 +10,8 @@ android {
         applicationId 'app.imast.demo'
         minSdk 24
         targetSdk 34
-        versionCode 20
-        versionName '1.19'
+        versionCode 21
+        versionName '1.20'
     }
 
     // Постоянный ключ тестовых сборок: новый APK ставится поверх старого и данные сохраняются.

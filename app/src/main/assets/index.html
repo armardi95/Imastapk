@@ -393,6 +393,15 @@ button.card{font:inherit;color:inherit;background:var(--surface)}
 .pricelist div{display:flex;justify-content:space-between;gap:12px;padding:10px 0;border-top:1px solid var(--line);font-size:15px}
 .pricelist div:first-child{border-top:0}
 .pricelist b{white-space:nowrap;color:var(--gold-ink)}
+/* Демо (06.12.2026): тонкая строка под шапкой на всех экранах — «Демо · Написать автору», форма отзыва */
+.demobar{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;column-gap:7px;width:100%;min-height:36px;margin:0;padding:5px 12px;border:1px solid var(--line);border-radius:10px;background:var(--surface);color:var(--muted);font-size:13px;font-weight:500;line-height:1.3;text-align:center}
+.demobar b{color:var(--gold-ink);font-weight:600}
+.demobar:active{background:var(--surface2)}
+@media (hover:hover){.demobar:hover{border-color:var(--gold)}}
+.fbk button{padding:12px 4px}
+.fbinfo{border:1px solid var(--line);border-radius:12px;padding:0 14px;font-size:14px}
+.fbinfo ul{margin:0 0 12px}
+.draftnote{color:var(--muted);font-size:13px}
 </style>
 
 <div class="app">
@@ -404,6 +413,7 @@ button.card{font:inherit;color:inherit;background:var(--surface)}
       <button class="icon-btn" id="btnSettings" aria-label="Настройки"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
     </div>
   </header>
+  <button class="demobar" id="demoBar" data-act="fb" aria-label="Демо-версия. Написать автору"><span>Демо</span><span aria-hidden="true">·</span><b>Написать автору</b></button>
   <main id="view" aria-live="polite"></main>
 </div>
 <button class="fab" id="fab" data-act="fab" aria-label="Помощь"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8.6 8.6a3.5 3.5 0 0 1 6.8 1.1c0 2.4-3.4 3-3.4 5.1"/><path d="M12 19.2h.01"/></svg></button>
@@ -429,7 +439,7 @@ var QO=LANG==='en'?'\u201c':'«',QC=LANG==='en'?'\u201d':'»';
 function REF(r){return LANG==='en'?String(r).replace(/,\s*/,'.'):r;}
 var LOC=LANG==='en'?'en-US':'ru-RU';
 document.documentElement.lang=LANG;
-if(LANG==='en'){document.title='Imast demo';[['.brand-btn','aria-label','Imast, teaching: Stoicism. Choose a teaching'],['#btnSettings','aria-label','Settings'],['#fab','aria-label','Help'],['#tabs','aria-label','Sections']].forEach(function(x){var el=document.querySelector(x[0]);if(el)el.setAttribute(x[1],x[2]);});var cs=document.getElementById('chipSample');if(cs)cs.textContent='Sample';}
+if(LANG==='en'){document.title='Imast demo';[['.brand-btn','aria-label','Imast, teaching: Stoicism. Choose a teaching'],['#btnSettings','aria-label','Settings'],['#fab','aria-label','Help'],['#tabs','aria-label','Sections']].forEach(function(x){var el=document.querySelector(x[0]);if(el)el.setAttribute(x[1],x[2]);});var cs=document.getElementById('chipSample');if(cs)cs.textContent='Sample';var db=document.getElementById('demoBar');if(db){db.setAttribute('aria-label','Demo version. Message the author');db.innerHTML='<span>Demo</span><span aria-hidden="true">·</span><b>Message the author</b>';}}
 document.documentElement.setAttribute('data-theme','dark'); /* демо всегда тёмное, как презентация */
 /* ---------- данные: только в этом браузере ---------- */
 var KEY='imast-demo-v1', mem=null;
@@ -584,6 +594,25 @@ var FORMATS={
  free:{name:T_('Свободная запись'),f:[['t',T_('Запись'),T_('Пишите для себя, как есть')]]}
 };
 var FKEYS=['day','topic','plan','free'];
+/* черновик записи (демо, 06.12.2026): открытая форма записи сохраняется на телефоне при каждом вводе
+   и открывается снова после закрытия приложения. «Отмена» с написанным текстом спрашивает второй раз. */
+var DRAFT_KEY='imast-draft-v1';
+function draftDirty(ed){if(!ed)return false;var o=ed.o||{},k;
+  for(k in ed.v)if(String(ed.v[k]||'').trim()!==String(o[k]||'').trim())return true;
+  for(k in o)if(!(k in ed.v)&&String(o[k]||'').trim())return true;return false;}
+function draftDrop(){try{localStorage.removeItem(DRAFT_KEY);}catch(e){}}
+function draftPut(){var ed=viewDiary.ed;try{if(ed&&draftDirty(ed))localStorage.setItem(DRAFT_KEY,JSON.stringify({f:ed.f,idx:ed.idx,d:ed.d||today(),v:ed.v,ts:Date.now()}));else draftDrop();}catch(e){}}
+function draftRestore(){var x=null;try{x=JSON.parse(localStorage.getItem(DRAFT_KEY)||'null');}catch(e){}
+  if(!x||!x.v||typeof x.v!=='object'){draftDrop();return false;}
+  var ed={f:FORMATS[x.f]?x.f:'day',idx:null,d:today(),v:x.v,o:{},rs:x.ts||Date.now()};
+  /* правка старой записи: если запись на месте — правим её, иначе текст станет новой записью */
+  if(x.idx!=null&&x.d){var e0=entriesOf(S.days[x.d])[x.idx];if(e0&&e0.f===x.f){ed.idx=x.idx;ed.d=x.d;ed.o=Object.assign({},e0.v);}}
+  if(!draftDirty(ed)){draftDrop();return false;}
+  viewDiary.ed=ed;return true;}
+/* данные заменились (пример, копия): правка превращается в новую запись, чтобы текст не пропал */
+function draftDetach(){var ed=viewDiary.ed;if(!ed)return;if(!draftDirty(ed)){viewDiary.ed=null;draftDrop();return;}
+  if(ed.idx!=null){ed.idx=null;ed.d=today();ed.o={};}draftPut();}
+function draftNote(ed){if(!ed.rs)return T_('Черновик сохраняется сам');var t=new Date(ed.rs);return T_('Черновик восстановлен')+' · '+fmtDate(ymd(t))+', '+pad(t.getHours())+':'+pad(t.getMinutes());}
 function entriesOf(r){return (r&&r.entries)||[];}
 function entryChars(e){var n=0;for(var k in e.v)n+=String(e.v[k]||'').length;return n;}
 function entryText(r){var out=[];entriesOf(r).forEach(function(e){for(var k in e.v)if(e.v[k])out.push(e.v[k]);});return out;}
@@ -865,7 +894,8 @@ function viewDiary(){
     ent='<form class="card form" id="eform"><h3>'+(isNew?T_('Новая запись'):T_('Запись'))+'</h3>'+
       (isNew?T_('<div class="row" role="group" aria-label="Формат записи">')+FKEYS.map(function(k){return '<button type="button" class="chipbtn" data-act="efmt" data-v="'+k+'" aria-pressed="'+(ed.f===k)+'">'+FORMATS[k].name+'</button>';}).join('')+'</div>':'<p class="fmtname">'+F.name+'</p>')+
       F.f.map(function(f){var free=ed.f==='free';return '<label for="e_'+f[0]+'">'+f[1]+'<textarea id="e_'+f[0]+'" rows="'+(free?8:3)+'"'+(free?'':' maxlength="2000"')+' placeholder="'+esc(f[2])+'">'+esc(ed.v[f[0]]||'')+'</textarea></label>';}).join('')+
-      T_('<div class="row"><button class="btn primary" type="submit">Сохранить запись</button><button class="btn ghost" type="button" data-act="ecancel">Отмена</button>')+
+      '<p class="draftnote">'+draftNote(ed)+'</p>'+
+      T_('<div class="row"><button class="btn primary" type="submit">Сохранить запись</button>')+'<button class="btn ghost" type="button" data-act="ecancel">'+(ed.cancelAsk?T_('Стереть текст?'):T_('Отмена'))+'</button>'+
       (isNew?'':'<button class="btn ghost" type="button" data-act="edel">'+(ed.delAsk?T_('Точно удалить?'):T_('Удалить'))+'</button>')+'</div></form>';}
   else{ent=T_('<div class="card"><h3>Записи за сегодня</h3>')+
       (list.length?list.map(function(e,i){var F2=FORMATS[e.f]||FORMATS.day,lead=entryLead(e);if(lead.length>140)lead=lead.slice(0,140)+'…';
@@ -1289,6 +1319,30 @@ function repText(){var d=$('#reptext'),m=d?d.value.trim():'';
 function copyText(t,cb){var fb=function(){try{var ta=document.createElement('textarea');ta.value=t;ta.setAttribute('readonly','');ta.style.cssText='position:fixed;top:-1000px;opacity:0';document.body.appendChild(ta);ta.select();document.execCommand('copy');ta.remove();cb(true);}catch(e){cb(false);}};
   if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(t).then(function(){cb(true);},fb);else fb();}
 function openExt(u){if(NATIVE){goingOut();location.href=u;}else window.open(u,'_blank','noopener');}
+/* «Написать автору» (демо, 06.12.2026): тип + текст; раздел, версия и данные телефона — как в «Сообщить о проблеме», тем же путём */
+var FBK=[['bug',T_('Ошибка')],['ux',T_('Неудобно')],['idea',T_('Идея')],['like',T_('Нравится')]];
+var FB={k:'',t:'',scr:'',sent:false};
+function fbHint(k){return k==='bug'?T_('Что вы нажали и что пошло не так?'):k==='ux'?T_('Что было неудобно или непонятно?'):k==='idea'?T_('Что добавить или изменить?'):k==='like'?T_('Что понравилось?'):T_('Что хотите сказать?');}
+function fbScreen(){var r=FB.scr||route(),n=routeLabel(r)||r;
+  if(r==='habits'&&(viewHabits.tab==='t'||viewHabits.tab==='a'))n+=' · '+(viewHabits.tab==='t'?T_('Задачи'):T_('Дни без'));
+  if(r==='diary'&&viewDiary.ed)n+=' · '+T_('запись');
+  return n;}
+function fbRows(){return [[T_('Раздел'),fbScreen()]].concat(repInfo());}
+function fbSheet(){
+  return '<div class="sheet" role="dialog" aria-modal="true" aria-label="'+T_('Написать автору')+'"><h2>'+T_('Написать автору')+'</h2>'+
+   '<p class="small muted">'+T_('Это демо-версия. Пишите всё: что сломалось, что неудобно, чего не хватает, что понравилось.')+'</p>'+
+   '<div class="seg fbk" role="group" aria-label="'+T_('Тип отзыва')+'">'+FBK.map(function(x){return '<button type="button" data-act="fbk" data-v="'+x[0]+'" aria-pressed="'+(FB.k===x[0])+'">'+x[1]+'</button>';}).join('')+'</div>'+
+   '<div class="form"><label class="small" for="fbtext" id="fbhint">'+fbHint(FB.k)+'</label><textarea id="fbtext" rows="4" maxlength="2000" placeholder="'+T_('Можно коротко')+'">'+esc(FB.t)+'</textarea></div>'+
+   '<details class="ab-ms fbinfo"><summary>'+T_('Imast сам приложит раздел, версию и данные телефона')+'</summary><ul class="plain small">'+fbRows().map(function(r){return '<li><span class="muted">'+esc(r[0])+':</span> '+esc(r[1])+'</li>';}).join('')+'</ul>'+
+   '<p class="muted small" style="margin-bottom:12px">'+T_('Ваши записи, привычки и задачи в отзыв не попадают.')+'</p></details>'+
+   '<button class="btn primary" data-act="fbsend">'+T_('Отправить в Telegram')+'</button>'+
+   (NATIVE||navigator.share?'<button class="btn" data-act="fbshare">'+T_('Отправить другим способом')+'</button>':'')+
+   '<button class="btn" data-act="fbcopy">'+T_('Скопировать текст')+'</button>'+
+   '<button class="btn ghost" data-act="close">'+T_('Закрыть')+'</button></div>';}
+function fbText(){var d=$('#fbtext');if(d)FB.t=d.value;var m=FB.t.trim(),k=FBK.filter(function(x){return x[0]===FB.k;})[0];
+  if(!m&&!k){toast(T_('Выберите тип или напишите пару слов'));return '';}
+  FB.sent=true;
+  return T_('Imast демо — отзыв')+(k?': '+k[1]:'')+'\n\n'+(m||T_('(без текста)'))+'\n\n'+fbRows().map(function(r){return r[0]+': '+r[1];}).join('\n');}
 viewHelp.msgs=[];
 
 /* ---------- дни без ---------- */
@@ -1663,6 +1717,8 @@ function modal(kind){
      T_('<button class="btn primary" data-act="close">Закрыть</button></div>');
   }else if(kind==='report'){
     h=reportSheet();
+  }else if(kind==='fb'){
+    h=fbSheet();
   }else if(kind==='lock'){
     if(S.pin&&S.pin.h){if(!pinState)pinState={mode:'unlock',buf:'',msg:'',tries:0,until:0};
       h=T_('<div class="sheet" role="dialog" aria-modal="true" aria-label="Вход"><h2 style="text-align:center">Imast</h2><div id="pinbox">')+pinInner()+T_('</div><button class="linkbtn" data-act="forgot">Забыли код?</button></div>');}
@@ -1778,12 +1834,13 @@ document.addEventListener('click',function(e){
   else if(a==='mback'){go(viewMentor.from||'diary');}
   else if(a==='mentor'){var r3=rec(d);r3.mentor=mentor(entryText(r3).concat(r3.m||[],r3.e||[]).join(' '));save();render();}
   /* записи дневника */
-  else if(a==='enew'){viewDiary.ed={f:FORMATS[t.dataset.v]?t.dataset.v:'day',idx:null,v:{}};render();var f0=$('#eform');if(f0)f0.scrollIntoView({block:'start'});}
-  else if(a==='efmt'){if(viewDiary.ed){viewDiary.ed.f=t.dataset.v;render();}}
-  else if(a==='eopen'){var r5=rec(d),e5=entriesOf(r5)[+t.dataset.v];if(e5){viewDiary.ed={f:e5.f,idx:+t.dataset.v,v:Object.assign({},e5.v)};render();var f1=$('#eform');if(f1)f1.scrollIntoView({block:'start'});}}
-  else if(a==='ecancel'){viewDiary.ed=null;render();}
+  else if(a==='enew'){viewDiary.ed={f:FORMATS[t.dataset.v]?t.dataset.v:'day',idx:null,d:d,v:{},o:{}};render();var f0=$('#eform');if(f0)f0.scrollIntoView({block:'start'});}
+  else if(a==='efmt'){if(viewDiary.ed){viewDiary.ed.f=t.dataset.v;draftPut();render();}}
+  else if(a==='eopen'){var r5=rec(d),e5=entriesOf(r5)[+t.dataset.v];if(e5){viewDiary.ed={f:e5.f,idx:+t.dataset.v,d:d,v:Object.assign({},e5.v),o:Object.assign({},e5.v)};render();var f1=$('#eform');if(f1)f1.scrollIntoView({block:'start'});}}
+  else if(a==='ecancel'){var ed7=viewDiary.ed;if(ed7&&draftDirty(ed7)&&!ed7.cancelAsk){ed7.cancelAsk=true;render();toast(T_('Нажмите ещё раз, чтобы стереть написанное'));return;}
+    viewDiary.ed=null;draftDrop();render();}
   else if(a==='edel'){var ed6=viewDiary.ed;if(!ed6)return;if(!ed6.delAsk){ed6.delAsk=true;render();return;}
-    var r6=rec(d);if(r6.entries){r6.entries.splice(ed6.idx,1);if(!r6.entries.length)delete r6.entries;}viewDiary.ed=null;save();render();toast(T_('Запись удалена'));}
+    var r6=rec(ed6.d||d);if(r6.entries){r6.entries.splice(ed6.idx,1);if(!r6.entries.length)delete r6.entries;}viewDiary.ed=null;draftDrop();save();render();toast(T_('Запись удалена'));}
   /* обучение */
   else if(a==='lopen'){var li=+t.dataset.v;if(!learnOpen(li))return;viewLearn.open=li;viewLearn.quiz=null;render();window.scrollTo(0,0);}
   else if(a==='lback'){viewLearn.open=null;viewLearn.quiz=null;render();window.scrollTo(0,0);}
@@ -1826,7 +1883,7 @@ document.addEventListener('click',function(e){
   else if(a==='forgotback'){modal('lock');}
   else if(a==='reset'){if(!modal.reset){modal.reset=true;modal('forgot');return;}
     S.habits.forEach(function(x){habitOff(x.id);});S=blank();S.welcome=false;journalSync();save();widgetSync(true);modal.reset=false;locked=false;pinState=null;
-    wiz={sess:'m',i:0,ans:[]};wizBuf={};viewDiary.ed=null;viewTasks.cur=null;closeModal();render();modal('settings');toast(T_('Данные стёрты. Верните их из файла копии'));}
+    wiz={sess:'m',i:0,ans:[]};wizBuf={};viewDiary.ed=null;draftDrop();viewTasks.cur=null;closeModal();render();modal('settings');toast(T_('Данные стёрты. Верните их из файла копии'));}
   else if(a==='hadd'){viewHabits.form=true;viewHabits.days=[1,2,3,4,5];render();}
   else if(a==='hcancel'){viewHabits.form=false;render();}
   else if(a==='wday'){var k=+t.dataset.v,ix=viewHabits.days.indexOf(k);if(ix>=0)viewHabits.days.splice(ix,1);else viewHabits.days.push(k);t.setAttribute('aria-pressed',ix<0);}
@@ -1858,10 +1915,10 @@ document.addEventListener('click',function(e){
   else if(a==='permyes'){var hh=S.habits.filter(function(x){return x.id===modal.pending;})[0];closeModal();
     nPerm('notifications',function(ok){if(!ok){toast(T_('Уведомления запрещены в настройках Android'));return;}S.perm='granted';if(hh){hh.notify=true;habitOn(hh);}save();render();if(modal.hs&&hh&&modal.hs.id===hh.id)modal('hset');toast(NATIVE?T_('Напоминание в ')+(hh?hh.time:''):T_('Напоминание включено (имитация)'));});}
   else if(a==='permno'){if(modal.hs&&modal.hs.id===modal.pending)modal('hset');else closeModal();}
-  else if(a==='sample'){seed();closeModal();widgetSync(true);render();toast(T_('Загружен пример данных'));}
+  else if(a==='sample'){seed();draftDetach();closeModal();widgetSync(true);render();toast(T_('Загружен пример данных'));}
   else if(a==='fresh'){S.welcome=false;save();closeModal();render();}
   else if(a==='tm'){S.timeMode=t.dataset.v;save();modal('settings');render();}
-  else if(a==='erase'){if(!modal.erase){modal.erase=true;modal('settings');}else{S.habits.forEach(function(x){habitOff(x.id);});S=blank();S.welcome=false;S.sample=false;journalSync();modal.erase=false;save();widgetSync(true);wiz={sess:'m',i:0,ans:[]};wizBuf={};closeModal();render();toast(T_('Данные стёрты'));}}
+  else if(a==='erase'){if(!modal.erase){modal.erase=true;modal('settings');}else{S.habits.forEach(function(x){habitOff(x.id);});S=blank();S.welcome=false;S.sample=false;journalSync();modal.erase=false;save();widgetSync(true);wiz={sess:'m',i:0,ans:[]};wizBuf={};viewDiary.ed=null;draftDrop();closeModal();render();toast(T_('Данные стёрты'));}}
   else if(a==='pasteopen'){modal.pasteFrom=S.welcome?'welcome':'settings';modal('paste');var ta=$('#pastet');if(ta)ta.focus();}
   else if(a==='pasteclip'){navigator.clipboard.readText().then(function(v){var ta=$('#pastet');if(ta)ta.value=v||'';if(!v)toast(T_('Буфер пуст'));}).catch(function(){toast(T_('Нет доступа к буферу: нажмите на поле и выберите «Вставить»'));});}
   else if(a==='pastego'){var ta2=$('#pastet');if(!ta2||!ta2.value.trim()){toast(T_('Сначала вставьте текст копии'));return;}restoreText(ta2.value);}
@@ -1907,6 +1964,11 @@ document.addEventListener('click',function(e){
   else if(a==='report'){modal('report');}
   else if(a==='repsend'){var rt=repText();copyText(rt,function(ok){toast(ok?T_('Отчёт скопирован: вставьте его в чат'):T_('Не удалось скопировать'));setTimeout(function(){openExt('https://t.me/'+SUPPORT_TG);},ok?600:0);});}
   else if(a==='repshare'){var rs=repText();if(NATIVE){goingOut();NATIVE.shareText(rs,T_('Imast — сообщение о проблеме'));}else if(navigator.share)navigator.share({text:rs}).catch(function(){});}
+  else if(a==='fb'){if(FB.sent)FB={k:'',t:'',scr:'',sent:false};FB.scr=route();modal('fb');var fsh=$('#modal .sheet');if(fsh)fsh.scrollTop=0;}
+  else if(a==='fbk'){FB.k=FB.k===t.dataset.v?'':t.dataset.v;var fbb=document.querySelectorAll('.fbk button');for(var fi=0;fi<fbb.length;fi++)fbb[fi].setAttribute('aria-pressed',String(fbb[fi].dataset.v===FB.k));var fh=$('#fbhint');if(fh)fh.textContent=fbHint(FB.k);}
+  else if(a==='fbsend'){var ft=fbText();if(!ft)return;copyText(ft,function(ok){toast(ok?T_('Текст скопирован: вставьте его в чат'):T_('Не удалось скопировать'));setTimeout(function(){openExt('https://t.me/'+SUPPORT_TG);},ok?600:0);});}
+  else if(a==='fbshare'){var fs2=fbText();if(!fs2)return;if(NATIVE){goingOut();NATIVE.shareText(fs2,T_('Imast демо — отзыв'));}else if(navigator.share)navigator.share({text:fs2}).catch(function(){});}
+  else if(a==='fbcopy'){var fc=fbText();if(!fc)return;copyText(fc,function(ok){toast(ok?T_('Текст скопирован'):T_('Не удалось скопировать'));});}
   else if(a==='repcopy'){copyText(repText(),function(ok){toast(ok?T_('Отчёт скопирован'):T_('Не удалось скопировать'));});}
   else if(a==='lf'){viewPortrait.f=t.dataset.v;render();}
   else if(a==='lifeadd'){modal.life={};modal('life');}
@@ -1919,7 +1981,8 @@ document.addEventListener('click',function(e){
   else if(a==='close'){closeModal();}
 });
 document.addEventListener('input',function(e){
-  if(/^e_[a-z]$/.test(e.target.id)&&viewDiary.ed){viewDiary.ed.v[e.target.id.slice(2)]=e.target.value;}
+  if(/^e_[a-z]$/.test(e.target.id)&&viewDiary.ed){viewDiary.ed.v[e.target.id.slice(2)]=e.target.value;draftPut();}
+  if(e.target.id==='fbtext')FB.t=e.target.value;
   var pth=e.target.getAttribute&&e.target.getAttribute('data-ed');
   if(pth&&viewTasks.ed){var p=pth.split(':'),ed=viewTasks.ed,val=e.target.value;
     if(p[0]==='title')ed.title=val;
@@ -1942,11 +2005,11 @@ document.addEventListener('submit',function(e){
     var F=FORMATS[ed.f]||FORMATS.day,v={},any=false;
     F.f.forEach(function(f){var el=$('#e_'+f[0]),x=el?el.value.trim():'';v[f[0]]=x;if(x)any=true;});
     if(!any){toast(T_('Запись пустая'));return;}
-    var re=rec(today()),first=!entriesOf(re).length,now=new Date(),tm=pad(now.getHours())+':'+pad(now.getMinutes());
+    var re=rec(ed.idx==null?today():(ed.d||today())),first=!entriesOf(re).length,now=new Date(),tm=pad(now.getHours())+':'+pad(now.getMinutes());
     if(!re.entries)re.entries=[];
     if(ed.idx==null)re.entries.push({f:ed.f,v:v,t:tm});else re.entries[ed.idx]={f:ed.f,v:v,t:re.entries[ed.idx].t||tm};
     re.mentor=mentor(entryText(re).concat(re.m||[],re.e||[]).join(' '));
-    viewDiary.ed=null;save();render();toast(first&&ed.idx==null?T_('Запись сохранена. Открыт кубик мозаики'):T_('Запись сохранена'));return;}
+    viewDiary.ed=null;draftDrop();save();render();toast(first&&ed.idx==null?T_('Запись сохранена. Открыт кубик мозаики'):T_('Запись сохранена'));return;}
   if(e.target.id==='hform'){e.preventDefault();
     var n=$('#hn').value.trim();if(!n)return;
     if(!viewHabits.days.length){toast(T_('Выберите хотя бы один день недели'));return;}
@@ -1960,7 +2023,7 @@ document.addEventListener('change',function(e){var t=e.target;if(t&&(t.id==='saT
   if(t.id==='wmT')S.wm=t.value;else S.we=t.value;save();widgetSync();journalSync();toast(T_('Время сохранено'));modal('settings');return;}});
 /* восстановление из копии: файл или вставленный текст */
 function restoreText(txt){try{txt=String(txt||'');var a=txt.indexOf('{'),b=txt.lastIndexOf('}');if(a<0||b<=a)throw 0;
-    var d=JSON.parse(txt.slice(a,b+1));if(!d||typeof d.days!=='object')throw 0;S.habits.forEach(function(x){habitOff(x.id);});S=Object.assign(blank(),d);migrate();S.welcome=false;viewDiary.ed=null;viewTasks.cur=null;save();
+    var d=JSON.parse(txt.slice(a,b+1));if(!d||typeof d.days!=='object')throw 0;S.habits.forEach(function(x){habitOff(x.id);});S=Object.assign(blank(),d);migrate();S.welcome=false;draftDetach();viewTasks.cur=null;save();
     S.habits.forEach(function(x){if(x.notify)habitOn(x);});journalSync();widgetSync(true);closeModal();render();toast(T_('Данные восстановлены'));return true;}catch(err){toast(T_('Это не похоже на копию Imast: вставьте текст целиком'));return false;}}
 document.addEventListener('change',function(e){if(!e.target||e.target.id!=='importf'||!e.target.files[0])return;var fr=new FileReader();
   fr.onload=function(){restoreText(fr.result);};
@@ -1974,6 +2037,7 @@ function runSplash(next){var sp=$('#splash');if(!sp){next();return;}sp.hidden=fa
   setTimeout(function(){sp.classList.add('show-phrase');},900);tm=setTimeout(end,3600);
   sp.addEventListener('click',end);}
 if(!location.hash){try{history.replaceState(null,'','#'+startRoute());}catch(e){}}
+var DR0=!S.welcome&&draftRestore();
 render();
 widgetSync();
 var L0=(NATIVE&&NATIVE.takeLaunch)?NATIVE.takeLaunch():'';
@@ -1982,7 +2046,7 @@ if(L0&&!S.welcome)openSess(L0);
 setInterval(diaryTick,30000);
 var needLock=lockActive()&&!S.welcome;
 if(needLock){locked=true;pinState=null;modal('lock');}
-runSplash(function(){if(needLock&&locked&&NATIVE&&S.bio)unlock();});
+runSplash(function(){if(needLock&&locked&&NATIVE&&S.bio)unlock();if(DR0)toast(route()==='diary'?T_('Черновик записи восстановлен'):T_('Черновик записи восстановлен: он в «Дневнике»'));});
 })();
 </script>
 
