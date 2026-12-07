@@ -112,11 +112,17 @@ public class MainActivity extends Activity {
 
     // ---------- запуск из виджета ----------
 
+    /** Запуск из виджета или уведомления: "m" / "e" — вопросы дня, "go:<раздел>" — раздел (habits, abst, wcards) */
     private void readLaunch(Intent i) {
         String s = i == null ? null : i.getStringExtra("sess");
         if (s != null) {
             launchSess = s;
             i.removeExtra("sess");
+        }
+        String g = i == null ? null : i.getStringExtra("go");
+        if (g != null) {
+            launchSess = "go:" + g;
+            i.removeExtra("go");
         }
     }
 

@@ -1,4 +1,20 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- Английский: язык по умолчанию. Создано tools/make_widget_strings.py, правки — там. -->
 <resources>
-    <string name="widget_desc">Цитаты, утренние и вечерние вопросы</string>
+    <string name="w_progress_name">Imast · progress</string>
+    <string name="w_progress_desc">Habit tree, days without and streaks. For an hour in the morning and evening: the question of the day.</string>
+    <string name="w_today_name">Imast · today</string>
+    <string name="w_today_desc">Today\'s habits: check off with one tap</string>
+    <string name="w_label">IMAST · PROGRESS</string>
+    <string name="w_open_once">Open Imast to see your progress</string>
+    <string name="w_open_once_today">Open Imast to see today\'s habits</string>
+    <string name="w_answer">Answer</string>
+    <string name="w_today">TODAY</string>
+    <string name="w_open_app">Open Imast</string>
+    <string name="pv_tree_label">HABIT TREE</string>
+    <string name="pv_tree_big">12.4 m</string>
+    <string name="pv_tree_sub">a one-storey house</string>
+    <string name="pv_count">1 of 2</string>
+    <string name="pv_h1">Morning exercise</string>
+    <string name="pv_h2">Read 10 pages</string>
 </resources>

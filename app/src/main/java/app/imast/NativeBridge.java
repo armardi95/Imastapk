@@ -201,13 +201,49 @@ public class NativeBridge {
         else v.vibrate(ms);
     }
 
-    // ---------- виджет ----------
+    // ---------- виджеты «Imast · прогресс» и «Сегодня» (с 1.21) ----------
 
-    /** quotesJson: [{"t":"...","a":"..."}], qm/qe: первые утренний и вечерний вопросы */
+    /** Снимок данных для обоих виджетов (см. WState): привычки, дерево, серия, «Дни без», вехи, скрытые и закреплённая карточки */
+    @JavascriptInterface
+    public void setWidgetState(String json) {
+        WState.set(a, json);
+        QuoteWidget.refreshAll(a);
+    }
+
+    /** Первые утренний и вечерний вопросы — для карточки «Вопрос» */
+    @JavascriptInterface
+    public void setWidgetQuestions(String qm, String qe) { QuoteWidget.setQuestions(a, qm, qe); }
+
+    /** Отметки, сделанные в виджете «Сегодня»: [{id, d, v, ts}]. Страница применяет те, что новее её ack. */
+    @JavascriptInterface
+    public String widgetLog() { return WState.logJson(a); }
+
+    /** Сколько виджетов стоит на экране: {"progress": n, "today": n} */
+    @JavascriptInterface
+    public String widgetCount() {
+        android.appwidget.AppWidgetManager m = android.appwidget.AppWidgetManager.getInstance(a);
+        int[] p = m.getAppWidgetIds(new android.content.ComponentName(a, QuoteWidget.class));
+        int[] t = m.getAppWidgetIds(new android.content.ComponentName(a, TodayWidget.class));
+        return "{\"progress\":" + (p == null ? 0 : p.length) + ",\"today\":" + (t == null ? 0 : t.length) + "}";
+    }
+
+    /** Просит лаунчер поставить виджет: kind = "progress" | "today" (Android 8+, если лаунчер умеет) */
+    @JavascriptInterface
+    public boolean pinWidget(String kind) {
+        if (Build.VERSION.SDK_INT < 26) return false;
+        android.appwidget.AppWidgetManager m = a.getSystemService(android.appwidget.AppWidgetManager.class);
+        if (m == null || !m.isRequestPinAppWidgetSupported()) return false;
+        Class<?> cls = "today".equals(kind) ? TodayWidget.class : QuoteWidget.class;
+        return m.requestPinAppWidget(new android.content.ComponentName(a, cls), null, null);
+    }
+
+    // ---------- старый мост виджета цитат (страницы до 07.12.2026) ----------
+
+    /** quotesJson: цитаты больше не показываются; qm/qe — первые утренний и вечерний вопросы */
     @JavascriptInterface
     public void setWidgetData(String quotesJson, String qm, String qe) { QuoteWidget.setData(a, quotesJson, qm, qe); }
 
-    /** Язык приложения ("ru" | "en"): виджет, уведомления и системные окна говорят на нём же */
+    /** Язык приложения ("ru" | "en"): виджеты, уведомления и системные окна говорят на нём же */
     @JavascriptInterface
     public void setLang(String lang) {
         QuoteWidget.setLang(a, lang);
@@ -226,15 +262,15 @@ public class NativeBridge {
     @JavascriptInterface
     public void markDone(String id, String date) { Reminders.markDone(a, id, date); }
 
-    /** Голоса за цитаты, поставленные в виджете: {"индекс": 1 | -1} */
+    /** Оценки цитат из старого виджета: {"индекс": 1 | -1} */
     @JavascriptInterface public String getWidgetVotes() { return QuoteWidget.votesJson(a); }
 
     @JavascriptInterface public void setWidgetVotes(String json) { QuoteWidget.setVotes(a, json); }
 
-    /** Какую сессию открыть, если приложение запущено кнопкой «Ответить» в виджете. Читается один раз. */
+    /** Что открыть, если приложение запущено из виджета или уведомления: "m" | "e" | "go:<раздел>". Читается один раз. */
     @JavascriptInterface public String takeLaunch() { return a.takeLaunch(); }
 
-    /** Есть ли виджет на экране */
+    /** Есть ли виджет «Прогресс» на экране */
     @JavascriptInterface
     public boolean hasWidget() {
         int[] ids = android.appwidget.AppWidgetManager.getInstance(a)
@@ -242,14 +278,9 @@ public class NativeBridge {
         return ids != null && ids.length > 0;
     }
 
-    /** Просит лаунчер добавить виджет на главный экран (Android 8+, если лаунчер умеет) */
+    /** Просит лаунчер добавить виджет «Прогресс» (старое имя метода) */
     @JavascriptInterface
-    public boolean requestPinWidget() {
-        if (Build.VERSION.SDK_INT < 26) return false;
-        android.appwidget.AppWidgetManager m = a.getSystemService(android.appwidget.AppWidgetManager.class);
-        if (m == null || !m.isRequestPinAppWidgetSupported()) return false;
-        return m.requestPinAppWidget(new android.content.ComponentName(a, QuoteWidget.class), null, null);
-    }
+    public boolean requestPinWidget() { return pinWidget("progress"); }
 
     // ---------- вспомогательное ----------
 

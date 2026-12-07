@@ -1,0 +1,17 @@
+// Тестовый «рабочий стол» для проверки виджетов Imast на эмуляторе (workflow «Widget check»). В Imast не входит.
+plugins { id 'com.android.application' }
+android {
+    namespace 'app.imast.widgethost'
+    compileSdk 34
+    defaultConfig {
+        applicationId 'app.imast.widgethost'
+        minSdk 24
+        targetSdk 34
+        versionCode 1
+        versionName '1'
+    }
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+}

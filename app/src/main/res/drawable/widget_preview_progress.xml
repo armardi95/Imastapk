@@ -1,0 +1,3 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Превью виджета для Android 11 и старше. Создано tools/make_widget_strings.py. -->
+<bitmap xmlns:android="http://schemas.android.com/apk/res/android" android:src="@drawable/widget_preview_progress_en" />

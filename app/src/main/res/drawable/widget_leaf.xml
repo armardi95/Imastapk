@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- «Дни без»: лист, как в легенде календаря отсчёта -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="40dp" android:height="40dp"
+    android:viewportWidth="48" android:viewportHeight="48">
+    <path android:fillColor="#7FB58A" android:pathData="M40,8C22,8 9,17 9,31c0,3.5 1,6.5 2.6,9C14,26 24,19 34,16C26,21 18,29 14.5,41.5C17,42.5 19.8,43 23,43C35,43 41,30 40,8z" />
+</vector>

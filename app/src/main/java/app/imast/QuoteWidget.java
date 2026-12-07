@@ -9,37 +9,51 @@ import android.content.ComponentName;
 import android.content.Context;
 import android.content.Intent;
 import android.content.SharedPreferences;
+import android.graphics.Bitmap;
+import android.graphics.Canvas;
+import android.graphics.DashPathEffect;
+import android.graphics.Paint;
 import android.os.Build;
+import android.os.Bundle;
+import android.util.SizeF;
 import android.view.View;
 import android.widget.RemoteViews;
 
 import org.json.JSONArray;
 import org.json.JSONObject;
 
-import java.text.SimpleDateFormat;
+import java.util.ArrayList;
 import java.util.Calendar;
+import java.util.HashMap;
+import java.util.List;
 import java.util.Locale;
-import java.util.Random;
+import java.util.Map;
 
 /**
- * Виджет: цитата дня, а утром и вечером на час — первый вопрос дневника с кнопкой «Ответить».
- * Данные (цитаты, вопросы, время) передаёт страница через NativeBridge.
+ * Виджет «Imast · прогресс» (решение Марка 07.12.2026). Раньше здесь был виджет цитат.
+ * Имя класса не меняем: по нему лаунчер находит уже поставленный виджет, и он остаётся на экране после обновления.
+ *
+ * Что показывать, по важности:
+ *  1. Ж «Вопрос» — ровно час после утреннего и вечернего времени, если на вопросы ещё не ответили;
+ *  2. веха («100 дней без!», рекорд серии) — сразу и на весь день;
+ *  3. закреплённая карточка (настройки виджета в приложении);
+ *  4. карточка, которую только что изменило действие человека (отметил привычку — дерево), до следующей смены;
+ *  5. иначе карточки А «Дерево», В «Дни без», Г «Серия» по очереди, смена в 9:00, 13:00, 17:00 и 21:30.
+ * Скрытая в настройках карточка (например, «Дни без алкоголя») не показывается нигде, и её вехи тоже.
  */
 public class QuoteWidget extends AppWidgetProvider {
     static final String PREFS = "imast_widget";
-    private static final String A_NEXT = "app.imast.W_NEXT";
-    private static final String A_LIKE = "app.imast.W_LIKE";
-    private static final String A_DISLIKE = "app.imast.W_DISLIKE";
     private static final String A_TICK = "app.imast.W_TICK";
-    private static final String A_SIMPLE = "app.imast.W_SIMPLE";
+    /** Действия старого виджета цитат: кнопки на экране до первого обновления просто перерисовывают виджет */
     private static final String A_ROTATE = "app.imast.W_ROTATE";
     private static final int WINDOW_MIN = 60;
-    /** Цитаты сами сменяются раз в 5 минут (без пробуждения телефона) */
-    private static final long ROTATE_MS = 5 * 60 * 1000L;
-    private static final int DARK = 0xFF0E1526;
+    /** Смена карточек 3–4 раза в день, а не каждые 5 минут */
+    static final int[] SLOTS = {9 * 60, 13 * 60, 17 * 60, 21 * 60 + 30};
 
-    private static final int GOLD = 0xFFD4AE5A;
-    private static final int DIM = 0x66EDE6D6;
+    static final int GOLD = 0xFFD4AE5A;
+    static final int TEXT = 0xFFEDE6D6;
+    static final int MUTED = 0xFFB8B0A0;
+    static final int DARK = 0xFF0E1526;
 
     @Override
     public void onUpdate(Context c, AppWidgetManager m, int[] ids) {
@@ -52,73 +66,166 @@ public class QuoteWidget extends AppWidgetProvider {
     }
 
     @Override
+    public void onAppWidgetOptionsChanged(Context c, AppWidgetManager m, int id, Bundle o) {
+        updateAll(c);
+    }
+
+    @Override
     public void onDisabled(Context c) {
         AlarmManager am = (AlarmManager) c.getSystemService(Context.ALARM_SERVICE);
+        if (am == null) return;
         am.cancel(tickIntent(c));
-        am.cancel(rotateIntent(c));
+        am.cancel(legacyRotateIntent(c));
     }
 
     @Override
     public void onReceive(Context c, Intent intent) {
         super.onReceive(c, intent);
         String a = intent.getAction();
-        if (a == null) return;
-        SharedPreferences p = prefs(c);
-        switch (a) {
-            case A_NEXT: {
-                int n = count(p);
-                if (n > 1) {
-                    int cur = p.getInt("qIdx", 0), next;
-                    Random r = new Random();
-                    do { next = r.nextInt(n); } while (next == cur);
-                    p.edit().putInt("qIdx", next).putString("qDate", today()).putBoolean("simple", false).apply();
-                }
-                updateAll(c);
-                break;
-            }
-            case A_LIKE:
-            case A_DISLIKE:
-                vote(p, p.getInt("qIdx", 0), A_LIKE.equals(a) ? 1 : -1);
-                updateAll(c);
-                break;
-            case A_SIMPLE:
-                p.edit().putBoolean("simple", !p.getBoolean("simple", false)).apply();
-                updateAll(c);
-                break;
-            case A_TICK:
-                updateAll(c);
-                break;
-            case A_ROTATE: {
-                // по кругу к следующей цитате; во время вопросов дня ничего не меняем
-                int n = count(p);
-                if (session(p) == null && n > 1) {
-                    int next = (Math.min(p.getInt("qIdx", 0), n - 1) + 1) % n;
-                    p.edit().putInt("qIdx", next).putString("qDate", today()).putBoolean("simple", false).apply();
-                }
-                updateAll(c);
-                break;
-            }
-            default:
-                break;
-        }
+        if (a != null && a.startsWith("app.imast.W_")) updateAll(c);
     }
 
-    // ---------- отрисовка ----------
+    // ---------- обновление ----------
+
+    /** Перерисовать оба виджета: «Прогресс» и «Сегодня» */
+    static void refreshAll(Context c) {
+        updateAll(c);
+        TodayWidget.updateAll(c);
+    }
 
     static void updateAll(Context c) {
         AppWidgetManager m = AppWidgetManager.getInstance(c);
+        // старый виджет цитат менял цитату каждые 5 минут — этот будильник больше не нужен
+        try {
+            AlarmManager am = (AlarmManager) c.getSystemService(Context.ALARM_SERVICE);
+            if (am != null) am.cancel(legacyRotateIntent(c));
+        } catch (Exception ignored) {}
         int[] ids = m.getAppWidgetIds(new ComponentName(c, QuoteWidget.class));
         if (ids == null || ids.length == 0) return;
-        RemoteViews v = build(c);
-        for (int id : ids) m.updateAppWidget(id, v);
+        Card k = pick(c);
+        for (int id : ids) {
+            try {
+                m.updateAppWidget(id, views(c, m, id, k));
+            } catch (Exception e) {
+                // на случай ошибки в данных — хотя бы рабочий виджет, а не «Не удалось загрузить»
+                m.updateAppWidget(id, render(c, nodata(c), 250, 110));
+            }
+        }
         scheduleNext(c);
-        scheduleRotate(c);
+    }
+
+    /** Android 12+: несколько вариантов под размеры, лаунчер выбирает сам. Раньше — по размеру из настроек виджета. */
+    private static RemoteViews views(Context c, AppWidgetManager m, int id, Card k) {
+        if (Build.VERSION.SDK_INT >= 31) {
+            Map<SizeF, RemoteViews> map = new HashMap<>();
+            // лаунчер берёт самый крупный вариант, который помещается; размер виджета бывает дробным (149,7 dp),
+            // поэтому ступени частые: виджет 4×2 высотой ~150 dp получит вариант на 145 dp, а не на 110. Не больше 16 вариантов.
+            float[] ws = {160f, 230f};
+            float[] hs = {60f, 80f, 95f, 110f, 125f, 140f, 160f, 200f};
+            for (float w : ws) for (float h : hs) map.put(new SizeF(w, h), render(c, k, w, h));
+            return new RemoteViews(map);
+        }
+        Bundle o = m.getAppWidgetOptions(id);
+        int w = o == null ? 0 : o.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH);
+        int h = o == null ? 0 : o.getInt(AppWidgetManager.OPTION_APPWIDGET_MAX_HEIGHT);
+        return render(c, k, w > 0 ? w : 250, h > 0 ? h : 110);
+    }
+
+    // ---------- выбор карточки ----------
+
+    /** Что показывать сейчас */
+    static Card pick(Context c) {
+        SharedPreferences p = prefs(c);
+        String sess = session(p);
+        if (sess != null) return question(c, p, sess);
+        if (!WState.hasState(c)) return nodata(c);
+
+        JSONObject s = WState.load(c);
+        JSONArray hide = s.optJSONArray("hide");
+        String td = WState.today();
+        int slot = slotIndex();
+
+        // вехи сегодняшнего дня — вне очереди и на весь день
+        List<JSONObject> vh = new ArrayList<>();
+        JSONArray va = s.optJSONArray("vh");
+        if (va != null) for (int i = 0; i < va.length(); i++) {
+            JSONObject v = va.optJSONObject(i);
+            if (v != null && td.equals(v.optString("d")) && !WState.has(hide, v.optString("c"))) vh.add(v);
+        }
+        if (!vh.isEmpty()) return prepared(vh.get(Math.floorMod(slot, vh.size())), "veha");
+
+        List<String> keys = available(s);
+        if (keys.isEmpty()) return hide != null && hide.length() > 0 ? allHidden(c) : tree(c, s);
+        String pin = s.optString("pin", "");
+        String key;
+        JSONObject f = WState.focus(c, s);
+        if (keys.contains(pin)) key = pin;
+        else if (f != null && f.optLong("ts") >= slotStart() && keys.contains(f.optString("k"))) key = f.optString("k");
+        else key = keys.get(Math.floorMod(slot, keys.size()));
+        return card(c, s, key);
+    }
+
+    /** Карточки, которые сейчас можно показать, по порядку ротации */
+    static List<String> available(JSONObject s) {
+        List<String> out = new ArrayList<>();
+        JSONArray hide = s.optJSONArray("hide");
+        JSONArray order = s.optJSONArray("cards");
+        if (order == null) return out;
+        for (int i = 0; i < order.length(); i++) {
+            JSONObject o = order.optJSONObject(i);
+            String k = o == null ? "" : o.optString("k");
+            if (k.isEmpty() || WState.has(hide, k)) continue;
+            if (k.equals("streak") && s.optJSONObject("st") == null) continue;
+            if (k.startsWith("ab:") && abCard(s, k) == null) continue;
+            out.add(k);
+        }
+        return out;
+    }
+
+    private static Card card(Context c, JSONObject s, String key) {
+        if (key.equals("tree")) return tree(c, s);
+        if (key.equals("streak")) return streak(c, s);
+        JSONObject ab = abCard(s, key);
+        return ab != null ? prepared(ab, "abst") : tree(c, s);
+    }
+
+    private static JSONObject abCard(JSONObject s, String key) {
+        JSONArray a = s.optJSONArray("ab");
+        if (a == null) return null;
+        for (int i = 0; i < a.length(); i++) {
+            JSONObject o = a.optJSONObject(i);
+            if (o != null && key.equals(o.optString("k"))) return o;
+        }
+        return null;
+    }
+
+    /** Номер смены: растёт на 1 в 9:00, 13:00, 17:00 и 21:30. До 9:00 — последняя смена вчерашнего дня. */
+    static int slotIndex() {
+        Calendar cal = Calendar.getInstance();
+        long local = cal.getTimeInMillis() + cal.get(Calendar.ZONE_OFFSET) + cal.get(Calendar.DST_OFFSET);
+        int day = (int) Math.floorDiv(local, 86400000L);
+        int now = WState.nowMin(), n = 0;
+        for (int t : SLOTS) if (now >= t) n++;
+        return day * SLOTS.length + n - 1;
+    }
+
+    /** Когда началась текущая смена (мс) */
+    static long slotStart() {
+        int now = WState.nowMin(), start = -1;
+        for (int t : SLOTS) if (now >= t) start = t;
+        Calendar cal = Calendar.getInstance();
+        if (start < 0) { cal.add(Calendar.DAY_OF_MONTH, -1); start = SLOTS[SLOTS.length - 1]; }
+        cal.set(Calendar.HOUR_OF_DAY, start / 60);
+        cal.set(Calendar.MINUTE, start % 60);
+        cal.set(Calendar.SECOND, 0);
+        cal.set(Calendar.MILLISECOND, 0);
+        return cal.getTimeInMillis();
     }
 
     /** Какие вопросы дня сейчас показывать: "m", "e" или null */
-    private static String session(SharedPreferences p) {
-        String day = today();
-        int now = nowMin();
+    static String session(SharedPreferences p) {
+        String day = WState.today();
+        int now = WState.nowMin();
         int wm = p.getInt("wm", 8 * 60), we = p.getInt("we", 20 * 60 + 30);
         boolean doneM = day.equals(p.getString("doneM", "")), doneE = day.equals(p.getString("doneE", ""));
         if (inWindow(now, wm) && !doneM) return "m";
@@ -126,111 +233,275 @@ public class QuoteWidget extends AppWidgetProvider {
         return null;
     }
 
-    private static RemoteViews build(Context c) {
+    // ---------- карточки ----------
+
+    /** Содержимое одной карточки */
+    static final class Card {
+        String kind = "";
+        String label = "", big = "", sub = "", barText = "", qtext = "", cd = "";
+        String go = "", sess = "";
+        int icon = 0;
+        int[] bar;
+        String strip;
+        /** Кружки серии рисуются один раз на карточку: варианты под размеры (Android 12+) делят одну картинку */
+        Bitmap stripBmp;
+        final List<String> extra = new ArrayList<>();
+    }
+
+    private static Card question(Context c, SharedPreferences p, String sess) {
+        boolean m = sess.equals("m");
+        int start = p.getInt(m ? "wm" : "we", m ? 8 * 60 : 20 * 60 + 30);
+        Card k = new Card();
+        k.kind = "q";
+        k.sess = sess;
+        k.label = (m ? tr(p, "УТРО · 1 ИЗ 3", "MORNING · 1/3") : tr(p, "ВЕЧЕР · 1 ИЗ 3", "EVENING · 1/3"))
+                + " · " + tr(p, "ДО ", "BY ") + hhmm(start + WINDOW_MIN);
+        String full = m ? tr(p, "Утро, вопрос 1 из 3, ответить до ", "Morning, question 1 of 3, answer until ")
+                : tr(p, "Вечер, вопрос 1 из 3, ответить до ", "Evening, question 1 of 3, answer until ");
+        k.qtext = p.getString(m ? "qm" : "qe", m ? tr(p, "Что сегодня главное?", "What matters most today?") : tr(p, "Что получилось?", "What went well?"));
+        k.cd = full + hhmm(start + WINDOW_MIN) + ". " + k.qtext;
+        return k;
+    }
+
+    static Card nodata(Context c) {
         SharedPreferences p = prefs(c);
-        RemoteViews v = new RemoteViews(c.getPackageName(), R.layout.widget_quote);
-        v.setViewVisibility(R.id.simpleBtn, View.GONE);
-        // до Android 8 автоподбора размера нет: ограничиваем строки, чтобы текст не обрезался посередине
-        if (Build.VERSION.SDK_INT < 26) v.setInt(R.id.text, "setMaxLines", 6);
-        String day = today();
-        int wm = p.getInt("wm", 8 * 60), we = p.getInt("we", 20 * 60 + 30);
-        boolean doneM = day.equals(p.getString("doneM", "")), doneE = day.equals(p.getString("doneE", ""));
-        String sess = session(p);
-        v.setTextViewText(R.id.next, tr(p, "Далее", "Next"));
-        v.setTextViewText(R.id.answer, tr(p, "Ответить", "Answer"));
+        Card k = new Card();
+        k.kind = "empty";
+        k.label = tr(p, "IMAST · ПРОГРЕСС", "IMAST · PROGRESS");
+        k.icon = R.drawable.widget_tree;
+        k.sub = tr(p, "Откройте Imast, чтобы увидеть прогресс", "Open Imast to see your progress");
+        k.go = "open";
+        k.cd = k.label + ". " + k.sub;
+        return k;
+    }
 
-        Intent open = new Intent(c, MainActivity.class).setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TOP);
-        PendingIntent openPi = PendingIntent.getActivity(c, 100, open, flags());
+    private static Card allHidden(Context c) {
+        SharedPreferences p = prefs(c);
+        Card k = new Card();
+        k.kind = "empty";
+        k.label = tr(p, "IMAST · ПРОГРЕСС", "IMAST · PROGRESS");
+        k.sub = tr(p, "Все карточки скрыты", "All cards are hidden");
+        k.extra.add(tr(p, "Нажмите, чтобы выбрать, что показывать", "Tap to choose what to show"));
+        k.go = "wcards";
+        k.cd = k.sub + ". " + k.extra.get(0);
+        return k;
+    }
 
-        if (sess != null) {
-            // режим вопроса
-            String q = p.getString(sess.equals("m") ? "qm" : "qe", sess.equals("m") ? tr(p, "Что сегодня главное?", "What matters most today?") : tr(p, "Что получилось?", "What went well?"));
-            v.setTextViewText(R.id.label, sess.equals("m") ? tr(p, "УТРО · ВОПРОС 1 ИЗ 3", "MORNING · QUESTION 1 OF 3") : tr(p, "ВЕЧЕР · ВОПРОС 1 ИЗ 3", "EVENING · QUESTION 1 OF 3"));
-            v.setTextViewText(R.id.text, q);
-            v.setTextViewText(R.id.author, tr(p, "до ", "until ") + hhmm(sess.equals("m") ? wm + WINDOW_MIN : we + WINDOW_MIN));
-            v.setViewVisibility(R.id.like, View.GONE);
-            v.setViewVisibility(R.id.dislike, View.GONE);
-            v.setViewVisibility(R.id.next, View.GONE);
-            v.setViewVisibility(R.id.answer, View.VISIBLE);
-
-            Intent ans = new Intent(c, MainActivity.class)
-                    .setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TOP)
-                    .putExtra("sess", sess);
-            PendingIntent ansPi = PendingIntent.getActivity(c, sess.equals("m") ? 101 : 102, ans, flags());
-            v.setOnClickPendingIntent(R.id.answer, ansPi);
-            v.setOnClickPendingIntent(R.id.text, ansPi);
-            v.setOnClickPendingIntent(R.id.author, ansPi);
-            return v;
+    /** А «Дерево привычек»: высота за все отметки, 20 см каждая */
+    private static Card tree(Context c, JSONObject s) {
+        SharedPreferences p = prefs(c);
+        JSONObject t = s.optJSONObject("tree");
+        int n = t == null ? 0 : t.optInt("n");
+        JSONArray tiers = t == null ? null : t.optJSONArray("tiers");
+        double m = n * 0.2;
+        String cur = "", next = "";
+        double t0 = 0, t1 = -1;
+        if (tiers != null) for (int i = 0; i < tiers.length(); i++) {
+            JSONArray x = tiers.optJSONArray(i);
+            if (x == null) continue;
+            double h = x.optDouble(0);
+            if (m >= h) { cur = x.optString(1); t0 = h; }
+            else if (t1 < 0) { t1 = h; next = x.optString(1); }
         }
+        int today = 0;
+        JSONArray due = WState.dueToday(s);
+        for (int i = 0; i < due.length(); i++) if (due.optJSONObject(i).optBoolean("done")) today++;
 
-        // режим цитаты
-        int n = count(p);
-        String label = tr(p, "ЦИТАТА", "QUOTE");
-        if (doneE) label = tr(p, "ВЕЧЕР ЗАПИСАН ✓", "EVENING SAVED ✓");
-        else if (doneM) label = tr(p, "УТРО ЗАПИСАНО ✓", "MORNING SAVED ✓");
-        v.setTextViewText(R.id.label, label);
-        v.setViewVisibility(R.id.answer, View.GONE);
-
-        if (n == 0) {
-            v.setTextViewText(R.id.text, tr(p, "Откройте Imast, чтобы загрузить цитаты.", "Open Imast to load quotes."));
-            v.setTextViewText(R.id.author, "Imast");
-            v.setViewVisibility(R.id.like, View.GONE);
-            v.setViewVisibility(R.id.dislike, View.GONE);
-            v.setViewVisibility(R.id.next, View.GONE);
-            v.setOnClickPendingIntent(R.id.text, openPi);
-            v.setOnClickPendingIntent(R.id.author, openPi);
-            return v;
+        Card k = new Card();
+        k.kind = "tree";
+        k.go = "habits";
+        k.icon = R.drawable.widget_tree;
+        k.label = tr(p, "ДЕРЕВО ПРИВЫЧЕК", "HABIT TREE");
+        k.big = meters(p, m);
+        k.sub = cur;
+        if (t1 > 0) {
+            int left = (int) Math.ceil((t1 - m) / 0.2 - 1e-9);
+            int span = Math.max(1, (int) Math.round((t1 - t0) / 0.2));
+            k.bar = new int[]{Math.max(0, span - left), span};
+            k.barText = en(p) ? left + (left == 1 ? " more check-in to “" : " more check-ins to “") + next + "”"
+                    : "до «" + next + "» — ещё " + left + " " + plural(left, "отметка", "отметки", "отметок");
         }
+        k.extra.add(today > 0 ? tr(p, "Сегодня +", "Today +") + (today * 20) + tr(p, " см", " cm")
+                : tr(p, "Каждая отметка привычки — +20 см", "Every habit check-in adds 20 cm"));
+        k.cd = k.label + ": " + k.big + ", " + cur + ". " + k.extra.get(0);
+        return k;
+    }
 
-        if (!day.equals(p.getString("qDate", ""))) {
-            int idx = Math.abs((day.hashCode() * 31) % n);
-            p.edit().putInt("qIdx", idx).putString("qDate", day).putBoolean("simple", false).apply();
-        }
-        int idx = Math.min(p.getInt("qIdx", 0), n - 1);
-        try {
-            JSONObject q = new JSONArray(p.getString("quotes", "[]")).getJSONObject(idx);
-            v.setTextViewText(R.id.author, q.optString("a"));
-            String simple = q.optString("n", "");
-            boolean on = p.getBoolean("simple", false) && !simple.isEmpty();
-            // весь текст виджета меняется: цитата ↔ объяснение простыми словами
-            v.setTextViewText(R.id.text, on ? simple : (en(p) ? "\u201C" + q.optString("t") + "\u201D" : "«" + q.optString("t") + "»"));
-            if (on) v.setTextViewText(R.id.label, tr(p, "ПРОСТЫМИ СЛОВАМИ", "IN PLAIN WORDS"));
-            if (!simple.isEmpty()) {
-                v.setViewVisibility(R.id.simpleBtn, View.VISIBLE);
-                v.setTextViewText(R.id.simpleTxt, on ? tr(p, "назад к цитате", "back to the quote") : tr(p, "простыми словами", "in plain words"));
-                v.setTextViewText(R.id.simpleQ, on ? "↩" : "?");
-                v.setTextColor(R.id.simpleQ, on ? DARK : GOLD);
-                v.setInt(R.id.simpleQ, "setBackgroundResource", on ? R.drawable.widget_q_on : R.drawable.widget_q);
+    /** Г «Серия» лучшей привычки; пунктирный кружок — прощённый пропуск */
+    private static Card streak(Context c, JSONObject s) {
+        SharedPreferences p = prefs(c);
+        JSONObject st = s.optJSONObject("st");
+        Card k = new Card();
+        if (st == null) return tree(c, s);
+        int run = st.optInt("run"), best = Math.max(st.optInt("bb"), run);
+        String strip = st.optString("strip", "");
+        if (st.optBoolean("due") && !strip.isEmpty()) strip = strip.substring(0, strip.length() - 1) + (st.optBoolean("dn") ? "d" : "t");
+        k.kind = "streak";
+        k.go = "habits";
+        k.label = tr(p, "СЕРИЯ ПРИВЫЧКИ", "HABIT STREAK");
+        k.big = en(p) ? run + " in a row" : run + " " + plural(run, "раз", "раза", "раз") + " подряд";
+        k.sub = st.optString("n");
+        k.strip = strip;
+        boolean rec = run > st.optInt("bb") && run >= 3;
+        k.extra.add(rec ? tr(p, "Новый рекорд серии!", "New streak record!") : tr(p, "Лучшая серия: ", "Best streak: ") + best);
+        if (strip.indexOf('f') >= 0) k.extra.add(tr(p, "Пунктир — прощённый пропуск: один пропуск серию не обнуляет",
+                "Dashed circle: a forgiven miss. One miss does not break the streak"));
+        k.cd = k.label + ". " + k.sub + ": " + k.big + ". " + k.extra.get(0);
+        return k;
+    }
+
+    /** В «Дни без» и вехи: тексты готовит страница (склонения, ВОЗ, деньги) */
+    private static Card prepared(JSONObject o, String kind) {
+        Card k = new Card();
+        k.kind = kind;
+        k.go = o.optString("go", kind.equals("abst") ? "abst" : "habits");
+        k.label = o.optString("l");
+        k.big = o.optString("big");
+        k.sub = o.optString("sub");
+        k.icon = "star".equals(o.optString("ic")) ? R.drawable.widget_star : kind.equals("abst") ? R.drawable.widget_leaf : 0;
+        JSONArray bar = o.optJSONArray("bar");
+        if (bar != null && bar.length() == 2 && bar.optInt(1) > 0) k.bar = new int[]{bar.optInt(0), bar.optInt(1)};
+        k.barText = o.optString("bt");
+        JSONArray ex = o.optJSONArray("ex");
+        if (ex != null) for (int i = 0; i < ex.length(); i++) if (!ex.optString(i).isEmpty()) k.extra.add(ex.optString(i));
+        k.cd = o.optString("cd", k.label + ". " + k.big + " " + k.sub);
+        return k;
+    }
+
+    // ---------- отрисовка ----------
+
+    /**
+     * Раскладка под размер: обязательно подпись, число и строка под ним; полоса, кружки серии и пояснения —
+     * пока хватает высоты с учётом системного масштаба шрифта (130–150% тоже). Так ничего не обрезается посередине.
+     */
+    static RemoteViews render(Context c, Card k, float w, float h) {
+        RemoteViews v = new RemoteViews(c.getPackageName(), R.layout.widget_progress);
+        float fs = c.getResources().getConfiguration().fontScale;
+        float avail = h - 24 - 17 * fs - 4;
+
+        v.setTextViewText(R.id.label, k.label);
+        v.setContentDescription(R.id.root, k.cd);
+        for (int id : new int[]{R.id.bar, R.id.barText, R.id.strip, R.id.extra1, R.id.extra2, R.id.answer, R.id.qtext, R.id.big, R.id.sub, R.id.icon})
+            v.setViewVisibility(id, View.GONE);
+
+        if (k.kind.equals("q")) {
+            v.setViewVisibility(R.id.qtext, View.VISIBLE);
+            v.setTextViewText(R.id.qtext, k.qtext);
+            // кнопка 48 dp — когда рядом остаётся место вопросу; иначе кнопка — вся карточка
+            if (avail >= 48 && w >= 230) {
+                v.setViewVisibility(R.id.answer, View.VISIBLE);
+                v.setTextViewText(R.id.answer, tr(prefs(c), "Ответить", "Answer"));
             }
-        } catch (Exception e) {
-            v.setTextViewText(R.id.text, tr(p, "Откройте Imast, чтобы загрузить цитаты.", "Open Imast to load quotes."));
+            PendingIntent ans = open(c, k.sess, k.sess.equals("m") ? 101 : 102);
+            v.setOnClickPendingIntent(R.id.root, ans);
+            v.setOnClickPendingIntent(R.id.answer, ans);
+            return v;
         }
-        int vote = votes(p).optInt(String.valueOf(idx), 0);
-        v.setViewVisibility(R.id.like, View.VISIBLE);
-        v.setViewVisibility(R.id.dislike, View.VISIBLE);
-        v.setViewVisibility(R.id.next, n > 1 ? View.VISIBLE : View.GONE);
-        v.setInt(R.id.like, "setBackgroundColor", vote == 1 ? 0x33C9A24A : 0x00000000);
-        v.setInt(R.id.dislike, "setBackgroundColor", vote == -1 ? 0x33C9A24A : 0x00000000);
-        v.setTextColor(R.id.like, vote == -1 ? DIM : GOLD);
-        v.setTextColor(R.id.dislike, vote == 1 ? DIM : GOLD);
 
-        v.setOnClickPendingIntent(R.id.text, self(c, A_SIMPLE, 1));
-        v.setOnClickPendingIntent(R.id.simpleBtn, self(c, A_SIMPLE, 5));
-        v.setOnClickPendingIntent(R.id.next, self(c, A_NEXT, 4));
-        v.setOnClickPendingIntent(R.id.like, self(c, A_LIKE, 2));
-        v.setOnClickPendingIntent(R.id.dislike, self(c, A_DISLIKE, 3));
-        v.setOnClickPendingIntent(R.id.author, openPi);
+        boolean hasBig = !k.big.isEmpty();
+        if (hasBig) {
+            v.setViewVisibility(R.id.big, View.VISIBLE);
+            v.setTextViewText(R.id.big, k.big);
+            v.setTextColor(R.id.big, k.kind.equals("veha") ? GOLD : TEXT);
+        }
+        // число подбирает размер само (от 14 dp), ему хватает ~22 dp; подпись под ним — 19 dp × масштаб шрифта
+        float rem = avail - (hasBig ? 22 : 0);
+        if (!k.sub.isEmpty() && (!hasBig || rem >= 19 * fs)) {
+            v.setViewVisibility(R.id.sub, View.VISIBLE);
+            v.setTextViewText(R.id.sub, k.sub);
+            v.setInt(R.id.sub, "setMaxLines", 1);
+            rem -= 19 * fs;
+        }
+        if (k.icon != 0 && w >= 230 && avail >= 40) {
+            v.setViewVisibility(R.id.icon, View.VISIBLE);
+            v.setImageViewResource(R.id.icon, k.icon);
+        }
+        if (k.bar != null) {
+            float need = 14 + (k.barText.isEmpty() ? 0 : 17 * fs + 3);
+            if (rem >= need) {
+                rem -= need;
+                v.setViewVisibility(R.id.bar, View.VISIBLE);
+                v.setProgressBar(R.id.bar, k.bar[1], Math.min(k.bar[0], k.bar[1]), false);
+                if (!k.barText.isEmpty()) {
+                    v.setViewVisibility(R.id.barText, View.VISIBLE);
+                    v.setTextViewText(R.id.barText, k.barText);
+                }
+            }
+        }
+        if (k.strip != null && !k.strip.isEmpty() && rem >= 26) {
+            rem -= 26;
+            v.setViewVisibility(R.id.strip, View.VISIBLE);
+            if (k.stripBmp == null) k.stripBmp = stripBitmap(c, k.strip);
+            v.setImageViewBitmap(R.id.strip, k.stripBmp);
+        }
+        int[] ex = {R.id.extra1, R.id.extra2};
+        for (int i = 0; i < Math.min(2, k.extra.size()); i++) {
+            float line = 18 * fs;
+            if (rem < line + 4) break;
+            rem -= line + 4;
+            v.setViewVisibility(ex[i], View.VISIBLE);
+            v.setTextViewText(ex[i], k.extra.get(i));
+            int lines = rem >= line + 18 * fs ? 2 : 1;
+            if (lines == 2) rem -= line;
+            v.setInt(ex[i], "setMaxLines", lines);
+        }
+        if (!k.sub.isEmpty() && rem >= 19 * fs) v.setInt(R.id.sub, "setMaxLines", 2);
+
+        v.setOnClickPendingIntent(R.id.root, open(c, k.go, routeCode(k.go)));
         return v;
     }
 
-    // ---------- расписание: смена режимов и цитата в полночь ----------
+    /** Кружки серии: золотой — отмечено, пунктир — прощённый пропуск, тусклый — пропуск, кольцо — сегодня ещё можно */
+    static Bitmap stripBitmap(Context c, String code) {
+        float dp = c.getResources().getDisplayMetrics().density;
+        int n = Math.min(code.length(), 14);
+        float r = 6 * dp, gap = 6 * dp, sw = 1.6f * dp;
+        int wpx = (int) Math.ceil(n * (2 * r + gap) + sw * 2), hpx = (int) Math.ceil(2 * r + sw * 2);
+        Bitmap b = Bitmap.createBitmap(Math.max(1, wpx), Math.max(1, hpx), Bitmap.Config.ARGB_8888);
+        Canvas cv = new Canvas(b);
+        Paint fill = new Paint(Paint.ANTI_ALIAS_FLAG);
+        fill.setStyle(Paint.Style.FILL);
+        Paint ring = new Paint(Paint.ANTI_ALIAS_FLAG);
+        ring.setStyle(Paint.Style.STROKE);
+        ring.setStrokeWidth(sw);
+        String s = code.substring(code.length() - n);
+        for (int i = 0; i < n; i++) {
+            float cx = sw + r + i * (2 * r + gap), cy = sw + r;
+            char ch = s.charAt(i);
+            ring.setPathEffect(null);
+            if (ch == 'd') { fill.setColor(GOLD); cv.drawCircle(cx, cy, r, fill); }
+            else if (ch == 'f') { ring.setColor(GOLD); ring.setPathEffect(new DashPathEffect(new float[]{2.2f * dp, 2.2f * dp}, 0)); cv.drawCircle(cx, cy, r - sw / 2, ring); }
+            else if (ch == 't') { ring.setColor(GOLD); cv.drawCircle(cx, cy, r - sw / 2, ring); }
+            else { ring.setColor(0x59EDE6D6); cv.drawCircle(cx, cy, r - sw / 2, ring); }
+        }
+        return b;
+    }
+
+    private static int routeCode(String go) {
+        switch (go) {
+            case "abst": return 111;
+            case "wcards": return 112;
+            case "open": return 113;
+            default: return 110;
+        }
+    }
+
+    /** Открыть приложение: "m" / "e" — сразу вопросы дня, иначе раздел (habits, abst, wcards) */
+    static PendingIntent open(Context c, String route, int code) {
+        Intent i = new Intent(c, MainActivity.class).setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TOP);
+        if ("m".equals(route) || "e".equals(route)) i.putExtra("sess", route);
+        else if (route != null && !route.isEmpty() && !route.equals("open")) i.putExtra("go", route);
+        return PendingIntent.getActivity(c, code, i, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
+    }
+
+    // ---------- расписание: вопросы, смены карточек, полночь ----------
 
     static void scheduleNext(Context c) {
         SharedPreferences p = prefs(c);
         int wm = p.getInt("wm", 8 * 60), we = p.getInt("we", 20 * 60 + 30);
-        int now = nowMin();
-        int[] points = {wm, wm + WINDOW_MIN, we, we + WINDOW_MIN, 24 * 60};
-        int best = 24 * 60 + wm;
+        int now = WState.nowMin();
+        int[] points = {wm, wm + WINDOW_MIN, we, we + WINDOW_MIN, SLOTS[0], SLOTS[1], SLOTS[2], SLOTS[3], 24 * 60};
+        int best = 24 * 60 + Math.min(wm, SLOTS[0]);
         for (int t : points) if (t > now && t < best) best = t;
 
         Calendar cal = Calendar.getInstance();
@@ -241,6 +512,7 @@ public class QuoteWidget extends AppWidgetProvider {
         cal.add(Calendar.MINUTE, best);
 
         AlarmManager am = (AlarmManager) c.getSystemService(Context.ALARM_SERVICE);
+        if (am == null) return;
         PendingIntent pi = tickIntent(c);
         boolean exact = Build.VERSION.SDK_INT < 31 || am.canScheduleExactAlarms();
         if (exact) am.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, cal.getTimeInMillis(), pi);
@@ -249,9 +521,15 @@ public class QuoteWidget extends AppWidgetProvider {
 
     // ---------- данные от страницы ----------
 
+    /** Старый мост виджета цитат: цитаты больше не показываем, первые вопросы дня берём. */
     static void setData(Context c, String quotesJson, String qm, String qe) {
-        prefs(c).edit().putString("quotes", quotesJson).putString("qm", qm).putString("qe", qe).apply();
+        prefs(c).edit().putString("qm", qm).putString("qe", qe).apply();
         updateAll(c);
+    }
+
+    /** Первые вопросы утра и вечера на языке приложения */
+    static void setQuestions(Context c, String qm, String qe) {
+        prefs(c).edit().putString("qm", qm).putString("qe", qe).apply();
     }
 
     static void setTimes(Context c, int wm, int we) {
@@ -262,7 +540,7 @@ public class QuoteWidget extends AppWidgetProvider {
     static void markAnswered(Context c, String sess, String date) {
         prefs(c).edit().putString("m".equals(sess) ? "doneM" : "doneE", date).apply();
         // ответили сегодня — уже показанное напоминание о дневнике больше не нужно
-        if (date != null && date.equals(today())) {
+        if (date != null && date.equals(WState.today())) {
             try {
                 NotificationManager nm = (NotificationManager) c.getSystemService(Context.NOTIFICATION_SERVICE);
                 nm.cancel(("m".equals(sess) ? "journal-m" : "journal-e").hashCode());
@@ -273,48 +551,22 @@ public class QuoteWidget extends AppWidgetProvider {
 
     /** Ответили ли сегодня на утренние ("m") или вечерние ("e") вопросы — по отметке, которую ставит страница. */
     static boolean answeredToday(Context c, String sess) {
-        return today().equals(prefs(c).getString("m".equals(sess) ? "doneM" : "doneE", ""));
+        return WState.today().equals(prefs(c).getString("m".equals(sess) ? "doneM" : "doneE", ""));
     }
 
+    /** Оценки цитат из старого виджета: страница их больше не меняет, но и не теряет */
     static String votesJson(Context c) {
-        return votes(prefs(c)).toString();
+        try { return new JSONObject(prefs(c).getString("votes", "{}")).toString(); } catch (Exception e) { return "{}"; }
     }
 
     static void setVotes(Context c, String json) {
         prefs(c).edit().putString("votes", json).apply();
-        updateAll(c);
     }
 
     // ---------- вспомогательное ----------
 
-    private static void vote(SharedPreferences p, int idx, int val) {
-        JSONObject v = votes(p);
-        try {
-            String k = String.valueOf(idx);
-            if (v.optInt(k, 0) == val) v.remove(k); else v.put(k, val);
-        } catch (Exception ignored) {}
-        p.edit().putString("votes", v.toString()).apply();
-    }
-
-    private static JSONObject votes(SharedPreferences p) {
-        try { return new JSONObject(p.getString("votes", "{}")); } catch (Exception e) { return new JSONObject(); }
-    }
-
-    private static int count(SharedPreferences p) {
-        try { return new JSONArray(p.getString("quotes", "[]")).length(); } catch (Exception e) { return 0; }
-    }
-
     private static boolean inWindow(int now, int start) {
         return now >= start && now < start + WINDOW_MIN;
-    }
-
-    private static int nowMin() {
-        Calendar c = Calendar.getInstance();
-        return c.get(Calendar.HOUR_OF_DAY) * 60 + c.get(Calendar.MINUTE);
-    }
-
-    private static String today() {
-        return new SimpleDateFormat("yyyy-MM-dd", Locale.US).format(Calendar.getInstance().getTime());
     }
 
     private static String hhmm(int min) {
@@ -322,42 +574,47 @@ public class QuoteWidget extends AppWidgetProvider {
         return String.format(Locale.US, "%d:%02d", min / 60, min % 60);
     }
 
-    private static int flags() {
-        return PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE;
+    private static String meters(SharedPreferences p, double m) {
+        String s = String.format(Locale.US, "%.1f", Math.round(m * 10) / 10.0);
+        if (s.endsWith(".0")) s = s.substring(0, s.length() - 2);
+        return en(p) ? s + " m" : s.replace('.', ',') + " м";
     }
 
-    private static PendingIntent self(Context c, String action, int code) {
-        Intent i = new Intent(c, QuoteWidget.class).setAction(action);
-        return PendingIntent.getBroadcast(c, code, i, flags());
-    }
-
-    /** Следующая смена цитаты через 5 минут. Будильник неточный и не будит телефон: при выключенном экране сработает, когда экран включится. */
-    static void scheduleRotate(Context c) {
-        AlarmManager am = (AlarmManager) c.getSystemService(Context.ALARM_SERVICE);
-        if (am == null) return;
-        am.set(AlarmManager.RTC, System.currentTimeMillis() + ROTATE_MS, rotateIntent(c));
-    }
-
-    private static PendingIntent rotateIntent(Context c) {
-        Intent i = new Intent(c, QuoteWidget.class).setAction(A_ROTATE);
-        return PendingIntent.getBroadcast(c, 10, i, flags());
+    static String plural(int n, String one, String few, String many) {
+        int a = Math.abs(n) % 100, b = a % 10;
+        if (a > 10 && a < 20) return many;
+        if (b == 1) return one;
+        if (b >= 2 && b <= 4) return few;
+        return many;
     }
 
     private static PendingIntent tickIntent(Context c) {
         Intent i = new Intent(c, QuoteWidget.class).setAction(A_TICK);
-        return PendingIntent.getBroadcast(c, 9, i, flags());
+        return PendingIntent.getBroadcast(c, 9, i, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
     }
 
-    /** Язык интерфейса виджета: "ru" или "en" (его присылает приложение) */
-    static boolean en(SharedPreferences p) { return "en".equals(p.getString("lang", "ru")); }
-    private static String tr(SharedPreferences p, String ru, String en) { return en(p) ? en : ru; }
+    /** Тот же PendingIntent, что ставил виджет цитат (код 10), — чтобы отменить его будильник */
+    private static PendingIntent legacyRotateIntent(Context c) {
+        Intent i = new Intent(c, QuoteWidget.class).setAction(A_ROTATE);
+        return PendingIntent.getBroadcast(c, 10, i, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
+    }
+
+    /** Язык виджетов: "ru" или "en" (его присылает приложение) */
+    static boolean en(SharedPreferences p) {
+        String l = p.getString("lang", "");
+        if (!l.isEmpty()) return "en".equals(l);
+        // приложение ещё ни разу не открывали — язык как у приложения по умолчанию (по языку системы)
+        String sys = Locale.getDefault().getLanguage();
+        return !java.util.Arrays.asList("ru", "uk", "be", "kk", "ky", "hy", "az", "ka", "uz", "tg", "tk").contains(sys);
+    }
+    static String tr(SharedPreferences p, String ru, String en) { return en(p) ? en : ru; }
 
     static void setLang(Context c, String lang) {
         if (!"ru".equals(lang) && !"en".equals(lang)) return;
         SharedPreferences p = prefs(c);
         if (lang.equals(p.getString("lang", ""))) return;
         p.edit().putString("lang", lang).apply();
-        updateAll(c);
+        refreshAll(c);
     }
 
     static SharedPreferences prefs(Context c) {

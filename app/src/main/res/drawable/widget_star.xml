@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Веха: золотая звезда, как на логотипе -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="40dp" android:height="40dp"
+    android:viewportWidth="48" android:viewportHeight="48">
+    <path android:fillColor="#D4AE5A" android:pathData="M24,3l6.2,13.6l14.8,1.7l-11,10.1l3,14.6L24,35.6L11,43l3,-14.6l-11,-10.1l14.8,-1.7z" />
+</vector>

@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Русский: так же приложение выбирает язык для «tg». Создано tools/make_widget_strings.py, правки — там. -->
+<resources>
+    <string name="w_progress_name">Imast · прогресс</string>
+    <string name="w_progress_desc">Дерево привычек, «Дни без» и серии. Утром и вечером на час — вопрос дня.</string>
+    <string name="w_today_name">Imast · сегодня</string>
+    <string name="w_today_desc">Привычки на сегодня: отметка одним касанием</string>
+    <string name="w_label">IMAST · ПРОГРЕСС</string>
+    <string name="w_open_once">Откройте Imast, чтобы увидеть прогресс</string>
+    <string name="w_open_once_today">Откройте Imast, чтобы увидеть привычки</string>
+    <string name="w_answer">Ответить</string>
+    <string name="w_today">СЕГОДНЯ</string>
+    <string name="w_open_app">Открыть Imast</string>
+    <string name="pv_tree_label">ДЕРЕВО ПРИВЫЧЕК</string>
+    <string name="pv_tree_big">12,4 м</string>
+    <string name="pv_tree_sub">как одноэтажный дом</string>
+    <string name="pv_count">1 из 2</string>
+    <string name="pv_h1">Зарядка</string>
+    <string name="pv_h2">Прочитать 10 страниц</string>
+</resources>

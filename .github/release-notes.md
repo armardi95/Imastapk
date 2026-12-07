@@ -8,6 +8,8 @@ https://github.com/armardi95/Imastapk/releases/latest/download/imast.apk
 2. Разрешите установку из этого источника (браузера или Telegram), когда Android спросит.
 3. Нажмите «Установить». Google Play Защита может предупредить о неизвестном разработчике: демо выходит не через Google Play.
 
+Новое в 1.21: вместо виджета цитат — виджет «Imast · прогресс» (дерево привычек, «Дни без», серия; утром и вечером на час — вопрос дня). Уже поставленный виджет останется на экране и сам сменится на новый. И новый виджет «Imast · сегодня»: привычки на сегодня с отметкой одним касанием. Ставится поверх старой версии, записи сохраняются.
+
 Устанавливайте Imast только по ссылкам с этой страницы или из канала t.me/imast_diary.
 
 Без установки: веб-версия https://armardi95.github.io/Imastapk/
@@ -16,4 +18,4 @@ https://github.com/armardi95/Imastapk/releases/latest/download/imast.apk
 
 ---
 
-**Imast — Android demo** (Android 7+). Download **imast.apk** from Assets below, open it on your phone and allow installs from that source. Install Imast only from this page or t.me/imast_diary. Web version: https://armardi95.github.io/Imastapk/
+**Imast — Android demo** (Android 7+). New in 1.21: the “Imast · progress” widget replaces the quotes widget (an existing widget stays on your home screen), plus the new “Imast · today” widget for one-tap habit check-ins. Download **imast.apk** from Assets below, open it on your phone and allow installs from that source. Install Imast only from this page or t.me/imast_diary. Web version: https://armardi95.github.io/Imastapk/

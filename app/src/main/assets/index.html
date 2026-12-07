@@ -47,6 +47,7 @@ p{margin:0}
 .muted{color:var(--muted)}
 .small{font-size:14px}
 .row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.wcard{display:flex;flex-direction:column;gap:8px;padding-top:12px;border-top:1px solid var(--line)}.wcn{font-weight:600;font-size:15px}.chipbtn.wbtn{min-height:48px;flex:1 1 130px}
 .btn{border:1px solid var(--line);background:var(--surface2);border-radius:12px;padding:12px 18px;font-weight:600;font-size:15px;min-height:46px}
 .btn.primary{background:var(--gold);color:var(--on-gold);border-color:var(--gold)}
 .btn.ghost{background:transparent}
@@ -471,7 +472,7 @@ function onResume(){
   if(Date.now()<ignoreResumeUntil)return;
   if(away>1500&&lockActive()&&!locked&&!S.welcome)lockNow();
 }
-window.ImastNativeCallback=function(t,v){if(t==='launch'){openSess(v);return;}if(t==='resume'){widgetSync();onResume();diaryTick();return;}if(t==='pause'){onPause();return;}var f=nCbs[t];if(f){delete nCbs[t];f(v);}};
+window.ImastNativeCallback=function(t,v){if(t==='launch'){openSess(v);return;}if(t==='resume'){var wg=widgetSync();onResume();diaryTick();if(wg&&!locked)render();return;}if(t==='pause'){onPause();return;}var f=nCbs[t];if(f){delete nCbs[t];f(v);}};
 if(!NATIVE)document.addEventListener('visibilitychange',function(){if(document.hidden)onPause();else{onResume();diaryTick();}});
 function toMin(t){var x=hm(t);return x[0]*60+x[1];}
 function wmT(){return S.wm||'08:00';}
@@ -481,12 +482,103 @@ function weT(){return S.we||'20:30';}
 function doneSync(reset){if(!NATIVE)return;var d=today();try{
   if(NATIVE.markAnswered)['m','e'].forEach(function(s){if(done(d,s))NATIVE.markAnswered(s,d);else if(reset)NATIVE.markAnswered(s,'');});
   if(NATIVE.markDone)S.habits.forEach(function(h){if(h.checks&&h.checks[d])NATIVE.markDone(h.id,d);else if(reset)NATIVE.markDone(h.id,'');});}catch(e){}}
-function widgetSync(reset){doneSync(reset);if(!NATIVE||!NATIVE.setWidgetData)return;try{
+/* ---------- виджеты «Imast · прогресс» и «Сегодня» (APK 1.21+, решение Марка 07.12.2026) ----------
+   Страница собирает снимок (wState) и отдаёт его в NativeBridge.setWidgetState; виджет сам выбирает карточку:
+   вопрос дня (час утром и вечером) → веха дня → закреплённая → только что изменённая → по очереди (9:00, 13:00, 17:00, 21:30).
+   Отметки из виджета «Сегодня» приходят журналом (widgetLog); S.wAck — до какой отметки журнал уже применён здесь.
+   Онлайн-версия и встроенная копия хранят данные раздельно, поэтому журнал не стирается: каждая применяет его сама.
+   Старый APK (виджет цитат) по-прежнему получает цитаты через setWidgetData. */
+var WMS=[1,3,7,14,21,30,60,90,100,180,365,500,730,1000];
+function wMs(n){return WMS.indexOf(n)>=0||(n>1000&&n%365===0);}
+function wNextMs(n){for(var i=0;i<WMS.length;i++)if(WMS[i]>n)return WMS[i];return (Math.floor(n/365)+1)*365;}
+function wPrevMs(n){var p=0;WMS.forEach(function(m){if(m<=n)p=m;});if(n>1000)p=Math.max(p,Math.floor(n/365)*365);return p;}
+function wDays(n){return LANG==='en'?n+(n===1?' day':' days'):n+' '+plural(n,'день','дня','дней');}
+function wPlain(h){var x=document.createElement('div');x.innerHTML=String(h||'');return (x.textContent||'').replace(/\s+/g,' ').trim();}
+var wFocus=null;
+function wTouch(k){wFocus={k:k,ts:Date.now()};}
+function wCfg(){if(!S.wcfg||typeof S.wcfg!=='object')S.wcfg={hide:[],pin:''};if(!Array.isArray(S.wcfg.hide))S.wcfg.hide=[];return S.wcfg;}
+/* лучшая серия без сегодняшней отметки: чтобы понять, что сегодня поставлен рекорд */
+function hBestBefore(h){var td=today();if(!(h.checks&&h.checks[td]))return hStats(h).best;var c2={};for(var k in h.checks)if(k!==td)c2[k]=h.checks[k];return hStats(Object.assign({},h,{checks:c2})).best;}
+/* кружки серии за последние 14 дней по расписанию: d — отмечено, f — прощённый пропуск, x — пропуск, t — сегодня ещё можно */
+function hStrip(h){var td=today(),ch=h.checks||{},from=h.start||td,out=[],miss=0,k;
+  for(k in ch)if(ch[k]&&k<from)from=k;
+  var d=parse(from),end=parse(td);
+  while(d<=end){var ds=ymd(d);d=addDays(d,1);var ok=!!ch[ds];
+    if(!ok&&ds===td){if(hDue(h,ds)&&!inPause(ds))out.push('t');continue;}
+    if(!ok&&(!hDue(h,ds)||inPause(ds)))continue;
+    if(ok){miss=0;out.push('d');}else{miss++;if(miss>=2){if(out[out.length-1]==='f')out[out.length-1]='x';out.push('x');}else out.push('f');}}
+  return out.slice(-14).join('');}
+function wCards(){var L2=[{k:'tree',n:T_('Дерево привычек')}];
+  abOf().forEach(function(a){L2.push({k:'ab:'+a.id,n:T_('Дни без ')+abName(a)});});
+  L2.push({k:'streak',n:T_('Серия лучшей привычки')});return L2;}
+function wState(){var td=today(),lim=ymd(addDays(parse(td),-2)),cfg=wCfg();
+  var hb=S.habits.map(function(h){return {id:h.id,n:h.name,t:h.time||'',days:h.days||[],s:h.start||td,dn:Object.keys(h.checks||{}).filter(function(k){return h.checks[k]&&k>=lim;})};});
+  var best=null;S.habits.forEach(function(h){var x=hStats(h);if(!best||x.run>best.x.run||(x.run===best.x.run&&x.best>best.x.best))best={h:h,x:x};});
+  var st=best&&(best.x.run>0||best.x.best>0)?{id:best.h.id,n:best.h.name,run:best.x.run,bb:hBestBefore(best.h),due:hDue(best.h,td)&&!inPause(td),dn:!!(best.h.checks&&best.h.checks[td]),strip:hStrip(best.h)}:null;
+  var ab=[],vh=[];
+  abOf().forEach(function(a){var nm=abName(a),n=abStreak(a),okd=abOkDays(a).length,bst=abBest(a),mk=(a.marks||{})[td],sv=wPlain(abSave(a,okd)),key='ab:'+a.id;
+    var lab=(T_('Дни без ')+nm).toUpperCase(),c={k:key,l:lab,go:'abst',ex:[]};
+    var who='';if(a.kind==='smoke'){WHO.forEach(function(w){if(n>=w[0])who=w[1]+': '+w[2];});}
+    if(td<a.start){c.big='';c.sub=T_('Отсчёт начнётся ')+fmtDate(a.start);}
+    else if(n>0){var nx=wNextMs(n),pv=wPrevMs(n);c.big=String(n);c.sub=LANG==='en'?(n===1?'day in a row':'days in a row'):plural(n,'день','дня','дней')+' подряд';
+      c.bar=[n-pv,nx-pv];c.bt=LANG==='en'?(nx-n)+' more to '+wDays(nx):'до '+nx+' '+((nx%10===1&&nx%100!==11)?'дня':'дней')+' — ещё '+(nx-n);
+      if(sv)c.ex.push(sv);if(who)c.ex.push(who);}
+    else if(okd>0){c.big=String(okd);c.sub=T_('всего')+' · '+T_('рекорд')+' '+bst;
+      if(mk==='slip')c.ex.push(T_('Сегодня был срыв. Серия начнётся заново, а всё сэкономленное останется с вами.'));if(sv)c.ex.push(sv);}
+    else{c.big='';c.sub=T_('Отсчёт начат: отметьте первый день в Imast');}
+    c.cd=lab+'. '+c.big+' '+c.sub;ab.push(c);
+    if(mk==='ok'&&wMs(n))vh.push({k:'v:'+key+':'+n,c:key,l:T_('ВЕХА'),big:wDays(n),sub:LANG==='en'?'without '+nm+'!':'без '+nm+'!',ex:[sv,who].filter(Boolean),d:td,ic:'star',go:'abst'});});
+  S.habits.forEach(function(h){if(!(h.checks&&h.checks[td]))return;var x=hStats(h),bb=hBestBefore(h);
+    if(x.run>=3&&x.run>bb)vh.push({k:'v:rec:'+h.id,c:'streak',l:T_('НОВЫЙ РЕКОРД СЕРИИ'),big:LANG==='en'?x.run+' in a row':x.run+' '+plural(x.run,'раз','раза','раз')+' подряд',sub:h.name,ex:bb?[T_('Прошлый рекорд: ')+bb]:[],d:td,ic:'star',go:'habits'});});
+  return {v:2,ack:S.wAck||0,day:td,hb:hb,tree:{n:totalChecks(),tiers:TIERS.map(function(x){return [x[0],x[1]];})},st:st,ab:ab,vh:vh,
+    cards:wCards().map(function(x){return {k:x.k};}),hide:cfg.hide.slice(),pin:cfg.pin||'',focus:wFocus};}
+var APK_URL='https://github.com/armardi95/Imastapk/releases/latest/download/imast.apk';
+/* Настройки → «Виджеты» */
+function wSettingsCard(){var neu=!!NATIVE.setWidgetState,old=!neu&&!!NATIVE.setWidgetData;
+  return '<div class="card" style="margin:0"><h3>'+T_('Виджеты')+'</h3>'+
+   (neu?'<p class="muted small">'+T_('«Imast · прогресс» показывает дерево привычек, «Дни без» и серию и меняет карточку в 9:00, 13:00, 17:00 и 21:30. Утром и вечером на час — вопрос дня. «Imast · сегодня» — привычки на сегодня: отметка одним касанием.')+'</p>'+
+     '<button class="btn" data-act="wcards">'+T_('Карточки виджета')+'</button>'
+    :'<p class="small">'+T_('Виджет прогресса и виджет «Сегодня» — в приложении 1.21 и новее. Установите свежий APK поверх этого: записи сохранятся.')+'</p>'+
+     '<a class="btn" href="'+APK_URL+'" style="text-align:center">'+T_('Скачать APK 1.21')+'</a>')+
+   ((neu||old)?T_('<label for="wmT">Утренние вопросы с<input type="time" id="wmT" value="')+wmT()+'"></label>'+
+     T_('<label for="weT">Вечерние вопросы с<input type="time" id="weT" value="')+weT()+'"></label>':'')+
+   (neu?'<button class="btn" data-act="pinw" data-v="progress">'+T_('Добавить «Прогресс» на экран')+'</button>'+
+     '<button class="btn" data-act="pinw" data-v="today">'+T_('Добавить «Сегодня» на экран')+'</button>'
+    :old?T_('<button class="btn" data-act="pinw">Добавить виджет на экран</button>'):'')+'</div>';}
+/* «Карточки виджета»: что крутится, что закреплено, что убрано (решение Марка 07.12: так решается приватность «Дней без») */
+function wcardsSheet(){var cfg=wCfg(),L2=wCards(),cnt={};try{cnt=JSON.parse((NATIVE&&NATIVE.widgetCount&&NATIVE.widgetCount())||'{}');}catch(e){}
+  return '<div class="sheet" role="dialog" aria-modal="true" aria-label="'+T_('Карточки виджета')+'"><h2>'+T_('Карточки виджета')+'</h2>'+
+   '<p class="muted small">'+T_('Карточки сменяются в 9:00, 13:00, 17:00 и 21:30 и сразу после ваших отметок. Утром и вечером на час виджет показывает вопрос дня, в день вехи — веху. Скрытая карточка и её вехи на виджете не появятся.')+'</p>'+
+   L2.map(function(c){var hid=cfg.hide.indexOf(c.k)>=0,pin=cfg.pin===c.k;
+     return '<div class="wcard"><div class="wcn">'+esc(c.n)+'</div><div class="row">'+
+      '<button class="chipbtn wbtn" data-act="wshow" data-v="'+esc(c.k)+'" aria-pressed="'+(!hid)+'">'+(hid?T_('Скрыта'):T_('Показывать'))+'</button>'+
+      '<button class="chipbtn wbtn" data-act="wpin" data-v="'+esc(c.k)+'" aria-pressed="'+pin+'"'+(hid?' disabled':'')+'>'+(pin?T_('Закреплена'):T_('Закрепить'))+'</button></div></div>';}).join('')+
+   (cfg.pin?'<p class="muted small">'+T_('Закреплённая карточка стоит всегда, вопрос дня и вехи показываются поверх неё.')+'</p>':'')+
+   (cnt.progress===0?'<button class="btn" data-act="pinw" data-v="progress">'+T_('Добавить «Прогресс» на экран')+'</button>':'')+
+   '<button class="btn primary" data-act="close">'+T_('Готово')+'</button></div>';}
+/* отметки, сделанные в виджете «Сегодня», — в данные приложения */
+function wLogApply(){if(!NATIVE||!NATIVE.widgetLog)return false;var L2,ack=S.wAck||0,ch=false;
+  try{L2=JSON.parse(NATIVE.widgetLog()||'[]');}catch(e){return false;}
+  L2.forEach(function(e){if(!e||!(e.ts>ack))return;var h=S.habits.filter(function(x){return x.id===e.id;})[0];
+    if(h&&e.d){h.checks=h.checks||{};if(e.v)h.checks[e.d]=true;else delete h.checks[e.d];ch=true;}
+    if(e.ts>(S.wAck||0))S.wAck=e.ts;});
+  if((S.wAck||0)!==ack)save();return ch;}
+var wLast='',wTimer=0;
+function widgetPush(){wTimer=0;if(!NATIVE||!NATIVE.setWidgetState)return;try{var j=JSON.stringify(wState());if(j===wLast)return;wLast=j;NATIVE.setWidgetState(j);}catch(e){}}
+function widgetSoon(){if(!NATIVE||!NATIVE.setWidgetState||wTimer)return;wTimer=setTimeout(widgetPush,400);}
+function widgetSync(reset){var got=wLogApply();doneSync(reset);if(!NATIVE)return got;try{
   if(NATIVE.setLang)NATIVE.setLang(LANG);
-  NATIVE.setWidgetData(JSON.stringify(Q.map(function(q){return {t:q.t,a:q.a,n:q.n};})),QS.m[0],QS.e[0]);
-  var a=hm(wmT()),b=hm(weT());NATIVE.setWidgetTimes(a[0],a[1],b[0],b[1]);
-  var v=JSON.parse(NATIVE.getWidgetVotes()||'{}');S.votes=v;save();}catch(e){}}
-function openSess(s){if(s!=='m'&&s!=='e')return;var d=today();if(!locked)closeModal();
+  var a=hm(wmT()),b=hm(weT());
+  if(NATIVE.setWidgetState){NATIVE.setWidgetQuestions(QS.m[0],QS.e[0]);NATIVE.setWidgetTimes(a[0],a[1],b[0],b[1]);wLast='';widgetPush();}
+  else if(NATIVE.setWidgetData){
+    NATIVE.setWidgetData(JSON.stringify(Q.map(function(q){return {t:q.t,a:q.a,n:q.n};})),QS.m[0],QS.e[0]);
+    NATIVE.setWidgetTimes(a[0],a[1],b[0],b[1]);
+    var v=JSON.parse(NATIVE.getWidgetVotes()||'{}');S.votes=v;save();}}catch(e){}
+  return got;}
+/* запуск из виджета: go:habits, go:abst — раздел; go:wcards — «Карточки виджета» */
+function openGo(g){if(g==='habits'||g==='abst'){viewHabits.tab=g==='abst'?'a':'h';if(!locked)closeModal();go('habits');}
+  else if(g==='wcards'&&!locked){modal('wcards');}}
+function openSess(s){if(typeof s==='string'&&s.indexOf('go:')===0){openGo(s.slice(3));return;}if(s!=='m'&&s!=='e')return;var d=today();if(!locked)closeModal();
   if(done(d,s)){go('diary');toast(s==='m'?T_('Утро уже записано'):T_('Вечер уже записан'));return;}
   viewDiary.pri={d:d,s:s};viewDiary.fold=null;viewDiary.bot=null;wizTo(s);go('diary');}
 function nPerm(name,fn){if(!NATIVE){fn(true);return;}if(NATIVE.hasPermission(name)){fn(true);return;}nCbs['permission:'+name]=fn;NATIVE.requestPermission(name);}
@@ -545,7 +637,7 @@ function exportData(){var txt=JSON.stringify(S),name='imast-'+today()+'.json';
 function hasData(){return Object.keys(S.days).length>0||S.habits.length>0||(S.tasks||[]).some(function(t){return !t.sample;});}
 function daysBetween(a,b){return Math.round((dayNum(parse(b))-dayNum(parse(a))));}
 function backupDue(){if(!hasData())return false;if(S.backupSnooze&&today()<S.backupSnooze)return false;return !S.lastBackup||daysBetween(S.lastBackup,today())>=7;}
-function save(){var s=JSON.stringify(S); mem=s; try{localStorage.setItem(KEY,s);}catch(e){}}
+function save(){var s=JSON.stringify(S); mem=s; try{localStorage.setItem(KEY,s);}catch(e){} if(typeof widgetSoon==='function')widgetSoon();}
 
 /* ---------- утилиты ---------- */
 function $(s){return document.querySelector(s);}
@@ -772,7 +864,7 @@ function treeSVG(m){
 }
 
 /* ---------- экраны ---------- */
-/* цитата дня (решение Марка 02.12.2026): полноценно только внизу «Учения» и в виджете; «На удачу» открывает любую другую */
+/* цитата дня (решение Марка 02.12.2026): полноценно только внизу «Учения»; из виджета ушла 07.12 (виджет показывает прогресс). «На удачу» открывает любую другую */
 function viewQuotes(){
   var d=today(),p=phase(),lucky=viewQuotes.lucky,ci=lucky!=null?lucky:quoteIdx(d),cur=Q[ci],open=viewQuotes.open;
   var kicker=lucky!=null?T_('Цитата на удачу'):(p==='m'?T_('Цитата утра'):T_('Цитата вечера'));
@@ -1078,8 +1170,8 @@ function stepSheet(){var t=curTask(),sel=viewTasks.sel;if(!t||!sel)return '';var
    '<div class="row">'+(s.done?T_('<button class="btn" data-act="sundo">Снять отметку</button>'):'<button class="btn primary" data-act="sdone"'+(lk?' disabled':'')+T_('>Готово</button>'))+
    T_('<button class="btn" data-act="ssave">Сохранить дату</button><button class="btn ghost" data-act="close">Закрыть</button></div></div>');}
 function markStep(t,bi,si,on){var b=t.blocks[bi],s=b.steps[si];
-  if(on){if(stepLocked(b,si)){toast(T_('Сначала предыдущий шаг'));return false;}s.done=true;s.doneDate=today();}
-  else{if(b.steps[si+1]&&b.steps[si+1].done){toast(T_('Сначала снимите отметку со следующего шага'));return false;}s.done=false;s.doneDate='';}
+  if(on){if(stepLocked(b,si)){toast(T_('Сначала предыдущий шаг'));return false;}s.done=true;s.doneDate=today();wTouch('tree');}
+  else{if(b.steps[si+1]&&b.steps[si+1].done){toast(T_('Сначала снимите отметку со следующего шага'));return false;}s.done=false;s.doneDate='';wTouch('tree');}
   save();if(on){var all=taskSteps(t);toast(all[0]===all[1]?T_('Задача выполнена целиком!'):T_('Шаг выполнен. Дерево подросло на 20 см'));}return true;}
 
 function viewStats(){
@@ -1207,7 +1299,7 @@ var HELP=[
  ['about',T_('Что умеет Imast?'),['что умеет','умее','можешь','функци','возможност','раздел','что есть','обзор','меню','what can','feature','section','overview','menu'],
   T_('Imast — это CRM для жизни. Внизу пять разделов:\nУчение — блоки, экзамены и цитата дня.\nПривычки — привычки, задачи и «Дни без».\nДневник — вопросы утром и вечером, записи и мозаика.\nПрогресс — курс и календарь дней.\nИстория — таймлайн вашего роста.\nКруглая кнопка «?» справа внизу — эта помощь. Наставник (бета) — кнопки «Спросить наставника» в «Дневнике» и «Уточнить у наставника» в блоках «Учения». Вверху справа огоньки и шестерёнка с настройками.'),''],
  ['learn',T_('Как учиться в «Учении»?'),['прошивк','урок','учени','обучен','экзамен','тест','цитат','учебн','learn','lesson','firmware','exam','quiz','quote','teaching'],
-  T_('В «Учении» вы проходите учение по программе: прочитайте тезис и термины блока, затем «Проверить себя». Из 5 вопросов нужно ответить верно хотя бы на 4, тогда блок засчитан. Если что-то непонятно, внизу блока есть «Уточнить у наставника».\nЦитата дня с кнопкой «простыми словами» — внизу «Учения», там же «На удачу» открывает любую другую. На главном экране телефона цитаты показывает виджет.\nУчение выбирается плашкой «stoic ▾» под логотипом. Сейчас доступен стоицизм, другие учения в дорожной карте.'),'learn'],
+  T_('В «Учении» вы проходите учение по программе: прочитайте тезис и термины блока, затем «Проверить себя». Из 5 вопросов нужно ответить верно хотя бы на 4, тогда блок засчитан. Если что-то непонятно, внизу блока есть «Уточнить у наставника».\nЦитата дня с кнопкой «простыми словами» — внизу «Учения», там же «На удачу» открывает любую другую.\nУчение выбирается плашкой «stoic ▾» под логотипом. Сейчас доступен стоицизм, другие учения в дорожной карте.'),'learn'],
  ['mentor',T_('Что умеет наставник?'),['наставник','марк','аврели','эпиктет','ии','нейросет','mentor','marcus','epictetus','ai'],
   T_('Наставника открывают кнопка «Спросить наставника» в «Дневнике» и «Уточнить у наставника» внизу блоков «Учения». Он появится в бета-версии. Марк Аврелий разберёт ваш день, ответит на вопросы и опишет ваш путь по записям, Эпиктет проверит знания по вашим же записям.\nНаставник читает записи только с вашего согласия.\nВ бете вопрос наставнику стоит 1 огонёк, недельный блок обучения с наставником — 25. В демо комментарии наставника заготовлены заранее.'),'mentor'],
  ['diary',T_('Как вести дневник и вопросы дня?'),['перо','дневник','запис','вопрос дня','утр','вечер','формат','journal','diary','entry','morning','evening','format'],
@@ -1237,7 +1329,7 @@ var HELP=[
  ['update',T_('Как обновить приложение без потери данных?'),['обнов','апк','apk','верси','установ','update','version','install'],
   T_('Экраны приложения обновляются через интернет сами, переустанавливать ничего не нужно.\nНовый APK ставьте поверх старого: подпись та же, данные сохранятся. На всякий случай перед установкой сохраните резервную копию.'),'settings'],
  ['widget',T_('Как добавить виджет?'),['виджет','рабоч стол','главн экран','widget','home screen'],
-  T_('В приложении для Android: Настройки → «Добавить виджет на экран». Или долгое нажатие на рабочем столе → Виджеты → Imast.\nЦитаты сменяются сами каждые 5 минут. «Простыми словами ?» объясняет цитату проще, «Далее» показывает следующую.\nУтром и вечером на час виджет показывает вопросы дня. Время меняется в настройках.'),'settings'],
+  T_('Виджетов два, оба — в приложении для Android 1.21 и новее. Настройки → «Виджеты» → «Добавить на экран», или долгое нажатие на рабочем столе → Виджеты → Imast.\n«Imast · прогресс» показывает дерево привычек, «Дни без» и серию лучшей привычки и меняет карточку в 9:00, 13:00, 17:00 и 21:30, а после ваших отметок сразу показывает изменённую. Утром и вечером на час — вопрос дня, в день вехи (например, «100 дней без») — веха.\nВ «Карточках виджета» можно скрыть любую карточку, например «Дни без», или закрепить одну.\n«Imast · сегодня» — привычки на сегодня: касание отмечает, повторное снимает отметку.'),'settings'],
  ['screen',T_('Можно ли пользоваться на компьютере или телевизоре?'),['компьютер','ноутбук','монитор','телевизор','тв','dex','hdmi','альбом','повернут','горизонт','планшет','большой экран','computer','laptop','monitor','tv','television','landscape','rotate','tablet','big screen'],
   T_('Да. Поверните телефон боком — вкладки уйдут в колонку слева. Если подключить телефон к монитору или телевизору (Samsung DeX, режим рабочего стола, HDMI), Imast растянется на большой экран, работают мышь и клавиатура.\nНа компьютере можно открыть веб-версию armardi95.github.io/Imastapk, но её записи хранятся в браузере отдельно от телефона. Перенести данные можно резервной копией: Настройки → «Сохранить резервную копию» на одном устройстве и «Вставить копию текстом» на другом.'),'settings'],
  ['lang',T_('Как поменять язык?'),['язык','английск','русск','language','english','russian'],
@@ -1700,11 +1792,7 @@ function modal(kind){
      T_('<div><div class="muted small" style="margin-bottom:6px">Время суток для проверки</div><div class="seg" style="grid-template-columns:repeat(3,1fr)">')+
        [['auto',T_('Авто')],['m',T_('Утро')],['e',T_('Вечер')]].map(function(x){return '<button data-act="tm" data-v="'+x[0]+'" aria-pressed="'+(S.timeMode===x[0])+'">'+x[1]+'</button>';}).join('')+'</div></div>'+
      (NATIVE?T_('<p class="muted small">Версия приложения: ')+esc((NATIVE.version&&NATIVE.version())||'1.0')+'</p>':'')+
-     (NATIVE&&!NATIVE.setWidgetData?T_('<div class="card" style="margin:0"><h3>Виджет</h3><p class="small">Виджет есть только в приложении версии 1.3 и новее. Скачайте свежий APK из GitHub Actions и установите поверх этого.</p></div>'):'')+
-     (NATIVE&&NATIVE.setWidgetData?T_('<div class="card" style="margin:0"><h3>Виджет</h3><p class="muted small">Утром и вечером на час виджет показывает вопросы вместо цитаты.</p>')+
-       T_('<label for="wmT">Утренние вопросы с<input type="time" id="wmT" value="')+wmT()+'"></label>'+
-       T_('<label for="weT">Вечерние вопросы с<input type="time" id="weT" value="')+weT()+'"></label>'+
-       T_('<button class="btn" data-act="pinw">Добавить виджет на экран</button></div>'):'')+
+     (NATIVE?wSettingsCard():'')+
      (NATIVE?T_('<div class="switch"><span>Напоминать о дневнике (')+wmT()+T_(' и ')+weT()+')</span><button class="chipbtn" data-act="jr" aria-pressed="'+(!!S.jr)+'">'+(S.jr?T_('Включено'):T_('Выключено'))+'</button></div>'+
        T_('<div class="switch"><span>Вход по отпечатку</span><button class="chipbtn" data-act="bio" aria-pressed="')+(!!S.bio)+'">'+(S.bio?T_('Включено'):T_('Выключено'))+'</button></div>'+
        T_('<button class="btn" data-act="perms">Настройки разрешений Android</button>'):'')+
@@ -1754,6 +1842,8 @@ function modal(kind){
     h=edSheet();
   }else if(kind==='step'){
     h=stepSheet();
+  }else if(kind==='wcards'){
+    h=wcardsSheet();
   }else if(kind==='perm'){
     h=T_('<div class="sheet" role="dialog" aria-modal="true" aria-label="Разрешение"><h2>Напоминания</h2><p>')+(NATIVE?T_('Imast будет присылать уведомление в выбранное время и дни.'):T_('Imast просит разрешение поставить будильник и событие в календаре для этой привычки.'))+'</p>'+(NATIVE?T_('<p class="muted small">Сейчас Android спросит разрешение на уведомления. Отозвать его можно в настройках телефона.</p>'):T_('<p class="muted small">В демо это имитация: на вашем устройстве ничего не создаётся. В приложении для Android разрешение запрашивает система.</p>'))+''+
      T_('<button class="btn primary" data-act="permyes">Разрешить</button><button class="btn" data-act="permno">Не сейчас</button></div>');
@@ -1887,7 +1977,7 @@ document.addEventListener('click',function(e){
   else if(a==='hadd'){viewHabits.form=true;viewHabits.days=[1,2,3,4,5];render();}
   else if(a==='hcancel'){viewHabits.form=false;render();}
   else if(a==='wday'){var k=+t.dataset.v,ix=viewHabits.days.indexOf(k);if(ix>=0)viewHabits.days.splice(ix,1);else viewHabits.days.push(k);t.setAttribute('aria-pressed',ix<0);}
-  else if(a==='check'){var h=S.habits.filter(function(x){return x.id===t.dataset.id;})[0];if(h){if(h.checks[d])delete h.checks[d];else h.checks[d]=true;save();
+  else if(a==='check'){var h=S.habits.filter(function(x){return x.id===t.dataset.id;})[0];if(h){if(h.checks[d])delete h.checks[d];else h.checks[d]=true;wTouch('tree');save();
     if(NATIVE&&NATIVE.markDone)try{NATIVE.markDone(h.id,h.checks[d]?d:'');}catch(e2){}render();}}
   else if(a==='hmenu'){hsOpen(t.dataset.id);}
   else if(a==='hsday'){hsRead();var k2=+t.dataset.v,hs=modal.hs,i2=hs.days.indexOf(k2);if(i2>=0)hs.days.splice(i2,1);else hs.days.push(k2);t.setAttribute('aria-pressed',i2<0);}
@@ -1902,7 +1992,11 @@ document.addEventListener('click',function(e){
   else if(a==='bio'){if(S.bio){S.bio=false;save();modal('settings');}else if(NATIVE.hasPermission('biometric')){nCbs.auth=function(v){if(v===true){S.bio=true;save();toast(T_('Вход по отпечатку включён'));}modal('settings');};NATIVE.authenticate(T_('Подтвердите отпечаток'));}else toast(T_('На телефоне не настроен отпечаток или лицо'));}
   else if(a==='perms'){goingOut();NATIVE.openAppSettings();}
   else if(a==='export'){exportData();}
-  else if(a==='pinw'){widgetSync();var ok=false;try{ok=NATIVE.requestPinWidget();}catch(e){}
+  else if(a==='wcards'){modal('wcards');}
+  else if(a==='wshow'||a==='wpin'){var cf=wCfg(),wk=t.dataset.v,wi=cf.hide.indexOf(wk);
+    if(a==='wshow'){if(wi>=0)cf.hide.splice(wi,1);else{cf.hide.push(wk);if(cf.pin===wk)cf.pin='';}}else cf.pin=cf.pin===wk?'':wk;
+    save();modal('wcards');var wb=document.querySelector('#modal [data-act="'+a+'"][data-v="'+wk+'"]');if(wb)wb.focus();}
+  else if(a==='pinw'){widgetSync();var ok=false;try{ok=NATIVE.pinWidget?NATIVE.pinWidget(t.dataset.v||'progress'):NATIVE.requestPinWidget();}catch(e){}
     if(!ok)toast(T_('Зажмите пустое место на главном экране → Виджеты → Imast'));}
   else if(a==='unlock'){unlock();}
   else if(a==='notify'){var h2=S.habits.filter(function(x){return x.id===t.dataset.id;})[0];if(!h2)return;
@@ -1942,13 +2036,13 @@ document.addEventListener('click',function(e){
   else if(a==='abstart'){abRead();var ns=modal.ab;if(!abCheck(ns,'all'))return;
     abOf().push({id:uid('a'),kind:ns.kind,nm:ns.kind==='other'?ns.nm:'',per:abNum(ns.per),price:abNum(ns.price),cur:ns.cur||'',why:ns.why||'',start:ns.start,marks:{},notes:{},urges:0});
     modal.ab=null;save();closeModal();viewHabits.tab='a';go('habits');toast(T_('Отсчёт начат. Отмечайте каждый день'));}
-  else if(a==='abok'){var ak=abById(t.dataset.id);if(!ak)return;ak.marks=ak.marks||{};ak.marks[today()]='ok';save();render();var aks=abStreak(ak);
+  else if(a==='abok'){var ak=abById(t.dataset.id);if(!ak)return;ak.marks=ak.marks||{};ak.marks[today()]='ok';wTouch('ab:'+ak.id);save();render();var aks=abStreak(ak);
     toast(aks===30?T_('30 дней подряд! Эпиктет был бы доволен'):T_('Отмечено. Дней подряд: ')+aks);}
   else if(a==='abslip'){if(!abById(t.dataset.id))return;modal.ab={id:t.dataset.id};modal('abslip');}
-  else if(a==='abslipsave'){var asl=abById((modal.ab||{}).id);if(!asl)return;var anote=$('#ab_note');asl.marks=asl.marks||{};asl.notes=asl.notes||{};asl.marks[today()]='slip';
+  else if(a==='abslipsave'){var asl=abById((modal.ab||{}).id);if(!asl)return;var anote=$('#ab_note');asl.marks=asl.marks||{};asl.notes=asl.notes||{};asl.marks[today()]='slip';wTouch('ab:'+asl.id);
     if(anote&&anote.value.trim())asl.notes[today()]=anote.value.trim().slice(0,120);modal.ab=null;save();closeModal();render();toast(T_('Записано. Завтра новый день'));}
-  else if(a==='abundo'){var au=abById(t.dataset.id);if(!au)return;delete au.marks[today()];if(au.notes)delete au.notes[today()];save();render();}
-  else if(a==='abday'){var ad=abById(t.dataset.id),dd=t.dataset.v;if(!ad||dd>today()||dd<ad.start)return;ad.marks=ad.marks||{};var cm=ad.marks[dd],nx=!cm?'ok':cm==='ok'?'slip':null;
+  else if(a==='abundo'){var au=abById(t.dataset.id);if(!au)return;delete au.marks[today()];if(au.notes)delete au.notes[today()];wTouch('ab:'+au.id);save();render();}
+  else if(a==='abday'){var ad=abById(t.dataset.id),dd=t.dataset.v;if(!ad||dd>today()||dd<ad.start)return;ad.marks=ad.marks||{};wTouch('ab:'+ad.id);var cm=ad.marks[dd],nx=!cm?'ok':cm==='ok'?'slip':null;
     if(nx)ad.marks[dd]=nx;else{delete ad.marks[dd];if(ad.notes)delete ad.notes[dd];}save();render();toast(fmtDate(dd)+': '+(nx==='ok'?T_('без срыва'):nx==='slip'?T_('срыв'):T_('не отмечен')));}
   else if(a==='abmo'){var mid=t.dataset.id;viewAbst.mo[mid]=Math.min(0,(viewAbst.mo[mid]||0)+(+t.dataset.v));render();}
   else if(a==='aburge'){if(!abById(t.dataset.id))return;modal.ab={id:t.dataset.id};modal('aburge');abTimer();}
@@ -2038,6 +2132,7 @@ function runSplash(next){var sp=$('#splash');if(!sp){next();return;}sp.hidden=fa
   sp.addEventListener('click',end);}
 if(!location.hash){try{history.replaceState(null,'','#'+startRoute());}catch(e){}}
 var DR0=!S.welcome&&draftRestore();
+wLogApply(); /* отметки из виджета «Сегодня», сделанные, пока приложение было закрыто, — до первого показа экрана */
 render();
 widgetSync();
 var L0=(NATIVE&&NATIVE.takeLaunch)?NATIVE.takeLaunch():'';

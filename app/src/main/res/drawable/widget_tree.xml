@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Дерево привычек для виджета: те же цвета, что у дерева в приложении -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="40dp" android:height="40dp"
+    android:viewportWidth="48" android:viewportHeight="48">
+    <path android:fillColor="#8A6A3A" android:pathData="M22.2,24h3.6v18h-3.6z" />
+    <path android:fillColor="#5C4B23" android:pathData="M10,42h28v2H10z" />
+    <path android:fillColor="#4E8A5C" android:pathData="M24,4a11,11 0,1 1,0 22a11,11 0,1 1,0 -22z" />
+    <path android:fillColor="#5FA06D" android:pathData="M16,13a8,8 0,1 1,0 16a8,8 0,1 1,0 -16z" />
+    <path android:fillColor="#3F7A4D" android:pathData="M32,13a8,8 0,1 1,0 16a8,8 0,1 1,0 -16z" />
+</vector>

@@ -10,8 +10,8 @@ android {
         applicationId 'app.imast.demo'
         minSdk 24
         targetSdk 34
-        versionCode 21
-        versionName '1.20'
+        versionCode 22
+        versionName '1.21'
     }
 
     // Постоянный ключ тестовых сборок: новый APK ставится поверх старого и данные сохраняются.
@@ -31,6 +31,13 @@ android {
         }
         release {
             minifyEnabled false
+        }
+        // Только для проверки виджетов на эмуляторе (workflow «Widget check»): + WidgetCheckActivity с тестовыми данными.
+        // Публичный APK собирается из debug, этого кода в нём нет.
+        widgetcheck {
+            initWith debug
+            signingConfig signingConfigs.debug
+            matchingFallbacks = ['debug']
         }
     }
 

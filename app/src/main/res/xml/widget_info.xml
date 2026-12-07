@@ -1,14 +1,21 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!--
+  «Imast · прогресс» (до 07.12.2026 — виджет цитат; файл и класс QuoteWidget те же, чтобы поставленный виджет остался).
+  previewLayout — превью на Android 12+ на языке системы; previewImage — картинка для Android 11 и старше.
+-->
 <appwidget-provider xmlns:android="http://schemas.android.com/apk/res/android"
-    android:description="@string/widget_desc"
-    android:initialLayout="@layout/widget_quote"
-    android:previewLayout="@layout/widget_quote"
-    android:minWidth="250dp"
+    android:configure="app.imast.WidgetConfigActivity"
+    android:description="@string/w_progress_desc"
+    android:initialLayout="@layout/widget_progress"
     android:minHeight="110dp"
-    android:minResizeWidth="180dp"
     android:minResizeHeight="80dp"
+    android:minResizeWidth="180dp"
+    android:minWidth="250dp"
+    android:previewImage="@drawable/widget_preview_progress"
+    android:previewLayout="@layout/widget_preview_progress"
     android:resizeMode="horizontal|vertical"
-    android:targetCellWidth="4"
     android:targetCellHeight="2"
+    android:targetCellWidth="4"
     android:updatePeriodMillis="0"
-    android:widgetCategory="home_screen" />
+    android:widgetCategory="home_screen"
+    android:widgetFeatures="reconfigurable|configuration_optional" />
