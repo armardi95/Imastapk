@@ -11,7 +11,7 @@ import org.json.JSONObject;
 /**
  * Только для сборки widgetcheck: кладёт в виджеты тестовый снимок (как его собрала бы страница) и перерисовывает их.
  * am start -n app.imast.demo/app.imast.WidgetCheckActivity --es sc tree --es lang ru
- * Сценарии: tree, ab, abslip, streak, veha, question, hidden, nodata, nohabits.
+ * Сценарии: tree, ab, abslip, streak, veha, record, question, hidden, nodata, nohabits.
  */
 public class WidgetCheckActivity extends Activity {
     @Override
@@ -23,7 +23,7 @@ public class WidgetCheckActivity extends Activity {
         SharedPreferences p = QuoteWidget.prefs(this);
         SharedPreferences.Editor e = p.edit().putString("lang", en ? "en" : "ru").remove("nfocus").remove("wlog")
                 .putString("doneM", WState.today()).putString("doneE", WState.today())
-                .putString("qm", en ? "What matters most today, and what is in my control?" : "Что сегодня главное и что из этого в моей власти?")
+                .putString("qm", en ? "What matters most today, and what is in my control?\nWhat might go wrong, and how will I respond?\nWhat do I want to be like today?" : "Что сегодня главное и что из этого в моей власти?\nЧто может пойти не так и как я отвечу?\nКаким я хочу быть сегодня?")
                 .putString("qe", en ? "What went well?" : "Что получилось?");
         int now = WState.nowMin();
         if (sc.equals("question")) e.putInt("wm", Math.max(0, now - 5)).putString("doneM", "").putInt("we", (now + 600) % 1440);
@@ -56,7 +56,7 @@ public class WidgetCheckActivity extends Activity {
         for (String[] x : t) tiers.put(new JSONArray().put(Double.parseDouble(x[0])).put(x[1]));
         s.put("tree", new JSONObject().put("n", sc.equals("nohabits") ? 0 : 62).put("tiers", tiers));
         s.put("st", sc.equals("nohabits") ? JSONObject.NULL : new JSONObject().put("id", "h1").put("n", en ? "Morning exercise" : "Зарядка")
-                .put("run", 12).put("bb", 21).put("due", true).put("dn", true).put("strip", "ddddfddddddddt"));
+                .put("run", 12).put("bb", 21).put("due", true).put("dn", true).put("strip", "dddxxddddddfddddddddfdddddddt"));
         JSONArray ab = new JSONArray();
         JSONObject a = new JSONObject().put("k", "ab:a1").put("l", en ? "DAYS WITHOUT SMOKING" : "ДНИ БЕЗ КУРЕНИЯ").put("go", "abst");
         if (sc.equals("abslip")) {
@@ -77,6 +77,10 @@ public class WidgetCheckActivity extends Activity {
                 .put("l", en ? "MILESTONE" : "ВЕХА").put("big", en ? "100 days" : "100 дней")
                 .put("sub", en ? "without smoking!" : "без курения!").put("d", td).put("ic", "star").put("go", "abst")
                 .put("ex", new JSONArray().put(en ? "You did not smoke 1,500 cigarettes: that is 75 packs and $675." : "Вы не выкурили 1 500 сигарет: это 75 пачек и 18 750 ₽.")));
+        if (sc.equals("record")) vh.put(new JSONObject().put("k", "v:rec:h1").put("c", "streak")
+                .put("l", en ? "NEW STREAK RECORD" : "НОВЫЙ РЕКОРД СЕРИИ").put("big", en ? "4 in a row" : "4 раза подряд")
+                .put("sub", en ? "Work on Imast" : "Заниматься imast").put("d", td).put("ic", "star").put("go", "habits")
+                .put("ex", new JSONArray().put(en ? "Previous record: 3" : "Прошлый рекорд: 3")));
         s.put("vh", vh);
         s.put("cards", new JSONArray().put(new JSONObject().put("k", "tree")).put(new JSONObject().put("k", "ab:a1")).put(new JSONObject().put("k", "streak")));
         JSONArray hide = new JSONArray();

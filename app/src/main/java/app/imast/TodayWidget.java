@@ -59,6 +59,8 @@ public class TodayWidget extends AppWidgetProvider {
 
         v.setTextViewText(R.id.title, QuoteWidget.tr(p, "СЕГОДНЯ", "TODAY"));
         v.setTextViewText(R.id.count, due.length() == 0 ? "" : done + QuoteWidget.tr(p, " из ", " of ") + due.length() + (done == due.length() ? " ✓" : ""));
+        v.setViewVisibility(R.id.todayBar, due.length() == 0 ? View.GONE : View.VISIBLE);
+        if (due.length() > 0) v.setProgressBar(R.id.todayBar, due.length(), done, false);
         v.setContentDescription(R.id.count, due.length() == 0 ? "" : QuoteWidget.tr(p, "Отмечено ", "Done ") + done + QuoteWidget.tr(p, " из ", " of ") + due.length());
 
         String emptyText, emptyBtn;

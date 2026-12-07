@@ -42,6 +42,21 @@
             android:textSize="13sp" />
     </LinearLayout>
 
+    <!-- сколько отмечено из запланированного на сегодня -->
+    <ProgressBar
+        android:id="@+id/todayBar"
+        style="?android:attr/progressBarStyleHorizontal"
+        android:layout_width="match_parent"
+        android:layout_height="4dp"
+        android:layout_marginStart="2dp"
+        android:layout_marginTop="2dp"
+        android:layout_marginEnd="2dp"
+        android:layout_marginBottom="4dp"
+        android:max="4"
+        android:progress="2"
+        android:progressDrawable="@drawable/widget_bar"
+        android:visibility="gone" />
+
     <FrameLayout
         android:layout_width="match_parent"
         android:layout_height="0dp"

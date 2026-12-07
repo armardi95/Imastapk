@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Серия, большой виджет: отмечено -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp" android:height="24dp"
+    android:viewportWidth="24" android:viewportHeight="24">
+    <path android:fillColor="#D4AE5A" android:pathData="M4,12a8,8 0,1 1,16,0a8,8 0,1 1,-16,0z" />
+</vector>

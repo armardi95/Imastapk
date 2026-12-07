@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Дерево привычек, ступень 2: саженец (1,25 м), рядом человек 1,7 м. Создано tools/make_widget_art.py. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="240dp" android:height="160dp"
+    android:viewportWidth="240" android:viewportHeight="160">
+    <path android:strokeColor="#5C4B23" android:strokeWidth="2" android:strokeLineCap="round" android:strokeLineJoin="round" android:pathData="M8,150H232" />
+    <path android:strokeColor="#B8B0A0" android:strokeWidth="3.6" android:strokeLineCap="round" android:strokeLineJoin="round" android:pathData="M52,62.28V104.1 M52,73.5L35.68,99 M52,73.5L68.32,99 M52,104.1L37.72,150 M52,104.1L66.28,150" />
+    <path android:strokeColor="#B8B0A0" android:strokeWidth="3.6" android:strokeLineCap="round" android:strokeLineJoin="round" android:pathData="M44.86,55.14a7.14,7.14 0,1 1,14.28,0a7.14,7.14 0,1 1,-14.28,0z" />
+    <path android:fillColor="#8A6A3A" android:pathData="M147.75,150h4.5V106.5h-4.5z" />
+    <path android:fillColor="#4E8A5C" android:pathData="M127.5,97.5a22.5,22.5 0,1 1,45,0a22.5,22.5 0,1 1,-45,0z" />
+    <path android:fillColor="#5FA06D" android:pathData="M118.95,107.62a14.85,14.85 0,1 1,29.7,0a14.85,14.85 0,1 1,-29.7,0z" />
+    <path android:fillColor="#3F7A4D" android:pathData="M151.35,107.62a14.85,14.85 0,1 1,29.7,0a14.85,14.85 0,1 1,-29.7,0z" />
+</vector>

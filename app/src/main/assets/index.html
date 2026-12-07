@@ -516,7 +516,7 @@ function wTouch(k){wFocus={k:k,ts:Date.now()};}
 function wCfg(){if(!S.wcfg||typeof S.wcfg!=='object')S.wcfg={hide:[],pin:''};if(!Array.isArray(S.wcfg.hide))S.wcfg.hide=[];return S.wcfg;}
 /* лучшая серия без сегодняшней отметки: чтобы понять, что сегодня поставлен рекорд */
 function hBestBefore(h){var td=today();if(!(h.checks&&h.checks[td]))return hStats(h).best;var c2={};for(var k in h.checks)if(k!==td)c2[k]=h.checks[k];return hStats(Object.assign({},h,{checks:c2})).best;}
-/* кружки серии за последние 14 дней по расписанию: d — отмечено, f — прощённый пропуск, x — пропуск, t — сегодня ещё можно */
+/* кружки серии за последние 28 дней по расписанию (обычный виджет показывает 14, большой — сетку 4×7): d — отмечено, f — прощённый пропуск, x — пропуск, t — сегодня ещё можно */
 function hStrip(h){var td=today(),ch=h.checks||{},from=h.start||td,out=[],miss=0,k;
   for(k in ch)if(ch[k]&&k<from)from=k;
   var d=parse(from),end=parse(td);
@@ -524,7 +524,7 @@ function hStrip(h){var td=today(),ch=h.checks||{},from=h.start||td,out=[],miss=0
     if(!ok&&ds===td){if(hDue(h,ds)&&!inPause(ds))out.push('t');continue;}
     if(!ok&&(!hDue(h,ds)||inPause(ds)))continue;
     if(ok){miss=0;out.push('d');}else{miss++;if(miss>=2){if(out[out.length-1]==='f')out[out.length-1]='x';out.push('x');}else out.push('f');}}
-  return out.slice(-14).join('');}
+  return out.slice(-28).join('');}
 function wCards(){var L2=[{k:'tree',n:T_('Дерево привычек')}];
   abOf().forEach(function(a){L2.push({k:'ab:'+a.id,n:T_('Дни без ')+abName(a)});});
   L2.push({k:'streak',n:T_('Серия лучшей привычки')});return L2;}
@@ -586,7 +586,7 @@ function widgetSoon(){if(!NATIVE||!NATIVE.setWidgetState||wTimer)return;wTimer=s
 function widgetSync(reset){var got=wLogApply();doneSync(reset);if(!NATIVE)return got;try{
   if(NATIVE.setLang)NATIVE.setLang(LANG);
   var a=hm(wmT()),b=hm(weT());
-  if(NATIVE.setWidgetState){NATIVE.setWidgetQuestions(QS.m[0],QS.e[0]);NATIVE.setWidgetTimes(a[0],a[1],b[0],b[1]);wLast='';widgetPush();}
+  if(NATIVE.setWidgetState){NATIVE.setWidgetQuestions(QS.m.join('\n'),QS.e.join('\n'));NATIVE.setWidgetTimes(a[0],a[1],b[0],b[1]);wLast='';widgetPush();}
   else if(NATIVE.setWidgetData){
     NATIVE.setWidgetData(JSON.stringify(Q.map(function(q){return {t:q.t,a:q.a,n:q.n};})),QS.m[0],QS.e[0]);
     NATIVE.setWidgetTimes(a[0],a[1],b[0],b[1]);

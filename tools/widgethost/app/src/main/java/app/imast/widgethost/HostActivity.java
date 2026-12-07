@@ -40,7 +40,14 @@ public class HostActivity extends Activity {
     static final String T = "WIDGETCHECK";
     static final String PKG = "app.imast.demo";
     static final int HOST_ID = 4242;
-    static final int[][] SIZES = {{328, 150}, {250, 110}};
+    /**
+     * Размеры виджетов (dp), как их дают лаунчеры на ходовых телефонах шириной 360–412 dp:
+     * 2×2, 3×2, 4×1, 4×2 (Honor Марка ~345×185), 4×2 на 412 dp, 4×3, 4×4 и растянутый почти на весь экран.
+     * Наборы a–d — что помещается на один скриншот.
+     */
+    static final int[][] SIZES = {{150, 150}, {250, 150}, {340, 80}, {345, 185}, {392, 200}, {340, 270}, {392, 420}, {392, 640}};
+    static final int[][] TODAY = {{340, 190}, {392, 300}};
+    static final String[] SETS = {"a:p0,p1,p2,p3", "b:p4,p5,t0", "c:p6,t1", "d:p7"};
     AppWidgetHost host;
     LinearLayout col;
 
@@ -90,19 +97,25 @@ public class HostActivity extends Activity {
             Log.i(T, "bound progress=" + ids);
         }
         if (mode.equals("bindtoday")) {
-            int t = bind(m, "app.imast.TodayWidget", new int[]{328, 170});
-            p.edit().putInt("today", t).apply();
+            String t = bind(m, "app.imast.TodayWidget", TODAY[0]) + "," + bind(m, "app.imast.TodayWidget", TODAY[1]);
+            p.edit().putString("todays", t).apply();
             Log.i(T, "bound today=" + t);
         }
         if (mode.equals("preview")) { previews(m, i.getStringExtra("lang")); return; }
 
         String[] ids = p.getString("progress", "").split(",");
-        for (int k = 0; k < ids.length && k < SIZES.length; k++) {
-            if (ids[k].isEmpty()) continue;
-            show(m, Integer.parseInt(ids[k]), SIZES[k], "progress " + SIZES[k][0] + "×" + SIZES[k][1]);
+        String[] tids = p.getString("todays", "").split(",");
+        String set = i.getStringExtra("set");
+        String spec = "a:p0,p1,p2,p3";
+        for (String x : SETS) if (set != null && x.startsWith(set + ":")) spec = x;
+        if (set == null && !mode.equals("render")) spec = "a:p0,p1,p2,p3";
+        for (String it : spec.substring(2).split(",")) {
+            int n = Integer.parseInt(it.substring(1));
+            if (it.charAt(0) == 'p' && n < ids.length && !ids[n].isEmpty())
+                show(m, Integer.parseInt(ids[n]), SIZES[n], "progress " + SIZES[n][0] + "×" + SIZES[n][1]);
+            if (it.charAt(0) == 't' && n < tids.length && !tids[n].isEmpty())
+                show(m, Integer.parseInt(tids[n]), TODAY[n], "today " + TODAY[n][0] + "×" + TODAY[n][1]);
         }
-        int t = p.getInt("today", 0);
-        if (t != 0) show(m, t, new int[]{328, 170}, "today 328×170");
         new Handler(Looper.getMainLooper()).postDelayed(this::logBounds, 1500);
     }
 
@@ -110,6 +123,8 @@ public class HostActivity extends Activity {
         int id = host.allocateAppWidgetId();
         Bundle o = opts(size);
         boolean ok = m.bindAppWidgetIdIfAllowed(id, new ComponentName(PKG, cls), o);
+        // сразу после установки Imast лаунчер-сервис иногда ещё не знает провайдер: одна повторная попытка
+        if (!ok) { try { Thread.sleep(1500); } catch (InterruptedException ignored) {} ok = m.bindAppWidgetIdIfAllowed(id, new ComponentName(PKG, cls), o); }
         Log.i(T, "bind " + cls + " id=" + id + " ok=" + ok);
         return id;
     }
@@ -129,7 +144,7 @@ public class HostActivity extends Activity {
         cap.setTextColor(info == null ? Color.RED : 0xCCFFFFFF);
         cap.setTextSize(10);
         cap.setText(name + " · id " + id + (info == null ? " · LOST (виджет пропал)" : " · " + info.provider.getShortClassName()));
-        cap.setPadding(0, px(10), 0, px(4));
+        cap.setPadding(0, px(6), 0, px(3));
         col.addView(cap);
         Log.i(T, "widget " + name + " id=" + id + " info=" + (info == null ? "LOST" : info.provider.flattenToShortString()));
         if (info == null) return;

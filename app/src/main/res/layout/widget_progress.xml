@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
-  Виджет «Imast · прогресс». Одна раскладка на все карточки: ненужные части QuoteWidget.render() прячет.
-  Обязательно: подпись, число (подбирает размер сам) и строка под ним. Полоса, кружки серии и пояснения
-  показываются, пока хватает высоты с учётом масштаба шрифта.
+  Виджет «Imast · прогресс»: все карточки, кроме вопроса дня (у него widget_progress_q.xml). Ненужные части прячет
+  QuoteWidget.render(). Обязательно: подпись, число и строка под ним. Полоса, кружки серии и пояснения —
+  пока хватает высоты с учётом масштаба шрифта.
 -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:id="@+id/root"
@@ -26,6 +26,10 @@
         android:textColor="#C9A24A"
         android:textSize="12sp" />
 
+    <!--
+      Значок и столбец «число + подпись» стоят по центру свободной высоты и друг относительно друга.
+      Размер числа считает QuoteWidget.render() под ширину и высоту (на высоком виджете — крупнее), без растягивания.
+    -->
     <LinearLayout
         android:id="@+id/body"
         android:layout_width="match_parent"
@@ -39,6 +43,7 @@
             android:id="@+id/icon"
             android:layout_width="40dp"
             android:layout_height="40dp"
+            android:layout_gravity="center_vertical"
             android:layout_marginEnd="12dp"
             android:importantForAccessibility="no"
             android:scaleType="fitCenter"
@@ -46,70 +51,33 @@
 
         <LinearLayout
             android:layout_width="0dp"
-            android:layout_height="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_gravity="center_vertical"
             android:layout_weight="1"
-            android:gravity="center_vertical"
             android:orientation="vertical">
 
             <TextView
                 android:id="@+id/big"
                 android:layout_width="match_parent"
-                android:layout_height="0dp"
-                android:layout_weight="1"
-                android:autoSizeMaxTextSize="40sp"
-                android:autoSizeMinTextSize="14dp"
-                android:autoSizeStepGranularity="1sp"
-                android:autoSizeTextType="uniform"
+                android:layout_height="wrap_content"
+                android:ellipsize="end"
                 android:fontFamily="serif"
-                android:gravity="bottom|start"
                 android:includeFontPadding="false"
                 android:maxLines="1"
                 android:textColor="#EDE6D6"
                 android:textSize="28sp" />
 
             <TextView
-                android:id="@+id/qtext"
-                android:layout_width="match_parent"
-                android:layout_height="0dp"
-                android:layout_weight="1"
-                android:autoSizeMaxTextSize="26sp"
-                android:autoSizeMinTextSize="11dp"
-                android:autoSizeStepGranularity="1sp"
-                android:autoSizeTextType="uniform"
-                android:ellipsize="end"
-                android:fontFamily="serif"
-                android:gravity="center_vertical"
-                android:textColor="#EDE6D6"
-                android:textSize="18sp"
-                android:visibility="gone" />
-
-            <TextView
                 android:id="@+id/sub"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
+                android:layout_marginTop="2dp"
                 android:ellipsize="end"
                 android:maxLines="2"
                 android:text="@string/w_open_once"
                 android:textColor="#EDE6D6"
                 android:textSize="14sp" />
         </LinearLayout>
-
-        <TextView
-            android:id="@+id/answer"
-            android:layout_width="wrap_content"
-            android:layout_height="48dp"
-            android:layout_gravity="bottom"
-            android:layout_marginStart="10dp"
-            android:background="@drawable/widget_btn"
-            android:gravity="center"
-            android:minWidth="88dp"
-            android:paddingStart="16dp"
-            android:paddingEnd="16dp"
-            android:text="@string/w_answer"
-            android:textColor="#0E1526"
-            android:textSize="15sp"
-            android:textStyle="bold"
-            android:visibility="gone" />
     </LinearLayout>
 
     <ProgressBar

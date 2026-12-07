@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Серия: прощённый пропуск (пунктир) -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp" android:height="24dp"
+    android:viewportWidth="24" android:viewportHeight="24">
+    <path android:strokeColor="#D4AE5A" android:strokeWidth="1.8" android:strokeLineCap="round" android:pathData="M19.06,12.74A7.1,7.1 0,0 1,17.89,15.97M16.47,17.52A7.1,7.1 0,0 1,13.35,18.97M11.26,19.06A7.1,7.1 0,0 1,8.03,17.89M6.48,16.47A7.1,7.1 0,0 1,5.03,13.35M4.94,11.26A7.1,7.1 0,0 1,6.11,8.03M7.53,6.48A7.1,7.1 0,0 1,10.65,5.03M12.74,4.94A7.1,7.1 0,0 1,15.97,6.11M17.52,7.53A7.1,7.1 0,0 1,18.97,10.65" />
+</vector>

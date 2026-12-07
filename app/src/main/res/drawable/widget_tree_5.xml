@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Дерево привычек, ступень 5: большое дерево (25 м), рядом человек 1,7 м. Создано tools/make_widget_art.py. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="240dp" android:height="160dp"
+    android:viewportWidth="240" android:viewportHeight="160">
+    <path android:strokeColor="#5C4B23" android:strokeWidth="2" android:strokeLineCap="round" android:strokeLineJoin="round" android:pathData="M8,150H232" />
+    <path android:strokeColor="#B8B0A0" android:strokeWidth="1" android:strokeLineCap="round" android:strokeLineJoin="round" android:pathData="M52,142.25V145.95 M52,143.24L50.56,145.5 M52,143.24L53.44,145.5 M52,145.95L50.74,150 M52,145.95L53.26,150" />
+    <path android:strokeColor="#B8B0A0" android:strokeWidth="1" android:strokeLineCap="round" android:strokeLineJoin="round" android:pathData="M51.37,141.62a0.63,0.63 0,1 1,1.26,0a0.63,0.63 0,1 1,-1.26,0z" />
+    <path android:fillColor="#8A6A3A" android:pathData="M146.03,150h7.95V67.59h-7.95z" />
+    <path android:strokeColor="#8A6A3A" android:strokeWidth="3.58" android:strokeLineCap="round" android:strokeLineJoin="round" android:pathData="M150,110.52L110.65,90.84 M150,103.36L189.35,87.26" />
+    <path android:fillColor="#3F7A4D" android:pathData="M85.6,89.05a19.68,19.68 0,1 1,39.35,0a19.68,19.68 0,1 1,-39.35,0z" />
+    <path android:fillColor="#5FA06D" android:pathData="M175.04,89.05a19.68,19.68 0,1 1,39.35,0a19.68,19.68 0,1 1,-39.35,0z" />
+    <path android:fillColor="#4E8A5C" android:pathData="M114.22,53.28a35.78,35.78 0,1 1,71.55,0a35.78,35.78 0,1 1,-71.55,0z" />
+    <path android:fillColor="#5FA06D" android:pathData="M110.65,40.75a19.68,19.68 0,1 1,39.35,0a19.68,19.68 0,1 1,-39.35,0z" />
+    <path android:fillColor="#3F7A4D" android:pathData="M153.58,42.54a17.89,17.89 0,1 1,35.78,0a17.89,17.89 0,1 1,-35.78,0z" />
+    <path android:fillColor="#5FA06D" android:pathData="M100.63,69.37a23.61,23.61 0,1 1,47.22,0a23.61,23.61 0,1 1,-47.22,0z" />
+    <path android:fillColor="#3F7A4D" android:pathData="M152.15,69.37a23.61,23.61 0,1 1,47.22,0a23.61,23.61 0,1 1,-47.22,0z" />
+</vector>

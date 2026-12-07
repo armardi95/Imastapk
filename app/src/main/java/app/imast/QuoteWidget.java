@@ -13,9 +13,11 @@ import android.graphics.Bitmap;
 import android.graphics.Canvas;
 import android.graphics.DashPathEffect;
 import android.graphics.Paint;
+import android.graphics.Typeface;
 import android.os.Build;
 import android.os.Bundle;
 import android.util.SizeF;
+import android.util.TypedValue;
 import android.view.View;
 import android.widget.RemoteViews;
 
@@ -49,6 +51,14 @@ public class QuoteWidget extends AppWidgetProvider {
     private static final int WINDOW_MIN = 60;
     /** Смена карточек 3–4 раза в день, а не каждые 5 минут */
     static final int[] SLOTS = {9 * 60, 13 * 60, 17 * 60, 21 * 60 + 30};
+    /** Ступени размеров для Android 12+ (ширина, высота в dp): узкие 2×2–3×2, ходовые 4×1–4×2, большие до растянутого на весь экран */
+    // ступени с запасом: лаунчер отдаёт размер за вычетом своих отступов и с дробной частью (≈ на 10–16 dp меньше клеток)
+    static final float[][] SIZES_31 = {
+            {110, 56}, {110, 96}, {110, 126},
+            {180, 56}, {180, 96}, {180, 126}, {180, 186},
+            {280, 70}, {280, 90}, {280, 110}, {280, 130}, {280, 150}, {280, 170}, {280, 210}, {280, 290}, {280, 410}};
+    /** Что рисовать сверху на большом виджете */
+    static final int HERO_NONE = 0, HERO_IMG = 1, HERO_RING = 2, HERO_GRID = 3;
 
     static final int GOLD = 0xFFD4AE5A;
     static final int TEXT = 0xFFEDE6D6;
@@ -119,10 +129,8 @@ public class QuoteWidget extends AppWidgetProvider {
         if (Build.VERSION.SDK_INT >= 31) {
             Map<SizeF, RemoteViews> map = new HashMap<>();
             // лаунчер берёт самый крупный вариант, который помещается; размер виджета бывает дробным (149,7 dp),
-            // поэтому ступени частые: виджет 4×2 высотой ~150 dp получит вариант на 145 dp, а не на 110. Не больше 16 вариантов.
-            float[] ws = {160f, 230f};
-            float[] hs = {60f, 80f, 95f, 110f, 125f, 140f, 160f, 200f};
-            for (float w : ws) for (float h : hs) map.put(new SizeF(w, h), render(c, k, w, h));
+            // поэтому ступени частые в ходовых размерах и редкие в больших. Не больше 16 вариантов (ограничение Android).
+            for (float[] sz : SIZES_31) map.put(new SizeF(sz[0], sz[1]), render(c, k, sz[0], sz[1]));
             return new RemoteViews(map);
         }
         Bundle o = m.getAppWidgetOptions(id);
@@ -245,6 +253,10 @@ public class QuoteWidget extends AppWidgetProvider {
         String strip;
         /** Кружки серии рисуются один раз на карточку: варианты под размеры (Android 12+) делят одну картинку */
         Bitmap stripBmp;
+        int hero = HERO_NONE, heroRes = 0;
+        /** картинка стоит внизу (дерево на земле), а не по центру */
+        boolean heroBottom;
+        String qrest = "";
         final List<String> extra = new ArrayList<>();
     }
 
@@ -258,8 +270,13 @@ public class QuoteWidget extends AppWidgetProvider {
                 + " · " + tr(p, "ДО ", "BY ") + hhmm(start + WINDOW_MIN);
         String full = m ? tr(p, "Утро, вопрос 1 из 3, ответить до ", "Morning, question 1 of 3, answer until ")
                 : tr(p, "Вечер, вопрос 1 из 3, ответить до ", "Evening, question 1 of 3, answer until ");
-        k.qtext = p.getString(m ? "qm" : "qe", m ? tr(p, "Что сегодня главное?", "What matters most today?") : tr(p, "Что получилось?", "What went well?"));
-        k.cd = full + hhmm(start + WINDOW_MIN) + ". " + k.qtext;
+        String all = p.getString(m ? "qm" : "qe", m ? tr(p, "Что сегодня главное?", "What matters most today?") : tr(p, "Что получилось?", "What went well?"));
+        String[] qs = all.split("\n");
+        k.qtext = qs[0];
+        StringBuilder rest = new StringBuilder();
+        for (int i = 1; i < qs.length && i < 3; i++) rest.append(rest.length() > 0 ? "\n" : "").append(i + 1).append(". ").append(qs[i]);
+        k.qrest = rest.toString();
+        k.cd = full + hhmm(start + WINDOW_MIN) + ". " + all.replace("\n", ". ");
         return k;
     }
 
@@ -270,6 +287,8 @@ public class QuoteWidget extends AppWidgetProvider {
         k.label = tr(p, "IMAST · ПРОГРЕСС", "IMAST · PROGRESS");
         k.icon = R.drawable.widget_tree;
         k.sub = tr(p, "Откройте Imast, чтобы увидеть прогресс", "Open Imast to see your progress");
+        k.hero = HERO_IMG;
+        k.heroRes = R.drawable.ic_launcher_fg;
         k.go = "open";
         k.cd = k.label + ". " + k.sub;
         return k;
@@ -283,6 +302,8 @@ public class QuoteWidget extends AppWidgetProvider {
         k.sub = tr(p, "Все карточки скрыты", "All cards are hidden");
         k.extra.add(tr(p, "Нажмите, чтобы выбрать, что показывать", "Tap to choose what to show"));
         k.go = "wcards";
+        k.hero = HERO_IMG;
+        k.heroRes = R.drawable.ic_launcher_fg;
         k.cd = k.sub + ". " + k.extra.get(0);
         return k;
     }
@@ -313,6 +334,10 @@ public class QuoteWidget extends AppWidgetProvider {
         k.icon = R.drawable.widget_tree;
         k.label = tr(p, "ДЕРЕВО ПРИВЫЧЕК", "HABIT TREE");
         k.big = meters(p, m);
+        k.hero = HERO_IMG;
+        k.heroBottom = true;
+        k.heroRes = m < 0.5 ? R.drawable.widget_tree_1 : m < 1.7 ? R.drawable.widget_tree_2 : m < 6 ? R.drawable.widget_tree_3
+                : m < 15 ? R.drawable.widget_tree_4 : R.drawable.widget_tree_5;
         k.sub = cur;
         if (t1 > 0) {
             int left = (int) Math.ceil((t1 - m) / 0.2 - 1e-9);
@@ -336,12 +361,14 @@ public class QuoteWidget extends AppWidgetProvider {
         int run = st.optInt("run"), best = Math.max(st.optInt("bb"), run);
         String strip = st.optString("strip", "");
         if (st.optBoolean("due") && !strip.isEmpty()) strip = strip.substring(0, strip.length() - 1) + (st.optBoolean("dn") ? "d" : "t");
+        if (strip.length() > 28) strip = strip.substring(strip.length() - 28);
         k.kind = "streak";
         k.go = "habits";
         k.label = tr(p, "СЕРИЯ ПРИВЫЧКИ", "HABIT STREAK");
         k.big = en(p) ? run + " in a row" : run + " " + plural(run, "раз", "раза", "раз") + " подряд";
         k.sub = st.optString("n");
         k.strip = strip;
+        k.hero = HERO_GRID;
         boolean rec = run > st.optInt("bb") && run >= 3;
         k.extra.add(rec ? tr(p, "Новый рекорд серии!", "New streak record!") : tr(p, "Лучшая серия: ", "Best streak: ") + best);
         if (strip.indexOf('f') >= 0) k.extra.add(tr(p, "Пунктир — прощённый пропуск: один пропуск серию не обнуляет",
@@ -362,6 +389,9 @@ public class QuoteWidget extends AppWidgetProvider {
         JSONArray bar = o.optJSONArray("bar");
         if (bar != null && bar.length() == 2 && bar.optInt(1) > 0) k.bar = new int[]{bar.optInt(0), bar.optInt(1)};
         k.barText = o.optString("bt");
+        // кольцо — когда есть путь до следующей вехи; после срыва и до старта — лист под звёздами
+        if (kind.equals("abst")) { if (k.bar != null) k.hero = HERO_RING; else { k.hero = HERO_IMG; k.heroRes = R.drawable.widget_leaf; } }
+        else if (k.icon == R.drawable.widget_star) { k.hero = HERO_IMG; k.heroRes = R.drawable.widget_laurel; }
         JSONArray ex = o.optJSONArray("ex");
         if (ex != null) for (int i = 0; i < ex.length(); i++) if (!ex.optString(i).isEmpty()) k.extra.add(ex.optString(i));
         k.cd = o.optString("cd", k.label + ". " + k.big + " " + k.sub);
@@ -371,58 +401,220 @@ public class QuoteWidget extends AppWidgetProvider {
     // ---------- отрисовка ----------
 
     /**
-     * Раскладка под размер: обязательно подпись, число и строка под ним; полоса, кружки серии и пояснения —
-     * пока хватает высоты с учётом системного масштаба шрифта (130–150% тоже). Так ничего не обрезается посередине.
+     * Раскладка под размер — алгоритм, а не набор макетов:
+     *  1) вопрос дня — своя раскладка; на высоком виджете ниже видны два остальных вопроса;
+     *  2) если после всех строк остаётся место под картинку (от ~90 dp), виджет «большой»: сверху картинка карточки
+     *     (дерево по ступени роста, кольцо «Дней без» до вехи, сетка серии за 28 дней, венок вехи, знак Imast),
+     *     она занимает всё свободное место — чем сильнее растянут виджет, тем она крупнее;
+     *  3) иначе обычная раскладка: подпись, число и строка под ним, дальше — полоса, кружки серии, пояснения,
+     *     пока хватает высоты с учётом системного масштаба шрифта (130–150% тоже).
+     * Ничего не обрезается посередине; число подбирается под ширину и высоту, значок и текст стоят по центру.
      */
     static RemoteViews render(Context c, Card k, float w, float h) {
-        RemoteViews v = new RemoteViews(c.getPackageName(), R.layout.widget_progress);
         float fs = c.getResources().getConfiguration().fontScale;
-        float avail = h - 24 - 17 * fs - 4;
+        if (k.kind.equals("q")) return renderQ(c, k, w, h, fs);
+        if (k.hero != HERO_NONE) {
+            RemoteViews t = renderTall(c, k, w, h, fs);
+            if (t != null) return t;
+        }
+        return renderNormal(c, k, w, h, fs);
+    }
 
+    private static RemoteViews renderQ(Context c, Card k, float w, float h, float fs) {
+        RemoteViews v = new RemoteViews(c.getPackageName(), R.layout.widget_progress_q);
+        float avail = h - 24 - 17 * fs - 4;
+        boolean low = avail < 36;
+        if (low) avail = compact(c, v, R.id.body, h, fs);
         v.setTextViewText(R.id.label, k.label);
         v.setContentDescription(R.id.root, k.cd);
-        for (int id : new int[]{R.id.bar, R.id.barText, R.id.strip, R.id.extra1, R.id.extra2, R.id.answer, R.id.qtext, R.id.big, R.id.sub, R.id.icon})
-            v.setViewVisibility(id, View.GONE);
+        v.setTextViewText(R.id.qtext, k.qtext);
+        // кнопка 48 dp — когда рядом остаётся место вопросу; иначе кнопка — вся карточка
+        // кнопка шире при крупном шрифте: вопросу рядом должно остаться ≥ 110 dp
+        boolean btn = !low && avail >= 48 && w - 28 - (32 + 65 * fs) >= 110;
+        v.setViewVisibility(R.id.answer, btn ? View.VISIBLE : View.GONE);
+        if (btn) v.setTextViewText(R.id.answer, tr(prefs(c), "Ответить", "Answer"));
+        // остальные вопросы дня — если под ними остаётся место первому вопросу и кнопке
+        int lines = k.qrest.isEmpty() ? 0 : k.qrest.split("\n").length;
+        float restH = lines == 0 ? 0 : 10 + lines * (15 * fs * 1.25f + 6) + (w < 300 ? lines * 15 * fs * 1.25f : 0);
+        boolean rest = lines > 0 && avail - restH >= 110;
+        v.setViewVisibility(R.id.qrest, rest ? View.VISIBLE : View.GONE);
+        v.setViewVisibility(R.id.sky, avail - restH >= 200 ? View.VISIBLE : View.GONE);
+        if (rest) v.setTextViewText(R.id.qrest, k.qrest);
+        PendingIntent ans = open(c, k.sess, k.sess.equals("m") ? 101 : 102);
+        v.setOnClickPendingIntent(R.id.root, ans);
+        v.setOnClickPendingIntent(R.id.answer, ans);
+        return v;
+    }
 
-        if (k.kind.equals("q")) {
-            v.setViewVisibility(R.id.qtext, View.VISIBLE);
-            v.setTextViewText(R.id.qtext, k.qtext);
-            // кнопка 48 dp — когда рядом остаётся место вопросу; иначе кнопка — вся карточка
-            if (avail >= 48 && w >= 230) {
-                v.setViewVisibility(R.id.answer, View.VISIBLE);
-                v.setTextViewText(R.id.answer, tr(prefs(c), "Ответить", "Answer"));
-            }
-            PendingIntent ans = open(c, k.sess, k.sess.equals("m") ? 101 : 102);
-            v.setOnClickPendingIntent(R.id.root, ans);
-            v.setOnClickPendingIntent(R.id.answer, ans);
-            return v;
-        }
+    /** Большой виджет: картинка сверху на всё свободное место. null — если места под картинку мало. */
+    /** Подпись не влезает в одну строку узкого виджета (заглавные 12 sp с разрядкой ≈ 8 dp на букву) */
+    static boolean label2(Card k, float w, float fs) {
+        return w < 230 && k.label.length() * 8 * fs > w - 28;
+    }
 
-        boolean hasBig = !k.big.isEmpty();
+    private static RemoteViews renderTall(Context c, Card k, float w, float h, float fs) {
+        boolean ring = k.hero == HERO_RING;
+        boolean l2 = label2(k, w, fs);
+        float avail = h - 24 - 17 * fs * (l2 ? 2 : 1) - 8;
+        float used = 0;
+        boolean hasBig = !ring && !k.big.isEmpty();
+        float bigSize = hasBig ? Math.max(14, Math.min(30 * Math.min(fs, 1.3f), fitWidth(k.big, w - 30))) : 0;
+        if (hasBig) used += bigSize * 1.2f + 8;
+        boolean sub = !ring && !k.sub.isEmpty();
+        if (sub) used += 19 * fs + 2;
+        boolean bar = !ring && k.bar != null;
+        if (bar) used += 14;
+        boolean barText = !k.barText.isEmpty() && (bar || ring);
+        if (barText) used += 17 * fs + (bar ? 3 : 11);
+        float heroMin = ring ? (Build.VERSION.SDK_INT >= 31 ? 100 : 148) : 90;
+        if (k.hero == HERO_GRID) heroMin = 4 * Math.min((w - 28) / 7f, 40) + 8;
+        // большой вид — когда все строки обычного вида уже помещаются и под картинку остаётся место;
+        // на очень высоком виджете (от ~300 dp) ради картинки можно убрать пояснения
+        int extras = Math.min(2, k.extra.size());
+        while (extras > 0 && avail - used - extras * (18 * fs + 4) < heroMin && h >= 290) extras--;
+        used += extras * (18 * fs + 4);
+        if (avail - used < heroMin) return null;
+        int[] exLines = {1, 1};
+        for (int i = 0; i < extras; i++) if (avail - used - 18 * fs >= heroMin + 60) { used += 18 * fs; exLines[i] = 2; }
+        float heroH = avail - used;
+
+        RemoteViews v = new RemoteViews(c.getPackageName(), R.layout.widget_progress_tall);
+        v.setTextViewText(R.id.label, k.label);
+        v.setInt(R.id.label, "setMaxLines", l2 ? 2 : 1);
+        v.setContentDescription(R.id.root, k.cd);
+        v.setViewVisibility(R.id.big, hasBig ? View.VISIBLE : View.GONE);
         if (hasBig) {
-            v.setViewVisibility(R.id.big, View.VISIBLE);
             v.setTextViewText(R.id.big, k.big);
             v.setTextColor(R.id.big, k.kind.equals("veha") ? GOLD : TEXT);
+            v.setTextViewTextSize(R.id.big, TypedValue.COMPLEX_UNIT_DIP, bigSize);
         }
-        // число подбирает размер само (от 14 dp), ему хватает ~22 dp; подпись под ним — 19 dp × масштаб шрифта
-        float rem = avail - (hasBig ? 22 : 0);
-        if (!k.sub.isEmpty() && (!hasBig || rem >= 19 * fs)) {
+        v.setViewVisibility(R.id.sub, sub ? View.VISIBLE : View.GONE);
+        if (sub) { v.setTextViewText(R.id.sub, k.sub); v.setInt(R.id.sub, "setMaxLines", 1); }
+        v.setViewVisibility(R.id.bar, bar ? View.VISIBLE : View.GONE);
+        if (bar) v.setProgressBar(R.id.bar, k.bar[1], Math.min(k.bar[0], k.bar[1]), false);
+        v.setViewVisibility(R.id.barText, barText ? View.VISIBLE : View.GONE);
+        if (barText) v.setTextViewText(R.id.barText, k.barText);
+        int[] ex = {R.id.extra1, R.id.extra2};
+        for (int i = 0; i < 2; i++) {
+            boolean on = i < extras;
+            v.setViewVisibility(ex[i], on ? View.VISIBLE : View.GONE);
+            if (on) { v.setTextViewText(ex[i], k.extra.get(i)); v.setInt(ex[i], "setMaxLines", exLines[i]); }
+        }
+
+        boolean img = k.hero == HERO_IMG;
+        // небо — за картинками и кольцом; за сеткой серии звёзды мешали бы точкам
+        v.setViewVisibility(R.id.sky, k.hero == HERO_GRID ? View.GONE : View.VISIBLE);
+        // картинка не больше своей доли свободного места: дерево — во всю высоту, венок — 90%, лист и знак Imast — половина
+        if (img && !k.heroBottom) {
+            float share = k.heroRes == R.drawable.widget_laurel ? 0.9f : 0.5f;
+            float box = Math.min(heroH, w - 28), size = box * share;
+            int px = Math.round((w - 28 - size) / 2 * c.getResources().getDisplayMetrics().density);
+            int py = Math.round(Math.max(0, heroH - size) / 2 * c.getResources().getDisplayMetrics().density);
+            v.setViewPadding(R.id.heroImg, px, py, px, py);
+        }
+        v.setViewVisibility(R.id.heroImg, img && !k.heroBottom ? View.VISIBLE : View.GONE);
+        v.setViewVisibility(R.id.heroEnd, img && k.heroBottom ? View.VISIBLE : View.GONE);
+        v.setViewVisibility(R.id.ringBox, ring ? View.VISIBLE : View.GONE);
+        v.setViewVisibility(R.id.grid, k.hero == HERO_GRID ? View.VISIBLE : View.GONE);
+        if (img) v.setImageViewResource(k.heroBottom ? R.id.heroEnd : R.id.heroImg, k.heroRes);
+        if (k.hero == HERO_GRID) fillGrid(v, k.strip == null ? "" : k.strip);
+        if (ring) {
+            float size = 140;
+            if (Build.VERSION.SDK_INT >= 31) {
+                size = Math.max(96, Math.min(Math.min(heroH - 4, w - 28), 260));
+                v.setViewLayoutWidth(R.id.ringBox, size, TypedValue.COMPLEX_UNIT_DIP);
+                v.setViewLayoutHeight(R.id.ringBox, size, TypedValue.COMPLEX_UNIT_DIP);
+            }
+            int[] b = k.bar != null ? k.bar : new int[]{0, 1};
+            v.setProgressBar(R.id.ring, b[1], Math.min(b[0], b[1]), false);
+            v.setTextViewText(R.id.ringBig, k.big.isEmpty() ? "—" : k.big);
+            v.setTextViewTextSize(R.id.ringBig, TypedValue.COMPLEX_UNIT_DIP, Math.max(16, Math.min(size * 0.3f, fitWidth(k.big.isEmpty() ? "—" : k.big, size * 0.6f))));
+            v.setTextViewText(R.id.ringSub, k.sub);
+            v.setInt(R.id.ringSub, "setMaxWidth", Math.round(size * 0.72f * c.getResources().getDisplayMetrics().density));
+        }
+        v.setOnClickPendingIntent(R.id.root, open(c, k.go, routeCode(k.go)));
+        return v;
+    }
+
+    /** Сетка серии 4×7: последние 28 дней по расписанию, слева направо, сверху вниз; пустые клетки не видны */
+    private static void fillGrid(RemoteViews v, String code) {
+        String s = code.length() > 28 ? code.substring(code.length() - 28) : code;
+        for (int i = 0; i < 28; i++) {
+            int id = GRID[i];
+            if (i >= s.length()) { v.setViewVisibility(id, View.INVISIBLE); continue; }
+            char ch = s.charAt(i);
+            v.setViewVisibility(id, View.VISIBLE);
+            v.setImageViewResource(id, ch == 'd' ? R.drawable.widget_dot_d : ch == 'f' ? R.drawable.widget_dot_f
+                    : ch == 't' ? R.drawable.widget_dot_t : R.drawable.widget_dot_x);
+        }
+    }
+
+    static final int[] GRID = {R.id.g0, R.id.g1, R.id.g2, R.id.g3, R.id.g4, R.id.g5, R.id.g6, R.id.g7, R.id.g8, R.id.g9,
+            R.id.g10, R.id.g11, R.id.g12, R.id.g13, R.id.g14, R.id.g15, R.id.g16, R.id.g17, R.id.g18, R.id.g19,
+            R.id.g20, R.id.g21, R.id.g22, R.id.g23, R.id.g24, R.id.g25, R.id.g26, R.id.g27};
+
+    /** Обычная раскладка: подпись, число и строка под ним; ниже — что поместится */
+    /**
+     * Низкий виджет (4×1, особенно при шрифте 130–150%): обычные поля и подпись съедают высоту, и число
+     * обрезается посередине. Поля сверху и снизу — 4 dp, подпись — 10 sp. Возвращает высоту под остальное.
+     */
+    static float compact(Context c, RemoteViews v, int box, float h, float fs) {
+        float d = c.getResources().getDisplayMetrics().density;
+        int px = Math.round(14 * d), py = Math.round(4 * d);
+        v.setViewPadding(box, px, py, px, py);
+        v.setTextViewTextSize(R.id.label, TypedValue.COMPLEX_UNIT_DIP, 10 * fs);
+        return h - 8 - 12 * fs - 2;
+    }
+
+    private static RemoteViews renderNormal(Context c, Card k, float w, float h, float fs) {
+        float avail = h - 24 - 17 * fs - 4;
+        RemoteViews v = new RemoteViews(c.getPackageName(), R.layout.widget_progress);
+        if (avail < (k.big.isEmpty() ? 19 * fs : 26)) avail = compact(c, v, R.id.root, h, fs);
+        v.setTextViewText(R.id.label, k.label);
+        // узкий виджет (2×2): длинная подпись — в две строки, если по высоте есть место
+        boolean l2 = label2(k, w, fs) && avail - 17 * fs >= 60;
+        v.setInt(R.id.label, "setMaxLines", l2 ? 2 : 1);
+        if (l2) avail -= 17 * fs;
+        v.setContentDescription(R.id.root, k.cd);
+        for (int id : new int[]{R.id.bar, R.id.barText, R.id.strip, R.id.extra1, R.id.extra2, R.id.big, R.id.sub, R.id.icon})
+            v.setViewVisibility(id, View.GONE);
+
+        boolean hasBig = !k.big.isEmpty();
+        // число — главное на карточке: строка под ним (14 sp) не должна быть крупнее его
+        final float BIG_MIN = Math.max(22, 21 * fs);
+        int ic = k.icon;
+        boolean icon = ic != 0 && w >= 230 && avail >= 40;
+        float textW = w - 28 - (icon ? 52 : 0) - 2;
+        String big = k.big, sub = k.sub;
+        // «12 раз подряд» в узком виджете (2×2) выходит заметно мельче строки под ним — крупно только число, слова — строкой ниже
+        // (только если эта строка поместится; иначе фраза остаётся целиком, пусть и мельче)
+        int sp = big.indexOf(' ');
+        if (hasBig && sp > 0 && big.length() - sp > 3 && Character.isDigit(big.charAt(0))
+                && fitWidth(big, textW) < 14 * fs * 0.85f && avail - BIG_MIN >= 19 * fs) {
+            String rest = big.substring(sp + 1);
+            sub = sub.isEmpty() ? rest : rest + (Character.isUpperCase(sub.charAt(0)) ? " · " : " ") + sub;
+            big = big.substring(0, sp);
+        }
+        float rem = avail - (hasBig ? BIG_MIN : 0);
+        if (!sub.isEmpty() && (!hasBig || rem >= 19 * fs)) {
             v.setViewVisibility(R.id.sub, View.VISIBLE);
-            v.setTextViewText(R.id.sub, k.sub);
+            v.setTextViewText(R.id.sub, sub);
             v.setInt(R.id.sub, "setMaxLines", 1);
-            rem -= 19 * fs;
+            rem -= 19 * fs + 2;
         }
-        if (k.icon != 0 && w >= 230 && avail >= 40) {
+        if (icon) {
             v.setViewVisibility(R.id.icon, View.VISIBLE);
-            v.setImageViewResource(R.id.icon, k.icon);
+            v.setImageViewResource(R.id.icon, ic);
         }
         if (k.bar != null) {
-            float need = 14 + (k.barText.isEmpty() ? 0 : 17 * fs + 3);
+            // полоса — и без пояснения, если на него не хватает места
+            boolean bt = !k.barText.isEmpty() && rem >= 14 + 17 * fs + 3;
+            float need = 14 + (bt ? 17 * fs + 3 : 0);
             if (rem >= need) {
                 rem -= need;
                 v.setViewVisibility(R.id.bar, View.VISIBLE);
                 v.setProgressBar(R.id.bar, k.bar[1], Math.min(k.bar[0], k.bar[1]), false);
-                if (!k.barText.isEmpty()) {
+                if (bt) {
                     v.setViewVisibility(R.id.barText, View.VISIBLE);
                     v.setTextViewText(R.id.barText, k.barText);
                 }
@@ -441,14 +633,34 @@ public class QuoteWidget extends AppWidgetProvider {
             rem -= line + 4;
             v.setViewVisibility(ex[i], View.VISIBLE);
             v.setTextViewText(ex[i], k.extra.get(i));
-            int lines = rem >= line + 18 * fs ? 2 : 1;
+            int lines = rem >= line + 18 * fs + 30 ? 2 : 1;
             if (lines == 2) rem -= line;
             v.setInt(ex[i], "setMaxLines", lines);
         }
-        if (!k.sub.isEmpty() && rem >= 19 * fs) v.setInt(R.id.sub, "setMaxLines", 2);
+        if (!sub.isEmpty() && rem >= 19 * fs + 30) { v.setInt(R.id.sub, "setMaxLines", 2); rem -= 19 * fs; }
+
+        if (hasBig) {
+            v.setViewVisibility(R.id.big, View.VISIBLE);
+            v.setTextViewText(R.id.big, big);
+            v.setTextColor(R.id.big, k.kind.equals("veha") ? GOLD : TEXT);
+            // высота строки ≈ 1,2 размера; сверху — не крупнее 40 dp × масштаб шрифта (до 1,3), по ширине — чтобы влезло целиком
+            // rem < 0 — места меньше BIG_MIN: число занимает всю оставшуюся высоту
+            float byH = (BIG_MIN + rem) / 1.2f;
+            v.setTextViewTextSize(R.id.big, TypedValue.COMPLEX_UNIT_DIP, Math.max(14, Math.min(Math.min(byH, 40 * Math.min(fs, 1.3f)), fitWidth(big, textW))));
+        }
 
         v.setOnClickPendingIntent(R.id.root, open(c, k.go, routeCode(k.go)));
         return v;
+    }
+
+    /** Самый крупный размер (dp), при котором текст шрифтом serif влезает в ширину widthDp одной строкой */
+    static float fitWidth(String text, float widthDp) {
+        Paint p = new Paint(Paint.ANTI_ALIAS_FLAG);
+        p.setTypeface(Typeface.SERIF);
+        p.setTextSize(100);
+        float w100 = p.measureText(text);
+        if (w100 <= 0) return 40;
+        return 100 * widthDp / w100 * 0.96f;
     }
 
     /** Кружки серии: золотой — отмечено, пунктир — прощённый пропуск, тусклый — пропуск, кольцо — сегодня ещё можно */
