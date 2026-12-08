@@ -16,6 +16,10 @@
 .settings .sback{align-self:flex-start;min-height:44px;padding:0 2px;font-size:15px}
 .settings>.btn.primary{margin-top:16px}
 .settings [data-act="erase"]{color:var(--red)}
+.sheet-top{position:sticky;top:-22px;z-index:3;display:flex;align-items:center;min-height:48px;margin:-22px -22px -8px;padding:4px 6px 0 12px;background:var(--surface);border-radius:20px 20px 0 0;flex-shrink:0}
+.sheet-top .sback{margin:0;min-height:44px;padding:0 6px}
+.sheet-top .xbtn{margin-left:auto;width:44px;height:44px;border:0;border-radius:50%;background:none;color:var(--muted);font-size:28px;line-height:1;cursor:pointer;padding:0}
+.sheet-top .xbtn:active{background:var(--surface2)}
 </style></head><body>
 <title>Imast демо</title>
 <meta name="claude:viewport-fit-sides" content="cover">
@@ -1957,8 +1961,11 @@ function modal(kind){
      T_('<button class="btn primary" data-act="permyes">Разрешить</button><button class="btn" data-act="permno">Не сейчас</button></div>');
   }
   $('#modal').innerHTML='<div class="overlay"'+((kind==='lock'||(kind==='forgot'&&locked))?' style="background:var(--bg);align-items:center"':'')+'>'+h+'</div>';
+  /* 08.12.2026 (просьба Марка, для iPhone без жеста «назад»): у каждого окна сверху закреплённая строка — «‹ Назад», если есть, и «×» */
+  var shT=$('#modal .sheet');if(shT&&!locked&&kind!=='lock'&&kind!=='welcome'&&kind!=='forgot'){var bar=document.createElement('div');bar.className='sheet-top';var bk=shT.querySelector('.sback');if(bk)bar.appendChild(bk);
+    bar.insertAdjacentHTML('beforeend','<button type="button" class="xbtn" data-act="close" aria-label="'+T_('Закрыть')+'">×</button>');shT.insertBefore(bar,shT.firstChild);}
   if(kind==='life'){var lt=$('#lf_t');if(lt&&!lt.value)lt.focus();else{var lb=$('#modal .btn');if(lb)lb.focus();}}
-  else if(kind!=='tedit'){var b=$('#modal .btn,#modal .keypad button');if(b)b.focus();}
+  else if(kind!=='tedit'){var b=$('#modal .btn,#modal .keypad button');if(b){try{b.focus({preventScroll:true});}catch(e){b.focus();}}}
   fitText();
 }
 
