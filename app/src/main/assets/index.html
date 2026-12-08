@@ -3,6 +3,19 @@
 @keyframes swr{from{opacity:.4;transform:translateX(-28px)}to{opacity:1;transform:none}}
 #view.swl{animation:swl .18s ease-out}#view.swr{animation:swr .18s ease-out}
 @media (prefers-reduced-motion:reduce){#view.swl,#view.swr{animation:none}}
+.settings .sgh{margin:16px 4px 6px;font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.settings .sgroup{border:1px solid var(--line);border-radius:14px;background:var(--surface);overflow:hidden}
+.settings .srow{display:flex;align-items:center;gap:12px;width:100%;min-height:56px;margin:0;padding:10px 14px;background:none;border:0;border-top:1px solid var(--line);border-radius:0;color:var(--fg);font:inherit;text-align:left;cursor:pointer}
+.settings .sgroup .srow:first-child{border-top:0}
+.settings .srow:active{background:var(--surface2)}
+.settings .sico{flex:none;width:32px;height:32px;border-radius:9px;display:grid;place-items:center;background:var(--surface2);color:var(--gold-ink)}
+.settings .sico svg{width:18px;height:18px}
+.settings .stxt{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.settings .stxt small{color:var(--muted);font-size:13px;line-height:1.3}
+.settings .chev{flex:none;color:var(--muted);font-size:22px;line-height:1}
+.settings .sback{align-self:flex-start;min-height:44px;padding:0 2px;font-size:15px}
+.settings>.btn.primary{margin-top:16px}
+.settings [data-act="erase"]{color:var(--red)}
 </style></head><body>
 <title>Imast демо</title>
 <meta name="claude:viewport-fit-sides" content="cover">
@@ -569,8 +582,6 @@ function wSettingsCard(){var neu=!!NATIVE.setWidgetState,old=!neu&&!!NATIVE.setW
      '<button class="btn" data-act="wcards">'+T_('Карточки виджета')+'</button>'
     :'<p class="small">'+T_('Виджет прогресса и виджет «Сегодня» — в приложении 1.21 и новее. Установите свежий APK поверх этого: записи сохранятся.')+'</p>'+
      '<a class="btn" href="'+APK_URL+'" style="text-align:center">'+T_('Скачать APK 1.21')+'</a>')+
-   ((neu||old)?T_('<label for="wmT">Утренние вопросы с<input type="time" id="wmT" value="')+wmT()+'"></label>'+
-     T_('<label for="weT">Вечерние вопросы с<input type="time" id="weT" value="')+weT()+'"></label>':'')+
    (neu?'<button class="btn" data-act="pinw" data-v="progress">'+T_('Добавить «Прогресс» на экран')+'</button>'+
      '<button class="btn" data-act="pinw" data-v="today">'+T_('Добавить «Сегодня» на экран')+'</button>'
     :old?T_('<button class="btn" data-act="pinw">Добавить виджет на экран</button>'):'')+'</div>';}
@@ -1832,9 +1843,20 @@ window.addEventListener('resize',function(){clearTimeout(fitText.t);fitText.t=se
 /* 08.12.2026 (просьба Марка): системный жест «назад» закрывает открытое окно. Окно добавляет запись в историю;
    «назад» (Android: WebView.goBack) снимает её — popstate закрывает окно. Закрыли кнопкой — лишняя запись убирается,
    если сразу после этого не было перехода в другой раздел. Экран кода-пароля так не закрывается. */
-function closeModal(){$('#modal').innerHTML='';if(modal.pushed){modal.pushed=false;setTimeout(function(){if(history.state&&history.state.imastM&&!$('#modal').firstChild){modal.ignorePop=true;try{history.back();}catch(e){}}},0);}}
+var SICO={look:'<circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 0 0 18z" fill="currentColor"/>',
+lang:'<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3.2 3 14.8 0 18M12 3c-3 3.2-3 14.8 0 18"/>',
+start:'<path d="M4 11l8-7 8 7v9a1 1 0 0 1-1 1h-5v-6h-4v6H5a1 1 0 0 1-1-1z"/>',
+notif:'<path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15z"/><path d="M10 20a2 2 0 0 0 4 0"/>',
+widgets:'<rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="16" height="7" rx="1.5"/>',
+security:'<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>',
+data:'<path d="M12 3v12M7 10l5 5 5-5"/><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/>',
+help:'<path d="M4 5h16v11H9l-5 4z"/>',
+more:'<circle cx="6" cy="12" r="1.3"/><circle cx="12" cy="12" r="1.3"/><circle cx="18" cy="12" r="1.3"/>'};
+function closeModal(){$('#modal').innerHTML='';var n=modal.spPushed?2:1;modal.sp=null;modal.spPushed=false;if(modal.pushed){modal.pushed=false;setTimeout(function(){if(history.state&&history.state.imastM&&!$('#modal').firstChild){modal.ignorePop=true;try{history.go(-n);}catch(e){}}},0);}}
 window.addEventListener('popstate',function(){if(modal.ignorePop){modal.ignorePop=false;return;}var m=$('#modal');if(!m||!m.firstChild)return;
-  if(locked){try{history.pushState({imastM:1},'',location.href);}catch(e){}return;}modal.pushed=false;m.innerHTML='';});
+  if(locked){try{history.pushState({imastM:1},'',location.href);}catch(e){}return;}
+  if(modal.sp){modal.sp=null;modal.spPushed=false;modal.erase=false;modal('settings');return;}
+  modal.pushed=false;m.innerHTML='';});
 function modal(kind){
   if(!modal.pushed){try{history.pushState({imastM:1},'',location.href);modal.pushed=true;}catch(e){}}
   var h='';
@@ -1843,31 +1865,43 @@ function modal(kind){
      T_('<ul class="plain"><li>Данные хранятся только на этом устройстве, ничего не отправляется.</li><li>Всё внутри видите только вы: обманув приложение, вы обманываете себя.</li><li>Комментарии наставника заготовлены заранее.</li>')+(NATIVE?T_('<li>Напоминания, будильник и календарь работают по-настоящему.</li>'):T_('<li>Будильники в демо имитируются.</li>'))+'</ul>'+
      T_('<button class="btn primary" data-act="sample">Посмотреть с примером за 3 недели</button><button class="btn" data-act="fresh">Начать с нуля</button><button class="btn" data-act="pasteopen">Восстановить из копии</button>')+'<button class="linkbtn" data-act="lang" data-v="'+(LANG==='ru'?'en':'ru')+'">'+(LANG==='ru'?'English version':'Русская версия')+'</button></div>';
   }else if(kind==='settings'){
-    h=T_('<div class="sheet" role="dialog" aria-modal="true" aria-label="Настройки"><h2>Настройки</h2>')+
-     T_('<p class="small muted">Всё хранится только на этом телефоне. Аккаунтов и серверов нет.</p>')+
-     '<div class="card" style="margin:0"><h3>Язык · Language</h3><div class="seg" style="grid-template-columns:1fr 1fr" role="group" aria-label="Язык · Language"><button data-act="lang" data-v="ru" aria-pressed="'+(LANG==='ru')+'">Русский</button><button data-act="lang" data-v="en" aria-pressed="'+(LANG==='en')+'">English</button></div></div>'+
-     '<div class="card" style="margin:0"><h3>'+T_('Оформление')+'</h3><div class="seg" style="grid-template-columns:1fr" role="group" aria-label="'+T_('Оформление')+'">'+[['dark',T_('Ночной Рим')],['light',T_('Рим в зените')],['auto',T_('Как в телефоне')]].map(function(x){return '<button data-act="theme" data-v="'+x[0]+'" aria-pressed="'+(THEME===x[0])+'">'+x[1]+'</button>';}).join('')+'</div><p class="muted small">'+T_('«Как в телефоне»: днём «Рим в зените», ночью «Ночной Рим» — если в телефоне тёмная тема включается сама.')+'</p></div>'+
-     T_('<div class="card" style="margin:0"><h3>Вход</h3><div class="switch"><span>Код из 4 цифр при каждом открытии</span><button class="chipbtn" data-act="pin" aria-pressed="')+!!(S.pin&&S.pin.h)+'">'+(S.pin&&S.pin.h?T_('Включено'):T_('Выключено'))+'</button></div>'+
-       (S.pin&&S.pin.h?T_('<button class="btn ghost" data-act="pinchange">Изменить код</button>'):'')+
-       T_('<p class="muted small">Если включён отпечаток, код остаётся запасным способом входа. Забытый код восстановить нельзя: останется сбросить приложение и вернуть записи из файла копии.</p></div>')+
-     T_('<div class="card" style="margin:0"><h3>Стартовый экран</h3><p class="muted small">Утром и вечером Imast открывается на «Дневнике», днём — на «Привычках».</p>')+
+    /* 08.12.2026 (просьба Марка): настройки как в хороших приложениях — короткий список разделов, внутри каждого свои пункты.
+       «Назад» (кнопка или системный жест) возвращает к списку. Ни один прежний пункт не убран. */
+    var SP=modal.sp,cc=function(x){return x.replace(/<div class="card" style="margin:0">/g,'<div class="card">');};
+    if(!SP){
+      var ico=function(k){return '<span class="sico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">'+SICO[k]+'</svg></span>';};
+      var row=function(k,t,v){return '<button class="srow" data-act="sp" data-v="'+k+'">'+ico(k)+'<span class="stxt"><span>'+t+'</span>'+(v?'<small>'+v+'</small>':'')+'</span><span class="chev" aria-hidden="true">›</span></button>';};
+      var thn={dark:T_('Ночной Рим'),light:T_('Рим в зените'),auto:T_('Как в телефоне')}[THEME]||'';
+      h='<div class="sheet settings" role="dialog" aria-modal="true" aria-label="'+T_('Настройки')+'"><h2>'+T_('Настройки')+'</h2>'+
+        '<p class="small muted">'+T_('Всё хранится только на этом телефоне. Аккаунтов и серверов нет.')+'</p>'+
+        '<p class="sgh">'+T_('Основное')+'</p><div class="sgroup">'+row('look',T_('Оформление'),thn)+row('lang',T_('Язык · Language'),LANG==='en'?'English':'Русский')+row('start',T_('Стартовый экран'),T_('Привычки днём с ')+startA())+'</div>'+
+        (NATIVE?'<p class="sgh">'+T_('Дневник')+'</p><div class="sgroup">'+row('notif',T_('Напоминания'),S.jr?T_('Включено'):T_('Выключено'))+row('widgets',T_('Виджеты'),'')+'</div>':'')+
+        '<p class="sgh">'+T_('Безопасность и данные')+'</p><div class="sgroup">'+row('security',T_('Код и отпечаток'),(S.pin&&S.pin.h)?T_('Код включён'):T_('Выключено'))+
+          row('data',T_('Копия и данные'),T_('Последняя копия: ')+(S.lastBackup?S.lastBackup.split('-').reverse().join('.'):T_('ещё не сохранялась')))+'</div>'+
+        '<p class="sgh">'+T_('Ещё')+'</p><div class="sgroup">'+row('help',T_('Поддержка'),T_('Сообщить о проблеме, написать автору'))+row('more',T_('Дополнительно'),'')+'</div>'+
+        '<button class="btn primary" data-act="close">'+T_('Закрыть')+'</button></div>';
+    }else{
+      var ttl={look:T_('Оформление'),lang:T_('Язык · Language'),start:T_('Стартовый экран'),notif:T_('Напоминания'),widgets:T_('Виджеты'),security:T_('Код и отпечаток'),data:T_('Копия и данные'),help:T_('Поддержка'),more:T_('Дополнительно')}[SP]||'',b='';
+      if(SP==='look')b=cc(('<div class="card" style="margin:0"><h3>'+T_('Оформление')+'</h3><div class="seg" style="grid-template-columns:1fr" role="group" aria-label="'+T_('Оформление')+'">'+[['dark',T_('Ночной Рим')],['light',T_('Рим в зените')],['auto',T_('Как в телефоне')]].map(function(x){return '<button data-act="theme" data-v="'+x[0]+'" aria-pressed="'+(THEME===x[0])+'">'+x[1]+'</button>';}).join('')+'</div><p class="muted small">'+T_('«Как в телефоне»: днём «Рим в зените», ночью «Ночной Рим» — если в телефоне тёмная тема включается сама.')+'</p></div>'));
+      else if(SP==='lang')b=cc(('<div class="card" style="margin:0"><h3>Язык · Language</h3><div class="seg" style="grid-template-columns:1fr 1fr" role="group" aria-label="Язык · Language"><button data-act="lang" data-v="ru" aria-pressed="'+(LANG==='ru')+'">Русский</button><button data-act="lang" data-v="en" aria-pressed="'+(LANG==='en')+'">English</button></div></div>'));
+      else if(SP==='start')b=cc((T_('<div class="card" style="margin:0"><h3>Стартовый экран</h3><p class="muted small">Утром и вечером Imast открывается на «Дневнике», днём — на «Привычках».</p>')+
        T_('<label for="saT">«Привычки» с<input type="time" id="saT" value="')+startA()+'"></label>'+
-       T_('<label for="sbT">«Дневник» снова с<input type="time" id="sbT" value="')+startB()+'"></label></div>'+
-     T_('<p class="muted small">Последняя резервная копия: ')+(S.lastBackup?S.lastBackup.split('-').reverse().join('.'):T_('ещё не сохранялась'))+'.</p>'+
-     T_('<div><div class="muted small" style="margin-bottom:6px">Время суток для проверки</div><div class="seg" style="grid-template-columns:repeat(3,1fr)">')+
-       [['auto',T_('Авто')],['m',T_('Утро')],['e',T_('Вечер')]].map(function(x){return '<button data-act="tm" data-v="'+x[0]+'" aria-pressed="'+(S.timeMode===x[0])+'">'+x[1]+'</button>';}).join('')+'</div></div>'+
-     (NATIVE?T_('<p class="muted small">Версия приложения: ')+esc((NATIVE.version&&NATIVE.version())||'1.0')+'</p>':'')+
-     (NATIVE?wSettingsCard():'')+
-     (NATIVE?T_('<div class="switch"><span>Напоминать о дневнике (')+wmT()+T_(' и ')+weT()+')</span><button class="chipbtn" data-act="jr" aria-pressed="'+(!!S.jr)+'">'+(S.jr?T_('Включено'):T_('Выключено'))+'</button></div>'+
-       T_('<div class="switch"><span>Вход по отпечатку</span><button class="chipbtn" data-act="bio" aria-pressed="')+(!!S.bio)+'">'+(S.bio?T_('Включено'):T_('Выключено'))+'</button></div>'+
-       T_('<button class="btn" data-act="perms">Настройки разрешений Android</button>'):'')+
-     T_('<button class="btn" data-act="export">Сохранить резервную копию</button>')+
+       T_('<label for="sbT">«Дневник» снова с<input type="time" id="sbT" value="')+startB()+'"></label></div>'));
+      else if(SP==='notif')b=NATIVE?(T_('<div class="switch"><span>Напоминать о дневнике (')+wmT()+T_(' и ')+weT()+')</span><button class="chipbtn" data-act="jr" aria-pressed="'+(!!S.jr)+'">'+(S.jr?T_('Включено'):T_('Выключено'))+'</button></div>')+'<div class="card"><h3>'+T_('Вопросы дня')+'</h3>'+T_('<label for="wmT">Утренние вопросы с<input type="time" id="wmT" value="')+wmT()+'"></label>'+
+     T_('<label for="weT">Вечерние вопросы с<input type="time" id="weT" value="')+weT()+'"></label>'+'<p class="muted small">'+T_('С этого времени вопросы встают наверх «Дневника», виджет и напоминание показывают их час.')+'</p></div>':'';
+      else if(SP==='widgets')b=NATIVE?wSettingsCard():'';
+      else if(SP==='security')b=cc((T_('<div class="card" style="margin:0"><h3>Вход</h3><div class="switch"><span>Код из 4 цифр при каждом открытии</span><button class="chipbtn" data-act="pin" aria-pressed="')+!!(S.pin&&S.pin.h)+'">'+(S.pin&&S.pin.h?T_('Включено'):T_('Выключено'))+'</button></div>'+
+       (S.pin&&S.pin.h?T_('<button class="btn ghost" data-act="pinchange">Изменить код</button>'):'')+
+       T_('<p class="muted small">Если включён отпечаток, код остаётся запасным способом входа. Забытый код восстановить нельзя: останется сбросить приложение и вернуть записи из файла копии.</p></div>')))+(NATIVE?(T_('<div class="switch"><span>Вход по отпечатку</span><button class="chipbtn" data-act="bio" aria-pressed="')+(!!S.bio)+'">'+(S.bio?T_('Включено'):T_('Выключено'))+'</button></div>'):'');
+      else if(SP==='data')b=(T_('<p class="muted small">Последняя резервная копия: ')+(S.lastBackup?S.lastBackup.split('-').reverse().join('.'):T_('ещё не сохранялась'))+'.</p>')+(T_('<button class="btn" data-act="export">Сохранить резервную копию</button>')+
      T_('<label class="btn" for="importf" style="text-align:center">Восстановить из файла копии<input type="file" id="importf" accept=".txt,.json,text/plain,application/json" hidden></label>')+
      T_('<button class="btn" data-act="pasteopen">Вставить копию текстом</button>')+
-     T_('<button class="btn" data-act="sample">Загрузить пример за 3 недели</button>')+
-     '<button class="btn" data-act="report">'+T_('Сообщить о проблеме')+'</button>'+
-     '<button class="btn" data-act="erase">'+(modal.erase?T_('Точно стереть всё?'):T_('Стереть все данные'))+'</button>'+
-     T_('<button class="btn primary" data-act="close">Закрыть</button></div>');
+     T_('<button class="btn" data-act="sample">Загрузить пример за 3 недели</button>'))+('<button class="btn" data-act="erase">'+(modal.erase?T_('Точно стереть всё?'):T_('Стереть все данные'))+'</button>');
+      else if(SP==='help')b=('<button class="btn" data-act="report">'+T_('Сообщить о проблеме')+'</button>')+'<button class="btn" data-act="fb">'+T_('Написать автору')+'</button>'+((NATIVE?T_('<p class="muted small">Версия приложения: ')+esc((NATIVE.version&&NATIVE.version())||'1.0')+'</p>':''));
+      else if(SP==='more')b=(NATIVE?(T_('<button class="btn" data-act="perms">Настройки разрешений Android</button>')):'')+(T_('<div><div class="muted small" style="margin-bottom:6px">Время суток для проверки</div><div class="seg" style="grid-template-columns:repeat(3,1fr)">')+
+       [['auto',T_('Авто')],['m',T_('Утро')],['e',T_('Вечер')]].map(function(x){return '<button data-act="tm" data-v="'+x[0]+'" aria-pressed="'+(S.timeMode===x[0])+'">'+x[1]+'</button>';}).join('')+'</div></div>');
+      h='<div class="sheet settings" role="dialog" aria-modal="true" aria-label="'+ttl+'"><button class="linkbtn sback" data-act="spback">‹ '+T_('Настройки')+'</button><h2>'+ttl+'</h2>'+b+'</div>';
+    }
   }else if(kind==='report'){
     h=reportSheet();
   }else if(kind==='savefail'){
@@ -1969,7 +2003,7 @@ function seed(){
 /* ---------- события ---------- */
 document.addEventListener('click',function(e){
   var t=e.target.closest('[data-go],[data-act],#btnSettings');if(!t)return;
-  if(t.id==='btnSettings'){modal.erase=false;modal('settings');return;}
+  if(t.id==='btnSettings'){modal.erase=false;modal.sp=null;modal('settings');return;}
   if(t.dataset.go){go(t.dataset.go);return;}
   var a=t.dataset.act,d=today();
   if(a==='note'){viewQuotes.open=!viewQuotes.open;render();}
@@ -2148,6 +2182,8 @@ document.addEventListener('click',function(e){
     if(lix>=0)la[lix]=lr;else la.push(lr);modal.life=null;save();closeModal();render();toast(lix>=0?T_('Дата изменена'):T_('Дата добавлена в таймлайн'));}
   else if(a==='lifedel'){lifeRead();if(!modal.life)return;if(!modal.life.delAsk){modal.life.delAsk=true;modal('life');return;}var ldid=modal.life.id;S.life=lifeOf().filter(function(x){return x.id!==ldid;});modal.life=null;save();closeModal();render();toast(T_('Дата удалена'));}
   else if(a==='close'){closeModal();}
+  else if(a==='sp'){modal.sp=t.dataset.v;modal.erase=false;try{history.pushState({imastM:1,sp:1},'',location.href);modal.spPushed=true;}catch(e){}modal('settings');var sh=$('#modal .sheet');if(sh)sh.scrollTop=0;}
+  else if(a==='spback'){if(modal.spPushed){try{history.back();}catch(e){modal.sp=null;modal('settings');}}else{modal.sp=null;modal('settings');}}
   else if(a==='offinfo'){modal('offline');}
   else if(a==='arcmore'){viewDiary.arcN=(viewDiary.arcN||7)+14;render();}
 });
