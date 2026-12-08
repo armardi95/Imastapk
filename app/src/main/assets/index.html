@@ -1829,8 +1829,14 @@ function fitText(){padBottom();try{
   }
 }catch(e){}}
 window.addEventListener('resize',function(){clearTimeout(fitText.t);fitText.t=setTimeout(fitText,150);});
-function closeModal(){$('#modal').innerHTML='';}
+/* 08.12.2026 (просьба Марка): системный жест «назад» закрывает открытое окно. Окно добавляет запись в историю;
+   «назад» (Android: WebView.goBack) снимает её — popstate закрывает окно. Закрыли кнопкой — лишняя запись убирается,
+   если сразу после этого не было перехода в другой раздел. Экран кода-пароля так не закрывается. */
+function closeModal(){$('#modal').innerHTML='';if(modal.pushed){modal.pushed=false;setTimeout(function(){if(history.state&&history.state.imastM&&!$('#modal').firstChild){modal.ignorePop=true;try{history.back();}catch(e){}}},0);}}
+window.addEventListener('popstate',function(){if(modal.ignorePop){modal.ignorePop=false;return;}var m=$('#modal');if(!m||!m.firstChild)return;
+  if(locked){try{history.pushState({imastM:1},'',location.href);}catch(e){}return;}modal.pushed=false;m.innerHTML='';});
 function modal(kind){
+  if(!modal.pushed){try{history.pushState({imastM:1},'',location.href);modal.pushed=true;}catch(e){}}
   var h='';
   if(kind==='welcome'){
     h=T_('<div class="sheet" role="dialog" aria-modal="true" aria-label="Добро пожаловать"><h2>Imast</h2><p class="caption">')+esc(splashPhrase())+T_('</p><p class="muted small">Демо: вопросы дня, дневник, задачник, привычки и график прогресса. Все разделы — на панели внизу экрана.</p>')+
