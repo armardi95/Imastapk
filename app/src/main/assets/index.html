@@ -1,5 +1,9 @@
 <!doctype html>
-<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="icon" type="image/svg+xml" href="icon.svg"><style>html,body{margin:0}</style></head><body>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="icon" type="image/svg+xml" href="icon.svg"><style>html,body{margin:0}@keyframes swl{from{opacity:.4;transform:translateX(28px)}to{opacity:1;transform:none}}
+@keyframes swr{from{opacity:.4;transform:translateX(-28px)}to{opacity:1;transform:none}}
+#view.swl{animation:swl .18s ease-out}#view.swr{animation:swr .18s ease-out}
+@media (prefers-reduced-motion:reduce){#view.swl,#view.swr{animation:none}}
+</style></head><body>
 <title>Imast демо</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=Inter:wght@400;500;600&display=swap">
@@ -1053,7 +1057,7 @@ function hStats(h){var td=today(),ch=h.checks||{},from=h.start||td,run=0,best=0,
   return {run:run,best:best,miss:miss,ok30:ok30,n30:n30};}
 function viewHabits(){var tb=viewHabits.tab||'h',due=allDue().length;
   var seg='<div class="seg s3" style="grid-template-columns:repeat(3,1fr)" role="group" aria-label="'+T_('Раздел')+'">'+[['h',T_('Привычки')],['t',T_('Задачи')+(due?' · '+due:'')],['a',T_('Дни без')]].map(function(x){return '<button data-act="htab" data-v="'+x[0]+'" aria-pressed="'+(tb===x[0])+'">'+x[1]+'</button>';}).join('')+'</div>';
-  return '<h2>'+T_('Привычки')+'</h2>'+seg+(tb==='t'?viewTasks():tb==='a'?viewAbst():habitsBody());
+  return '<h2>'+(tb==='t'?T_('Задачи'):tb==='a'?T_('Дни без'):T_('Привычки'))+'</h2>'+seg+(tb==='t'?viewTasks():tb==='a'?viewAbst():habitsBody());
 }
 function habitsBody(){
   var d=today(),m=totalChecks()*0.2,t=tier(m);
@@ -1177,6 +1181,17 @@ function setZoom(nz,fx,fy){var w=$('#bw'),bd=$('#bd'),sz=$('#bsz');if(!w||!bd)re
   w.scrollLeft=px*nz-fx;w.scrollTop=py*nz-fy;}
 (function(){var d0=0,z0=1,mid=null;
   function dist(t){var a=t[0],b=t[1];return Math.hypot(a.clientX-b.clientX,a.clientY-b.clientY);}
+/* 08.12.2026 (просьба Марка): смахнуть влево/вправо — соседняя вкладка «Привычки · Задачи · Дни без».
+   Не срабатывает: у краёв экрана (там системный жест «назад»), в полях ввода, на доске задач и в прокручиваемых вбок лентах, при открытом окне. */
+(function(){var sx=0,sy=0,st=0,ok=false,TABS=['h','t','a'];
+  document.addEventListener('touchstart',function(e){ok=false;if(e.touches.length!==1||route()!=='habits')return;var tc=e.touches[0],W=window.innerWidth;
+    if(tc.clientX<28||tc.clientX>W-28)return;var m=$('#modal');if(m&&m.firstChild)return;
+    var el=e.target;if(!el.closest||!el.closest('#view')||el.closest('input,textarea,select,[contenteditable],#bw,.board-wrap,.scroll,.seg'))return;
+    sx=tc.clientX;sy=tc.clientY;st=Date.now();ok=true;},{passive:true});
+  document.addEventListener('touchend',function(e){if(!ok)return;ok=false;var tc=e.changedTouches[0],dx=tc.clientX-sx,dy=tc.clientY-sy;
+    if(Date.now()-st>700||Math.abs(dx)<70||Math.abs(dx)<Math.abs(dy)*1.8)return;var sel=window.getSelection&&String(window.getSelection());if(sel)return;
+    var i=TABS.indexOf(viewHabits.tab||'h'),n=i+(dx<0?1:-1);if(n<0||n>=TABS.length)return;
+    viewHabits.tab=TABS[n];viewTasks.delAsk=false;render();var v=$('#view');if(v){v.classList.remove('swl','swr');void v.offsetWidth;v.classList.add(dx<0?'swl':'swr');}},{passive:true});})();
   document.addEventListener('touchstart',function(e){var w=e.target.closest&&e.target.closest('#bw');if(!w||e.touches.length!==2)return;d0=dist(e.touches);z0=viewTasks.z||0.75;var r=w.getBoundingClientRect();mid=[(e.touches[0].clientX+e.touches[1].clientX)/2-r.left,(e.touches[0].clientY+e.touches[1].clientY)/2-r.top];},{passive:true});
   document.addEventListener('touchmove',function(e){if(!d0||e.touches.length!==2)return;var w=e.target.closest&&e.target.closest('#bw');if(!w)return;e.preventDefault();setZoom(z0*dist(e.touches)/d0,mid[0],mid[1]);},{passive:false});
   document.addEventListener('touchend',function(e){if(e.touches.length<2)d0=0;},{passive:true});
