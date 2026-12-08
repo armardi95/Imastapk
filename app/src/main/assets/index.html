@@ -455,6 +455,8 @@ function REF(r){return LANG==='en'?String(r).replace(/,\s*/,'.'):r;}
 var LOC=LANG==='en'?'en-US':'ru-RU';
 document.documentElement.lang=LANG;
 if(LANG==='en'){document.title='Imast demo';[['.brand-btn','aria-label','Imast, teaching: Stoicism. Choose a teaching'],['#btnSettings','aria-label','Settings'],['#fab','aria-label','Help'],['#tabs','aria-label','Sections']].forEach(function(x){var el=document.querySelector(x[0]);if(el)el.setAttribute(x[1],x[2]);});var cs=document.getElementById('chipSample');if(cs)cs.textContent='Sample';var db=document.getElementById('demoBar');if(db){db.setAttribute('aria-label','Demo version. Message the author');db.innerHTML='<span>Demo</span><span aria-hidden="true">·</span><b>Message the author</b>';}}
+// 08.12.2026: встроенная офлайн-копия хранит данные отдельно — показать это вместо «Демо · Написать автору».
+if(location.protocol==='file:'){var odb=document.getElementById('demoBar');if(odb){odb.setAttribute('data-act','offinfo');odb.setAttribute('aria-label',T_('Офлайн-копия: записи хранятся отдельно'));odb.innerHTML='<span>'+T_('Офлайн-копия')+'</span><span aria-hidden="true">·</span><b>'+T_('записи отдельно')+'</b>';}}
 /* Оформление (07.12.2026): dark — «Ночной Рим» (по умолчанию), light — «Рим в зените», auto — как в телефоне */
 var THEME=(function(){try{var t=localStorage.getItem('imast-theme');if(t==='auto'||t==='light'||t==='dark')return t;}catch(e){}return 'dark';})();
 function applyTheme(){if(THEME==='auto')document.documentElement.removeAttribute('data-theme');else document.documentElement.setAttribute('data-theme',THEME);}
@@ -654,7 +656,7 @@ function exportData(){var txt=JSON.stringify(S),name='imast-'+today()+'.json';
 function hasData(){return Object.keys(S.days).length>0||S.habits.length>0||(S.tasks||[]).some(function(t){return !t.sample;});}
 function daysBetween(a,b){return Math.round((dayNum(parse(b))-dayNum(parse(a))));}
 function backupDue(){if(!hasData())return false;if(S.backupSnooze&&today()<S.backupSnooze)return false;return !S.lastBackup||daysBetween(S.lastBackup,today())>=7;}
-function save(){var s=JSON.stringify(S); mem=s; try{localStorage.setItem(KEY,s);}catch(e){} if(typeof widgetSoon==='function')widgetSoon();}
+function save(){var s=JSON.stringify(S); mem=s; try{localStorage.setItem(KEY,s);}catch(e){saveFail();} if(typeof widgetSoon==='function')widgetSoon();}
 
 /* ---------- утилиты ---------- */
 function $(s){return document.querySelector(s);}
@@ -676,6 +678,8 @@ function phase(){
 }
 function rec(date){return S.days[date]||(S.days[date]={});}
 function done(date,sess){var r=S.days[date];return !!(r&&r[sess]&&r[sess].length===3);}
+// 08.12.2026: если телефон не дал записать данные (нет места, запрет хранилища) — сказать один раз за запуск и предложить копию.
+function saveFail(){if(saveFail.on)return;saveFail.on=1;setTimeout(function(){try{modal('savefail');}catch(e){toast(T_('Запись не сохранилась на телефоне. Сделайте копию.'));}},300);}
 function toast(t){var el=$('#toast');el.textContent=t;el.hidden=false;clearTimeout(toast.t);toast.t=setTimeout(function(){el.hidden=true;},2600);}
 
 /* ---------- цитаты (пересказ, не дословный перевод) ---------- */
@@ -1823,6 +1827,15 @@ function modal(kind){
      T_('<button class="btn primary" data-act="close">Закрыть</button></div>');
   }else if(kind==='report'){
     h=reportSheet();
+  }else if(kind==='savefail'){
+    h='<div class="sheet" role="alertdialog" aria-modal="true" aria-label="'+T_('Данные не сохранились')+'"><h2>'+T_('Данные не сохранились')+'</h2>'+
+     '<p>'+T_('Телефон не дал Imast записать изменения: возможно, закончилась память. Пока приложение открыто, всё на месте — сделайте копию, чтобы не потерять записи.')+'</p>'+
+     '<button class="btn primary" data-act="export">'+T_('Сделать копию')+'</button><button class="btn" data-act="fb">'+T_('Написать автору')+'</button><button class="btn" data-act="close">'+T_('Закрыть')+'</button></div>';
+  }else if(kind==='offline'){
+    h='<div class="sheet" role="dialog" aria-modal="true" aria-label="'+T_('Офлайн-копия')+'"><h2>'+T_('Офлайн-копия')+'</h2>'+
+     '<p>'+T_('Сейчас нет интернета, и Imast открыл копию, встроенную в приложение.')+'</p>'+
+     '<p>'+T_('Записи здесь хранятся отдельно от обычной версии: с интернетом вы их не увидите. Чтобы перенести — сделайте копию здесь и восстановите её, когда интернет появится.')+'</p>'+
+     '<button class="btn primary" data-act="export">'+T_('Сделать копию')+'</button><button class="btn" data-act="close">'+T_('Понятно')+'</button></div>';
   }else if(kind==='fb'){
     h=fbSheet();
   }else if(kind==='lock'){
@@ -2092,6 +2105,7 @@ document.addEventListener('click',function(e){
     if(lix>=0)la[lix]=lr;else la.push(lr);modal.life=null;save();closeModal();render();toast(lix>=0?T_('Дата изменена'):T_('Дата добавлена в таймлайн'));}
   else if(a==='lifedel'){lifeRead();if(!modal.life)return;if(!modal.life.delAsk){modal.life.delAsk=true;modal('life');return;}var ldid=modal.life.id;S.life=lifeOf().filter(function(x){return x.id!==ldid;});modal.life=null;save();closeModal();render();toast(T_('Дата удалена'));}
   else if(a==='close'){closeModal();}
+  else if(a==='offinfo'){modal('offline');}
 });
 document.addEventListener('input',function(e){
   if(/^e_[a-z]$/.test(e.target.id)&&viewDiary.ed){viewDiary.ed.v[e.target.id.slice(2)]=e.target.value;draftPut();}
