@@ -17,16 +17,68 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.7'
-      - name: Build debug APK
+      # С 1.23 (08.12.2026): публичный APK подписывается ключом imast-release.p12, пароль — секрет IMAST_KEY_PASSWORD.
+      # Нет секрета → собирается только тестовый APK (артефакт), GitHub Release не создаётся,
+      # чтобы новая версия не ушла людям с публичным тестовым ключом.
+      - name: Release key
+        id: key
+        env:
+          IMAST_KEY_PASSWORD: ${{ secrets.IMAST_KEY_PASSWORD }}
+        run: |
+          set -e
+          if [ -z "$IMAST_KEY_PASSWORD" ]; then
+            echo "::warning::Нет секрета IMAST_KEY_PASSWORD — собираю только тестовый APK, релиз не создаю."
+            echo "ready=false" >> "$GITHUB_OUTPUT"; exit 0
+          fi
+          if [ ${#IMAST_KEY_PASSWORD} -lt 20 ]; then
+            echo "::error::Пароль IMAST_KEY_PASSWORD короче 20 символов — ключ лежит в открытом репозитории, нужен длинный пароль."; exit 1
+          fi
+          if [ ! -f app/imast-release.p12 ]; then
+            echo "Создаю ключ подписи релизов (один раз)"
+            keytool -genkeypair -storetype PKCS12 -keystore app/imast-release.p12 -alias imast \
+              -keyalg RSA -keysize 4096 -validity 10000 -dname "CN=Imast, O=Imast, C=AM" \
+              -storepass:env IMAST_KEY_PASSWORD -keypass:env IMAST_KEY_PASSWORD
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add app/imast-release.p12
+            git commit -m "Ключ подписи релизов imast-release.p12 (зашифрован паролем из GitHub Secrets)"
+            git pull --rebase origin main
+            git push origin HEAD:main
+          fi
+          keytool -list -storetype PKCS12 -keystore app/imast-release.p12 -storepass:env IMAST_KEY_PASSWORD >/dev/null
+          echo "ready=true" >> "$GITHUB_OUTPUT"
+      - name: Build test APK (no release key)
+        if: steps.key.outputs.ready != 'true'
         run: gradle assembleDebug --no-daemon
+      - name: Build release APK
+        if: steps.key.outputs.ready == 'true'
+        env:
+          IMAST_KEY_PASSWORD: ${{ secrets.IMAST_KEY_PASSWORD }}
+        run: |
+          gradle assembleRelease --no-daemon
+          cp app/build/outputs/apk/release/app-release.apk imast.apk
+      - name: Copy test APK
+        if: steps.key.outputs.ready != 'true'
+        run: cp app/build/outputs/apk/debug/app-debug.apk imast.apk
+      # Пока секрета нет — проверяем, что подписанная сборка вообще собирается (временный ключ, сразу удаляется).
+      - name: Check release build with a throwaway key
+        if: steps.key.outputs.ready != 'true'
+        run: |
+          set -e
+          export IMAST_KEY_PASSWORD=$(openssl rand -hex 16)
+          keytool -genkeypair -storetype PKCS12 -keystore app/imast-release.p12 -alias imast -keyalg RSA -keysize 2048 \
+            -validity 1 -dname "CN=Test" -storepass:env IMAST_KEY_PASSWORD -keypass:env IMAST_KEY_PASSWORD
+          gradle assembleRelease --no-daemon
+          ls -l app/build/outputs/apk/release/
+          rm -f app/imast-release.p12 app/build/outputs/apk/release/*.apk
       - uses: actions/upload-artifact@v4
         with:
           name: imast-apk
-          path: app/build/outputs/apk/debug/app-debug.apk
+          path: imast.apk
       # Публичная ссылка на APK (06.12.2026): для каждой новой versionName — GitHub Release с файлом imast.apk.
       # Последняя версия всегда по адресу https://github.com/armardi95/Imastapk/releases/latest/download/imast.apk
       - name: Publish GitHub Release for a new version
-        if: github.ref == 'refs/heads/main'
+        if: github.ref == 'refs/heads/main' && steps.key.outputs.ready == 'true'
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
@@ -34,6 +86,5 @@ jobs:
           if gh release view "v$V" -R "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
             echo "Release v$V already exists"; exit 0
           fi
-          cp app/build/outputs/apk/debug/app-debug.apk imast.apk
-          gh release create "v$V" imast.apk -R "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" \
+          gh release create "v$V" imast.apk -R "$GITHUB_REPOSITORY" --target "$(git rev-parse HEAD)" \
             --title "Imast $V (демо)" --notes-file .github/release-notes.md --latest

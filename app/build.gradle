@@ -10,13 +10,25 @@ android {
         applicationId 'app.imast.demo'
         minSdk 24
         targetSdk 34
-        versionCode 23
-        versionName '1.22'
+        versionCode 24
+        versionName '1.23'
     }
 
-    // Постоянный ключ тестовых сборок: новый APK ставится поверх старого и данные сохраняются.
-    // Для Google Play будет отдельный секретный ключ, он в репозиторий не попадёт.
+    // imast-debug.jks — ключ ТОЛЬКО для тестовых сборок (эмулятор, «Widget check»): его пароль публичный.
+    // С 1.23 публичный APK подписывается ключом imast-release.p12. Файл лежит в репозитории зашифрованным,
+    // пароль — только в GitHub Secrets (IMAST_KEY_PASSWORD) и у Марка. Ключ создаёт сам workflow «Build APK»
+    // при первом запуске с секретом. Без пароля ключ бесполезен; потерять пароль — значит больше не выпустить обновление.
     signingConfigs {
+        release {
+            def kp = System.getenv('IMAST_KEY_PASSWORD')
+            if (kp) {
+                storeFile file('imast-release.p12')
+                storeType 'pkcs12'
+                storePassword kp
+                keyAlias 'imast'
+                keyPassword kp
+            }
+        }
         debug {
             storeFile file('imast-debug.jks')
             storePassword 'android'
@@ -31,6 +43,7 @@ android {
         }
         release {
             minifyEnabled false
+            signingConfig signingConfigs.release
         }
         // Только для проверки виджетов на эмуляторе (workflow «Widget check»): + WidgetCheckActivity с тестовыми данными.
         // Публичный APK собирается из debug, этого кода в нём нет.
@@ -43,6 +56,12 @@ android {
 
     buildFeatures {
         buildConfig true
+    }
+
+    // Сборка публичного APK не должна падать из-за предупреждений lint.
+    lint {
+        checkReleaseBuilds false
+        abortOnError false
     }
 
     compileOptions {
