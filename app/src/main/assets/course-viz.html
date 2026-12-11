@@ -1,0 +1,357 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Схема блока — Стоицизм с нуля</title>
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#F5EFE3,#0C1426);--card:light-dark(#FDFBF6,#141D36);--card2:light-dark(#EDE4D2,#1B2747);--ink:light-dark(#1C2130,#ECE4D3);--mute:light-dark(#5A5D6B,#A3ACC2);--line:light-dark(#DCCFB6,#2A3760);--gold:light-dark(#DDB65A,#D4AE5A);--goldk:light-dark(#7F5B12,#D4AE5A);--pur:light-dark(#8E3566,#E3A6C6);--purbg:light-dark(#F3E3EC,#3A1731);--torch:light-dark(#B4570F,#EE9A52);--lau:light-dark(#3B6B44,#9DBE84);--laubg:light-dark(#E3EEDF,#1C3326);--man:light-dark(#A3362A,#EE8E7D);--manbg:light-dark(#F7E3DE,#3A1A20);--sci:light-dark(#E7EAF1,#17223E);--scik:light-dark(#3E4A66,#B7C0D6);--marble:light-dark(#FFFFFF,#E6DECD);--stone:light-dark(#E6DAC4,#33406A);--wall:light-dark(#E0D3BA,#101932);--sky1:light-dark(#F7EBD2,#070D1C);--sky2:light-dark(#F1DDB6,#1B2747);--orb:light-dark(#E7A04E,#ECE4D3);--skin:light-dark(#E9CFAD,#D9C2A0);--skin2:light-dark(#D4B087,#B7976F);--eggw:light-dark(#FFFDF7,#E6DECD)}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;background:transparent}
+body{background:var(--card);color:var(--ink);font:16px/1.5 "Golos Text",Inter,system-ui,-apple-system,"Segoe UI",sans-serif;padding:12px;overflow-x:hidden}
+h3{font-family:Forum,"Times New Roman",serif;font-weight:400;font-size:24px;margin:0 0 6px;line-height:1.15}
+p{margin:0 0 10px}
+.cap{font-size:14px;color:var(--mute);margin:10px 0 0}
+.btn,.ghost{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:8px 16px;border-radius:12px;font:600 15px/1.2 "Golos Text",system-ui,sans-serif;cursor:pointer;text-align:center}
+.btn{background:var(--gold);color:#1C2130;border:1px solid var(--goldk)}
+.ghost{background:transparent;color:var(--ink);border:1px solid var(--line)}
+.btn.sm{min-height:40px;font-size:14px;padding:6px 12px}
+.tabs{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
+.tab{min-height:40px;padding:6px 14px;border-radius:999px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:500 15px "Golos Text",system-ui,sans-serif;cursor:pointer}
+.tab.on{background:var(--purbg);border-color:var(--pur)}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:14px;align-items:center}
+@media(max-width:560px){.two{grid-template-columns:minmax(0,1fr)}}
+.two svg,svg{width:100%;height:auto;display:block}
+.parts{display:grid;gap:8px}
+.part{display:block;text-align:left;min-height:44px;padding:8px 12px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:15px/1.4 "Golos Text",system-ui,sans-serif;cursor:pointer}
+.part span{display:block;color:var(--mute);font-size:14px}
+.part.on{border-color:var(--pur);background:var(--purbg)}
+.fs{fill:var(--stone);stroke:var(--ink);stroke-width:1.6}
+.fw{fill:var(--eggw);stroke:var(--mute);stroke-width:1}
+.fg{fill:var(--gold)}.fl{fill:var(--lau)}.fr{fill:var(--man)}.ft{fill:var(--torch)}
+.fm{fill:var(--marble);stroke:var(--ink);stroke-width:1.2}
+.fh{fill:var(--skin);stroke:var(--ink);stroke-width:1.6}
+.fh2{fill:var(--skin2);stroke:var(--pur);stroke-width:2.2}
+.ln{stroke:var(--ink);stroke-width:1.6;fill:none;stroke-linecap:round}
+.fence{fill:none;stroke:var(--goldk);stroke-width:5;stroke-dasharray:2 9;stroke-linecap:round}
+.bone{stroke:var(--ink);stroke-width:3;fill:none;stroke-linecap:round}
+.hl,.hl *{stroke:var(--pur)!important;stroke-width:5!important}
+.sp{stroke:var(--ink);stroke-width:2.5;stroke-linecap:round}
+.gr{stroke:var(--mute);stroke-width:2}
+.arr{stroke:var(--pur);stroke-width:4;stroke-linecap:round;fill:none}
+.water{fill:var(--sci)}.surf{stroke:var(--scik);stroke-width:2}
+.ring{fill:var(--torch);stroke:var(--card);stroke-width:2}
+.rl{font:600 12px "Golos Text",system-ui,sans-serif;fill:var(--ink);paint-order:stroke;stroke:var(--card);stroke-width:3px;text-anchor:middle}
+.star{fill:var(--orb);opacity:.7}
+.chain{display:grid;gap:8px}
+.node{display:grid;grid-template-columns:minmax(0,1fr);gap:2px;text-align:left;width:100%;min-height:44px;padding:8px 12px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:15px/1.4 "Golos Text",system-ui,sans-serif;cursor:pointer}
+.node b{font-size:16px}.node small{color:var(--mute);font-size:13px}
+.node.on{border-color:var(--pur);background:var(--purbg)}
+.node.z{border-color:var(--goldk)}
+.down{text-align:center;color:var(--mute);line-height:1;margin:-2px 0}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{min-height:40px;padding:6px 12px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:15px/1.3 "Golos Text",system-ui,sans-serif;cursor:pointer;text-align:left}
+.chip.on{border-color:var(--pur);background:var(--purbg)}
+.chip.ok{border-color:var(--lau);background:var(--laubg)}
+.chip.no{border-color:var(--man);background:var(--manbg)}
+.info{margin-top:12px;padding:12px 14px;border-radius:12px;background:var(--card2);font-size:15px}
+.info:empty{display:none}
+.tl{display:grid;gap:4px}
+.row-b{display:grid;grid-template-columns:7.5em minmax(0,1fr);align-items:center;gap:8px;width:100%;min-height:34px;padding:2px 4px;border:0;border-radius:8px;background:none;color:var(--ink);font:14px/1.2 "Golos Text",system-ui,sans-serif;cursor:pointer;text-align:left}
+.row-b.on{background:var(--purbg)}
+.trk{position:relative;height:14px;border-radius:7px;background:var(--card2)}
+.trk i{position:absolute;top:0;bottom:0;border-radius:7px;min-width:6px}
+.ph-e{background:var(--gold)}.ph-m{background:var(--torch)}.ph-r{background:var(--pur)}.ph-s{background:var(--mute)}.ph-x{background:var(--man)}
+.axis{display:grid;grid-template-columns:7.5em minmax(0,1fr);gap:8px;font-size:12px;color:var(--mute);padding:0 4px}
+.axis div{position:relative;height:18px}
+.axis div span{position:absolute;transform:translateX(-50%);white-space:nowrap}
+.lgd{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:12px;color:var(--mute);margin-top:10px}
+.lgd i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+.meter{display:grid;gap:10px}
+.mrow{display:grid;grid-template-columns:minmax(0,1fr) 9.5em;gap:10px;align-items:center}
+@media(max-width:520px){.mrow{grid-template-columns:minmax(0,1fr)}}
+.segs{display:grid;grid-template-columns:repeat(4,1fr);gap:3px}
+.segs i{height:12px;border-radius:3px;background:var(--card2)}
+.segs.l4 i,.segs.l3 i:nth-child(-n+3){background:var(--lau)}
+.segs.l2 i:nth-child(-n+2){background:var(--gold)}
+.segs.l1 i:nth-child(1){background:var(--torch)}
+.segs.l0 i{background:var(--manbg);outline:1px solid var(--man)}
+.segs.lo i{background:transparent;outline:1px dashed var(--mute)}
+.mlab{font-size:13px;color:var(--mute);display:block;margin-top:3px}
+.grid2{display:grid;grid-template-columns:auto minmax(0,1fr) minmax(0,1fr);gap:6px;font-size:14px}
+.gh{color:var(--mute);font-size:13px;align-self:end;padding:0 4px}
+.gr2{color:var(--mute);font-size:13px;writing-mode:vertical-rl;transform:rotate(180deg);text-align:center;align-self:center}
+.cell{padding:10px;border-radius:12px;background:var(--bg);border:1px solid var(--line);min-height:90px}
+.cell b{display:block;font-size:15px;margin-bottom:3px}
+.cell.p{border-color:color-mix(in srgb,var(--man) 50%,transparent)}
+.cell.e{border-color:color-mix(in srgb,var(--lau) 60%,transparent)}
+.cell.nil{border-style:dashed}
+.steps{display:grid;gap:6px;margin-top:14px;font-size:15px}
+.steps p{margin:0;padding:8px 12px;border-radius:10px;background:var(--card2)}
+.steps p.hot{background:var(--manbg)}
+.steps p.cool{background:var(--laubg)}
+.fork{display:grid;gap:10px}
+.fq,.fo{margin:0;padding:12px 14px;border-radius:12px;text-align:center}
+.fq{background:var(--card2);font-weight:600}
+.fo{background:var(--laubg)}
+.fb{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+.strip{display:grid;grid-template-columns:1fr 1fr 1.4fr;gap:4px;margin-top:14px;font-size:14px;text-align:center}
+.strip span{padding:10px 4px;border-radius:10px;background:var(--card2)}
+.strip span:last-child{background:var(--purbg);font-weight:600}
+input[type=range]{width:100%;height:40px;accent-color:var(--pur)}
+.ev{display:grid;gap:6px}
+.evr{display:grid;grid-template-columns:5.2em minmax(0,1fr);gap:10px;padding:8px 0;border-bottom:1px solid var(--line)}
+.evr b{font-family:Forum,serif;font-size:17px;font-weight:400;line-height:1.2}
+.tg{font-size:12px;font-weight:600;padding:1px 8px;border-radius:999px;margin-right:6px}
+.tg.w{background:var(--card2);color:var(--mute)}.tg.s{background:var(--manbg);color:var(--man)}.tg.d{background:var(--purbg);color:var(--pur)}
+.cmpv{display:grid;gap:8px}
+.cmpv div{display:grid;grid-template-columns:9em minmax(0,1fr);gap:10px;padding:8px 0;border-bottom:1px solid var(--line);font-size:15px}
+@media(max-width:480px){.cmpv div{grid-template-columns:minmax(0,1fr);gap:2px}}
+.cmpv .k{color:var(--mute);font-size:14px}
+.diff{color:var(--man);font-weight:600;font-size:13px;margin-left:6px;white-space:nowrap}
+.bins{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+.score{font-size:14px;color:var(--mute);margin-top:8px}
+</style>
+</head>
+<body>
+<div id="v"></div>
+<script>
+(function(){
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const tx=s=>s.replace(/\[\[\w+\|([^\]]+)\]\]/g,'$1');
+const el0=document.getElementById('v');
+const TL=[['Эпикур','−341','−270',-341,-270,'x','Соперник. Основал школу «Сад» около 306 г. до н. э.: цель — удовольствие как отсутствие страданий, мир — атомы и случай.'],
+ ['Зенон','ок. 334','262 до н. э.',-334,-262,'e','Основатель. Около 300 г. до н. э. начал учить в Пёстрой Стое. Сочинения утрачены.'],
+ ['Клеанф','ок. 330','230 до н. э.',-330,-230,'e','Второй глава школы. Сохранился «Гимн Зевсу» — редкий почти целый текст ранней Стои.'],
+ ['Хрисипп','ок. 279','206 до н. э.',-279,-206,'e','Третий глава, систематизатор. 705 свитков — дошли только фрагменты.'],
+ ['Диоген Вавилонский','ок. 230','150 до н. э.',-230,-150,'e','Глава школы. В 155 г. до н. э. приехал в Рим с посольством философов — римляне впервые широко слышат стоика.'],
+ ['Панетий','ок. 185','109 до н. э.',-185,-109,'m','Друг Сципиона Эмилиана; смягчил учение. Источник Цицерона «Об обязанностях».'],
+ ['Посидоний','ок. 135','51 до н. э.',-135,-51,'m','Уроженец Апамеи (Сирия), работал на Родосе; учёный-энциклопедист. Его лекции слушал Цицерон.'],
+ ['Цицерон','106','43 до н. э.',-106,-43,'s','Не стоик (последователь Академии), но главный латинский пересказчик стоицизма.'],
+ ['Сенека','ок. 4 до н. э.','65 н. э.',-4,65,'r','Писатель, сенатор, советник Нерона. Дошли письма и трактаты.'],
+ ['Музоний Руф','ок. 25','100 н. э.',25,100,'r','Учитель Эпиктета. Лекции дошли в записях ученика.'],
+ ['Эпиктет','ок. 50','135 н. э.',50,135,'r','Бывший раб. «Беседы» записал Арриан.'],
+ ['Марк Аврелий','121','180 н. э.',121,180,'r','Император. «Размышления» — личные записи.'],
+ ['Диоген Лаэртский','III в.','н. э.',200,250,'s','Пересказ учения стоиков (книга VII) — через пятьсот лет после Зенона. Даты жизни неизвестны.']];
+const CMPR=[['Мировой пожар',['Да: мир периодически сгорает и рождается вновь','Нет: мир вечен','Да']],
+ ['Гадания',['Возможны: всё связано причинами','Сомневался','Защищал; интересовался астрологией']],
+ ['Душа',['Целиком разумна; страсть — ошибка разума; после смерти живёт какое-то время','Смертна: гибнет вместе с телом (Цицерон, «Тускуланские беседы» I 79)','Есть неразумные силы (по враждебному Галену)']],
+ ['Хватит ли добродетели для счастья',['Да','Нет: нужны ещё здоровье и средства (по Диогену Лаэртскому; спорно)','Нет, как у Панетия (то же свидетельство; спорно)']],
+ ['Для кого пишет',['Для теории и идеала мудреца','Для продвигающихся: долг, роли, приличие','Наука, история, география как часть философии']]];
+const SEN=[['ок. 4 до н. э.','w','Родился в Кордубе (Испания) в семье всадника, знатока риторики.'],['41','w','При Клавдии сослан на Корсику на восемь лет; пишет там утешения.'],['49','d','Агриппина возвращает его — воспитывать Нерона (ему 11–12 лет).'],['54–62','d','Нерон — император; Сенека и префект Бурр фактически ведут дела.'],['55–56','s','«О милосердии»: учит юного Нерона быть мягким правителем.'],['58','d','Сенатор Суиллий публично спрашивает: какая философия за четыре года принесла 300 миллионов сестерциев? (Тацит, «Анналы» XIII 42).'],['ок. 58','s','«О блаженной жизни»: мудрец может владеть богатством, если оно не владеет им.'],['59','d','Нерон убивает мать. По Тациту, молва считала Сенеку автором письма сенату с оправданием (XIV 11).'],['62','d','После смерти Бурра просит отставки и предлагает Нерону своё состояние (XIV 53–56).'],['62–65','s','На покое: «Нравственные письма к Луцилию», «Исследования о природе».'],['65','d','Заговор Пизона. Участие Сенеки не доказано, но Нерон приказывает ему умереть. Тацит описывает смерть по образцу Сократа (XV 60–64).']];
+const EV=[['Мнения о вещах влияют на эмоции; выросшая из этой идеи КПТ работает при депрессии и тревоге','4','сильные данные','Обзор метаанализов: Hofmann и др., 2012. Эффект при депрессии, вероятно, завышен из-за неопубликованных неудач (Cuijpers и др., 2010). И это КПТ, а не стоицизм.'],
+ ['Изменить оценку ситуации — снизить переживание','3','умеренные','Метаанализ 306 экспериментальных сравнений: d ≈ 0,36 по всем показателям эмоции (Webb и др., 2012).'],
+ ['Люди с философскими стоическими установками благополучнее','2','корреляция','SABS: связь с процветанием и устойчивостью (LeBon и др., 2025). Что причина, а что следствие — неизвестно.'],
+ ['Курс «Стоическая неделя» улучшает самочувствие','1','слабые','Показатели участников растут, но нет контрольной группы и есть самоотбор.'],
+ ['Эмоция — это только суждение','1','частично','Оценка важна, но эмоции включают быстрые телесные процессы, которые не ждут согласия.'],
+ ['Свобода совместима с детерминизмом','o','открытый вопрос','59% философов принимают компатибилизм (PhilPapers, 2020). Опытом это не решается.'],
+ ['Бытовой «стоицизм»: терпеть и молчать полезно','0','не подтверждается','«Стоическая идеология» связана с меньшим благополучием (Karl и др., 2022). Привычное подавление связано с симптомами (Aldao и др., 2010).'],
+ ['Пневма, четыре стихии, мировой пожар, разум в сердце','0','опровергнуто','Современная физика и биология.']];
+
+const VZ={
+egg(el){
+ const M=[['Яйцо',[['Скорлупа','логика','Защищает: не пускает ложное внутрь.'],['Белок','этика','Как жить и поступать.'],['Желток','физика','Сердцевина: как устроен мир.']]],
+ ['Сад',[['Ограда','логика','Не пускает ложь внутрь.'],['Почва и деревья','физика','То, на чём всё растёт.'],['Плоды','этика','Ради них сад и сажают.']]],
+ ['Животное',[['Кости и сухожилия','логика','Каркас и связки.'],['Плоть','этика','То, что видно и действует.'],['Душа','физика','То, что всё оживляет.']]]];
+ let m=0,h=0;
+ const H=i=>i===h?' hl':'';
+ const svg=()=>{
+  if(m===0)return `<svg viewBox="0 0 200 180" aria-hidden="true"><ellipse cx="100" cy="92" rx="66" ry="82" class="fs${H(0)}"/><ellipse cx="100" cy="96" rx="54" ry="68" class="fw${H(1)}"/><circle cx="100" cy="108" r="28" class="fg${H(2)}"/></svg>`;
+  if(m===1){let t='',f='';[48,100,152].forEach(x=>{t+=`<rect x="${x-5}" y="96" width="10" height="44" class="ft"/><circle cx="${x}" cy="84" r="26" class="fl"/>`;f+=`<circle cx="${x-10}" cy="80" r="6" class="fr"/><circle cx="${x+9}" cy="90" r="6" class="fr"/><circle cx="${x+4}" cy="70" r="5" class="fr"/>`});
+   return `<svg viewBox="0 0 200 180" aria-hidden="true"><rect x="16" y="136" width="168" height="26" rx="4" class="ft" opacity=".55"/><g class="${h===1?'hl':''}">${t}</g><g class="${h===2?'hl':''}">${f}</g><rect x="8" y="34" width="184" height="134" rx="10" class="fence${H(0)}"/></svg>`}
+  return `<svg viewBox="0 0 200 180" aria-hidden="true"><g class="${h===1?'hl':''}"><ellipse cx="92" cy="92" rx="62" ry="32" class="fs"/><circle cx="160" cy="64" r="18" class="fs"/><rect x="48" y="112" width="12" height="42" rx="5" class="fs"/><rect x="120" y="112" width="12" height="42" rx="5" class="fs"/></g><g class="${h===0?'hl':''}"><path d="M40 88 Q92 76 148 70" class="bone"/><path d="M54 92 V150 M126 86 V150" class="bone"/></g><circle cx="104" cy="94" r="15" class="fg${H(2)}" opacity=".9"/></svg>`};
+ const draw=()=>{el.innerHTML=`<div class="tabs" role="group" aria-label="Образ философии">${M.map((x,i)=>`<button type="button" class="tab${i===m?' on':''}" data-m="${i}">${x[0]}</button>`).join('')}</div>
+<div class="two"><div>${svg()}</div><div class="parts">${M[m][1].map((p,i)=>`<button type="button" class="part${i===h?' on':''}" data-h="${i}"><b>${p[0]}</b> — ${p[1]}<span>${p[2]}</span></button>`).join('')}</div></div>
+<p class="cap">${m===2?'Посидоний предпочитал этот образ: части живого тела не отделить друг от друга.':'Три образа философии — у Диогена Лаэртского (VII 40). Нажми часть, чтобы выделить её.'}</p>`;
+  el.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{m=+b.dataset.m;h=0;draw()});
+  el.querySelectorAll('[data-h]').forEach(b=>b.onclick=()=>{h=+b.dataset.h;draw()})};
+ draw()},
+
+tree(el){
+ const N=[['Сократ','469–399 до н. э.','Добродетель — знание; никто не делает зла добровольно; важно не что у тебя есть, а как ты этим пользуешься.'],
+ ['Антисфен','ученик Сократа','Добродетели достаточно для счастья; нужна лишь сила духа, как у Сократа.'],
+ ['Диоген Синопский','IV в. до н. э.','Жить по природе, без лишнего; презирать условности, славу и деньги.'],
+ ['Кратет Фиванский','учитель Зенона','Раздал имущество; «мягкий» киник, которого любили в Афинах.'],
+ ['Зенон из Китиона','около 334–262 до н. э.','Соединил всё это в систему и около 300 г. до н. э. начал учить в Пёстрой Стое.']];
+ const X=[['Стильпон','мегарская школа: споры, логика, невозмутимость'],['Диодор Крон и Филон','диалектика: как устроены рассуждения о возможном'],['Полемон','Академия Платона: «жить по природе»']];
+ let a=4;
+ const draw=()=>{el.innerHTML=`<div class="chain">${N.map((x,i)=>`${i?'<div class="down" aria-hidden="true">↓</div>':''}<button type="button" class="node${i===a?' on':''}${i===4?' z':''}" data-i="${i}"><b>${x[0]}</b><small>${x[1]}</small></button>`).join('')}</div>
+<p class="cap" style="margin:14px 0 8px">Ещё учился у:</p><div class="chips">${X.map((x,i)=>`<button type="button" class="chip${a===10+i?' on':''}" data-i="${10+i}">${x[0]}</button>`).join('')}</div>
+<div class="info">${a>=10?'<b>'+X[a-10][0]+'</b>: '+X[a-10][1]+'.':'<b>'+N[a][0]+'</b>: '+N[a][2]}</div>`;
+  el.querySelectorAll('[data-i]').forEach(b=>b.onclick=()=>{a=+b.dataset.i;draw()})};
+ draw()},
+
+time(el){
+ const R=TL,lo=-350,hi=260,p=v=>((v-lo)/(hi-lo)*100).toFixed(2);
+ let a=1;
+ const draw=()=>{el.innerHTML=`<div class="tl">${R.map((r,i)=>`<button type="button" class="row-b${i===a?' on':''}" data-i="${i}"><span>${r[0]}</span><span class="trk"><i class="ph-${r[5]}" style="left:${p(r[3])}%;width:${(p(r[4])-p(r[3])).toFixed(2)}%"></i></span></button>`).join('')}</div>
+<div class="axis"><span></span><div>${[-300,-150,0,150].map(v=>`<span style="left:${p(v)}%">${v<0?'−'+(-v):v}</span>`).join('')}</div></div>
+<div class="lgd"><span><i class="ph-e"></i>ранняя</span><span><i class="ph-m"></i>средняя</span><span><i class="ph-r"></i>римская</span><span><i class="ph-s"></i>источники</span><span><i class="ph-x"></i>соперник</span><span>минус — до н. э.</span></div>
+<div class="info"><b>${R[a][0]}</b> (${R[a][1]} — ${R[a][2]}). ${R[a][6]}</div>`;
+  el.querySelectorAll('[data-i]').forEach(b=>b.onclick=()=>{a=+b.dataset.i;draw()})};
+ draw()},
+
+hand(el){
+ const T=[['Открытая ладонь','Впечатление','Что-то явилось уму. Ты ещё ничего не решил.'],['Пальцы согнуты','Согласие','«Да, это так». Здесь начинается твоя ответственность.'],['Кулак','Схватывание','Согласие с верным, ясным впечатлением: ты крепко «схватил» предмет.'],['Кулак, сжатый другой рукой','Знание','Схватывание, которое не выбить никакими доводами. По Зенону, оно есть только у мудреца.']];
+ let s=0;
+ const svg=()=>{let f='';const palm='<rect x="84" y="166" width="52" height="22" class="fh"/>';
+  if(s<2){const h=s===0?[60,72,70,56]:[30,36,34,28];for(let i=0;i<4;i++){const y=98-h[i];f+=`<rect x="${72+i*19}" y="${y}" width="17" height="${h[i]+12}" rx="8.5" class="fh"/>`}
+   f+=`<rect x="64" y="96" width="92" height="76" rx="22" class="fh"/>`;
+   f+=s===0?`<rect x="36" y="112" width="17" height="52" rx="8.5" class="fh" transform="rotate(-38 44 138)"/>`:`<rect x="44" y="118" width="17" height="44" rx="8.5" class="fh" transform="rotate(-20 52 140)"/>`;
+   if(s===1)for(let i=0;i<4;i++)f+=`<path d="M${74+i*19} ${98-[30,36,34,28][i]+10} q7 -8 14 0" class="ln"/>`}
+  else{f+=`<rect x="64" y="80" width="92" height="92" rx="24" class="fh"/>`;for(let i=0;i<4;i++)f+=`<circle cx="${80+i*20}" cy="86" r="11" class="fh"/>`;f+=`<path d="M70 108 H150 M70 128 H150" class="ln"/><rect x="58" y="130" width="70" height="20" rx="10" class="fh"/>`;
+   if(s===3)f+=`<path d="M30 176 Q28 120 70 112 L150 108 Q196 112 190 150 Q186 182 150 184 L60 186 Q34 186 30 176 Z" class="fh2" opacity=".96"/><path d="M76 140 Q118 132 168 138 M76 156 Q118 150 170 154 M80 172 Q118 166 166 170" class="ln"/>`}
+  return `<svg viewBox="0 0 220 196" aria-hidden="true">${palm}${f}</svg>`};
+ const draw=()=>{el.innerHTML=`<div class="tabs" role="group" aria-label="Шаги жеста Зенона">${T.map((x,i)=>`<button type="button" class="tab${i===s?' on':''}" data-s="${i}">${i+1}. ${x[1]}</button>`).join('')}</div>
+<div class="two"><div>${svg()}</div><div><p style="margin:0 0 4px;color:var(--mute)">${T[s][0]}</p><h3>${T[s][1]}</h3><p style="margin:0">${T[s][2]}</p>${s<3?'<p style="margin:12px 0 0"><button type="button" class="btn sm" data-s="'+(s+1)+'">Сжать дальше</button></p>':''}</div></div>
+<p class="cap">Так Зенон показывал путь к знанию (Цицерон, «Учение академиков» II 145).</p>`;
+  el.querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>{s=+b.dataset.s;draw()})};
+ draw()},
+
+scale(el){
+ const R=[['Камень','hexis','сцепление','Пневма только удерживает форму.'],['Растение','physis','природа','Добавляются рост и питание.'],['Животное','psyche','душа','Добавляются восприятие и влечение.'],['Человек','logike','разумная душа','Добавляется разум: впечатление → согласие → действие.']];
+ let a=3;
+ const draw=()=>{el.innerHTML=`<p style="margin:0 0 10px;font-weight:600">Одна пневма — четыре уровня напряжения</p><div class="chain">${R.map((r,i)=>`<button type="button" class="node${i===a?' on':''}" data-i="${i}"><b>${r[0]} · ${r[2]}</b><span class="segs l${i+1}" style="margin-top:6px"><i></i><i></i><i></i><i></i></span></button>`).join('')}</div>
+<div class="info"><b>${R[a][0]}</b>: ${R[a][2]}. ${R[a][3]}</div>`;
+  el.querySelectorAll('.node').forEach(b=>b.onclick=()=>{a=+b.dataset.i;draw()})};
+ draw()},
+
+cyl(el){
+ const C={c:['Цилиндр','Толчок тот же — цилиндр катится далеко. Так он устроен.'],t:['Волчок','Толчок тот же — волчок крутится на месте. Так он устроен.'],k:['Куб','Толчок тот же — куб переваливается раз и встаёт. Куба у Хрисиппа нет — это наш пример.']};
+ let sh='c',raf=0;
+ el.innerHTML=`<div class="tabs" role="group" aria-label="Форма предмета">${Object.keys(C).map(k=>`<button type="button" class="tab${k===sh?' on':''}" data-k="${k}">${C[k][0]}</button>`).join('')}</div>
+<svg viewBox="0 44 320 82" aria-hidden="true"><line x1="0" y1="112" x2="320" y2="112" class="gr"/><g id="cyo"></g><path id="arr" d="M2 90 H24 M16 82 L24 90 L16 98" class="arr"/></svg>
+<div class="row" style="margin-top:6px"><button type="button" class="btn sm" id="push">Толкнуть</button></div>
+<p class="cap" id="cyc"></p>
+<div class="steps"><p><b>Толчок</b> — впечатление извне: внешняя, «вспомогательная» причина.</p><p><b>Форма</b> — твой характер: главная причина.</p><p><b>Движение</b> — твоё согласие и поступок. За него отвечаешь ты.</p></div>`;
+ const g=el.querySelector('#cyo'),arr=el.querySelector('#arr'),cap=el.querySelector('#cyc');
+ const ease=t=>1-Math.pow(1-t,3);
+ const frame=t=>{arr.style.opacity=t<.12?1:.25;
+  if(sh==='c'){const x=48+222*ease(t),a=(x-48)/22;g.innerHTML=`<circle cx="${x}" cy="90" r="22" class="fs"/><line x1="${x}" y1="90" x2="${x+22*Math.cos(a)}" y2="${90+22*Math.sin(a)}" class="sp"/><circle cx="${x}" cy="90" r="3" class="fg"/>`}
+  else if(sh==='t'){const a=ease(t)*Math.PI*14,w=Math.sin(t*Math.PI*8)*(1-t)*7;g.innerHTML=`<g transform="rotate(${w.toFixed(2)} 56 112)"><path d="M56 112 L32 82 Q56 66 80 82 Z" class="fs"/><ellipse cx="56" cy="82" rx="24" ry="7" class="fm"/><line x1="56" y1="76" x2="56" y2="54" class="sp"/><line x1="${(56+15*Math.sin(a)).toFixed(1)}" y1="85" x2="${(56+6*Math.sin(a)).toFixed(1)}" y2="104" class="sp"/></g>`}
+  else{const ang=90*ease(Math.min(1,t*1.5));g.innerHTML=`<rect x="40" y="68" width="44" height="44" class="fs" transform="rotate(${ang.toFixed(1)} 84 112)"/>`}};
+ const run=()=>{cancelAnimationFrame(raf);cap.textContent=C[sh][1];if(reduce){frame(1);return}const t0=performance.now();const step=now=>{const t=Math.min(1,(now-t0)/1600);frame(t);if(t<1)raf=requestAnimationFrame(step)};raf=requestAnimationFrame(step)};
+ el.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>{sh=b.dataset.k;el.querySelectorAll('[data-k]').forEach(x=>x.classList.toggle('on',x===b));cancelAnimationFrame(raf);frame(0);cap.textContent='Нажми «Толкнуть».'});
+ el.querySelector('#push').onclick=run;
+ frame(0);cap.textContent='Нажми «Толкнуть».'},
+
+sort(el){
+ const Z={good:'Благо',pref:'Предпочтительное безразличное',dis:'Непредпочтительное безразличное',abs:'Совсем безразличное',bad:'Зло'};
+ const I=[['Мудрость','good','Знание того, что хорошо и что плохо, — сама добродетель.'],['Справедливость','good','Добродетель полезна при любых обстоятельствах.'],['Здоровье','pref','Естественно выбирать. Но и больной может быть добродетелен и счастлив.'],['Богатство','pref','Им пользуются и хорошо, и плохо — значит, не благо.'],['Слава','pref','Зависит от чужих мнений, а не от тебя.'],['Болезнь','dis','Естественно избегать, но она не делает тебя хуже — значит, не зло.'],['Бедность','dis','Неудобна, но не мешает быть справедливым.'],['Смерть','dis','Непредпочтительна, но не зло: зло только порок.'],['Трусость','bad','Порок — единственное настоящее зло.'],['Чётное число волос','abs','Ни на что не влияет — совсем безразлично.']];
+ let put={},ar=false,last=null;
+ const zone=k=>ar&&(k==='pref'||k==='dis'||k==='abs')?'ind':k;
+ const ZN=ar=>ar?[['good','Благо'],['ind','Безразличное — без оттенков'],['bad','Зло']]:Object.entries(Z);
+ const draw=()=>{const zs=ZN(ar);el.innerHTML=`<div class="tabs" role="group" aria-label="Чей взгляд"><button type="button" class="tab${ar?'':' on'}" data-a="0">Взгляд школы</button><button type="button" class="tab${ar?' on':''}" data-a="1">Взгляд Аристона</button></div>
+<p style="margin:0 0 8px;color:var(--mute);font-size:15px">Нажми на вещь — она встанет на своё место.</p>
+<div class="chips">${I.map((x,i)=>put[i]?'':`<button type="button" class="chip" data-i="${i}">${x[0]}</button>`).join('')||'<span class="cap" style="margin:0">Всё разложено.</span>'}</div>
+<div class="cmpv" style="margin-top:12px">${zs.map(z=>`<div><span class="k">${z[1]}</span><span>${I.map((x,i)=>put[i]&&zone(x[1])===z[0]?x[0]:'').filter(Boolean).join(', ')||'—'}</span></div>`).join('')}</div>
+<div class="info">${last!=null?'<b>'+I[last][0]+'</b>: '+I[last][2]:''}</div>
+<div class="row"><button type="button" class="ghost" id="all">Разложить всё</button><button type="button" class="ghost" id="rs">Сначала</button></div>`;
+  el.querySelectorAll('[data-i]').forEach(b=>b.onclick=()=>{const i=+b.dataset.i;put[i]=1;last=i;draw()});
+  el.querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>{ar=b.dataset.a==='1';draw()});
+  el.querySelector('#all').onclick=()=>{I.forEach((x,i)=>put[i]=1);last=null;draw()};
+  el.querySelector('#rs').onclick=()=>{put={};last=null;draw()}};
+ draw()},
+
+drown(el){
+ const D=[['500 саженей (около 900 м)',100],['50 саженей',78],['5 саженей',56],['1 локоть (около 45 см)',26],['ладонь',12],['над водой',0]];
+ let v=3;
+ const draw=()=>{const d=D[v][1],y=d?44+d:30;el.innerHTML=`<svg viewBox="0 0 320 160" aria-hidden="true"><rect x="0" y="40" width="320" height="120" class="water"/><line x1="0" y1="40" x2="320" y2="40" class="surf"/>${d?`<circle cx="160" cy="${y}" r="11" class="fh"/><rect x="150" y="${y+11}" width="20" height="22" rx="8" class="fh"/><circle cx="176" cy="${y-16}" r="3" class="fm"/><circle cx="182" cy="${y-28}" r="2" class="fm"/>`:`<circle cx="160" cy="18" r="11" class="fh"/><rect x="150" y="29" width="20" height="24" rx="8" class="fh"/><path d="M146 34 L128 22 M174 34 L192 22" class="ln"/>`}</svg>
+<label for="dr" style="display:block;margin-top:8px;font-weight:600">Глубина: ${D[v][0]}</label>
+<input id="dr" type="range" min="0" max="5" step="1" value="${v}">
+<div class="info">${v<5?(v===3?'Ровно пример Плутарха: в локте от поверхности тонут так же, как на пятистах саженях. ':'')+'Пока ты под водой — ты не мудрец, сколько бы ни осталось до поверхности. Но всплывать — и есть продвижение.':'Над водой — мудрец. Стоики считали, что переход происходит сразу, и новый мудрец может даже не заметить его в первый момент.'}</div>`;
+  el.querySelector('#dr').oninput=e=>{v=+e.target.value;draw();el.querySelector('#dr').focus()}};
+ draw()},
+
+grid(el){
+ const P={fg:['Вожделение','в т. ч. гнев — жажда отомстить'],ng:['Наслаждение','ликование: «это великое благо!»'],fb:['Страх','ожидание мнимого зла'],nb:['Печаль','в т. ч. зависть, жалость, тоска']};
+ const E={fg:['Разумное желание','стремление к истинному благу'],ng:['Радость','о добром поступке, об истинном благе'],fb:['Осторожность','разумное избегание порока'],nb:['Пары нет','для мудреца нет настоящего зла: зло — только порок, а его у мудреца нет']};
+ let m='p',ok=false;
+ const cell=k=>{const x=(m==='p'?P:E)[k];return `<div class="cell ${m==='p'?'p':k==='nb'?'nil':'e'}"><b>${x[0]}</b>${x[1]}</div>`};
+ const draw=()=>{el.innerHTML=`<div class="tabs" role="group" aria-label="Что показать"><button type="button" class="tab${m==='p'?' on':''}" data-m="p">Страсти</button><button type="button" class="tab${m==='e'?' on':''}" data-m="e">Хорошие чувства мудреца</button></div>
+<div class="grid2"><span></span><span class="gh">Кажется благом</span><span class="gh">Кажется злом</span><span class="gr2">в будущем</span>${cell('fg')}${cell('fb')}<span class="gr2">сейчас</span>${cell('ng')}${cell('nb')}</div>
+<p style="margin:16px 0 6px;font-weight:600">Как рождается страсть</p>
+<div class="steps"><p>1. Гром.</p><p>2. Вздрогнул, побледнел — первое движение, невольно. Бывает и у мудреца.</p><p>3. Мысль: «это опасно, это ужасно».</p><p class="${ok?'hot':'cool'}">4. ${ok?'Согласие → страх. Это уже страсть.':'Отказ: «гром — не зло». Остаётся осторожность — или ничего.'}</p></div>
+<div class="row"><button type="button" class="ghost" id="ag">${ok?'Не соглашаться':'Согласиться с «это ужасно»'}</button></div>`;
+  el.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{m=b.dataset.m;draw()});
+  el.querySelector('#ag').onclick=()=>{ok=!ok;draw()}};
+ draw()},
+
+circ(el){
+ const L=['ум','тело','семья','родня','сограждане','человечество'];
+ let pull=false;
+ const draw=()=>{const k=pull?.66:1,bw=24*k;let c='',t='';
+  for(let i=L.length-1;i>=0;i--){const op=pull?(.9-i*.06):(.85-i*.14);c+=`<circle cx="150" cy="150" r="${((i+1)*bw).toFixed(1)}" class="ring" fill-opacity="${op.toFixed(2)}"/>`}
+  L.forEach((l,i)=>{const y=i?150-(i+.5)*bw+4:154;t+=`<text x="150" y="${y.toFixed(1)}" class="rl">${l}</text>`});
+  el.innerHTML=`<svg viewBox="0 0 300 300" style="max-width:340px;margin:0 auto" role="img" aria-label="Круги Гиерокла: ${L.join(', ')}">${c}${t}</svg>
+<div class="row" style="justify-content:center"><button type="button" class="btn sm" id="pl">${pull?'Вернуть круги':'Стянуть круги к центру'}</button></div>
+<p class="cap" style="text-align:center">${pull?'Дальние стали ближе: человечество — почти как родня. Это и есть задача по Гиероклу.':'Так Гиерокл описывает человека: чем дальше круг, тем слабее связь.'}</p>`;
+  el.querySelector('#pl').onclick=()=>{pull=!pull;draw()}};
+ draw()},
+
+cmp(el){
+ const P=['Хрисипп','Панетий','Посидоний'];
+ const D=[[0,0,0,0,0],[1,1,1,1,1],[0,0,1,1,1]];
+ let a=1;
+ const draw=()=>{el.innerHTML=`<div class="tabs" role="group" aria-label="Чьё учение">${P.map((x,i)=>`<button type="button" class="tab${i===a?' on':''}" data-i="${i}">${x}</button>`).join('')}</div>
+<div class="cmpv">${CMPR.map((r,j)=>`<div><span class="k">${r[0]}</span><span>${r[1][a]}${D[a][j]?'<span class="diff">≠ Хрисипп</span>':''}</span></div>`).join('')}</div>
+<p class="cap">${a?'Красным отмечено, где он расходится с Хрисиппом.':'Это точка отсчёта — ранняя Стоя.'}</p>`;
+  el.querySelectorAll('[data-i]').forEach(b=>b.onclick=()=>{a=+b.dataset.i;draw()})};
+ draw()},
+
+sen(el){
+ const TG={w:['жизнь','w'],s:['слово','d'],d:['дело','s']};
+ let f='all';
+ const draw=()=>{el.innerHTML=`<div class="tabs" role="group" aria-label="Фильтр"><button type="button" class="tab${f==='all'?' on':''}" data-f="all">Всё</button><button type="button" class="tab${f==='s'?' on':''}" data-f="s">Слово</button><button type="button" class="tab${f==='d'?' on':''}" data-f="d">Дело</button></div>
+<div class="ev">${SEN.filter(e=>f==='all'||e[1]===f).map(e=>`<div class="evr"><b>${e[0]}</b><span><span class="tg ${TG[e[1]][1]}">${TG[e[1]][0]}</span>${e[2]}</span></div>`).join('')}</div>`;
+  el.querySelectorAll('[data-f]').forEach(b=>b.onclick=()=>{f=b.dataset.f;draw()})};
+ draw()},
+
+ctrl(el){
+ const I=[['Моё мнение о том, что случилось',1,'Мнение (суждение) — первое в списке Эпиктета.'],['Моё тело и здоровье',0,'Эпиктет прямо относит тело к «не нашему»: его можно беречь, но болезнь может прийти.'],['Что обо мне думают люди',0,'Репутация — в списке «не наше дело».'],['Желать ли этого, избегать ли того',1,'Желание и отвращение — «наше дело».'],['Результат собеседования',0,'Решают другие люди и обстоятельства. Твоё — подготовка и отношение к результату.'],['Готовиться ли к нему всерьёз',1,'Стремление к действию — в нашей власти.'],['Первая вспышка страха при звонке начальника',0,'Это первое движение — невольное. Твоё — соглашаться ли с мыслью «это катастрофа».'],['Согласиться ли с мыслью «всё пропало»',1,'Согласие с впечатлением — ядро того, что в нашей власти.'],['Деньги на счёте',0,'Имущество — в списке «не наше дело».']];
+ let sel=null,res={};
+ const draw=()=>{const n=Object.keys(res).length,okN=Object.values(res).filter(Boolean).length;
+  el.innerHTML=`<p style="margin:0 0 8px;color:var(--mute);font-size:15px">Выбери вещь, затем ответь, чья она.</p>
+<div class="chips">${I.map((x,i)=>`<button type="button" class="chip${sel===i?' on':''}${res[i]===true?' ok':res[i]===false?' no':''}" data-i="${i}" ${res[i]!=null?'disabled':''}>${x[0]}</button>`).join('')}</div>
+<div class="bins"><button type="button" class="btn sm" data-b="1" ${sel==null?'disabled':''}>В нашей власти</button><button type="button" class="ghost" data-b="0" ${sel==null?'disabled':''}>Не в нашей</button></div>
+<div class="info" id="ci"></div>
+<p class="score">Разобрано ${n} из ${I.length}, верно ${okN}.${n===I.length?' <button type="button" class="ghost" id="rs" style="margin-left:8px">Ещё раз</button>':''}</p>`;
+  el.querySelectorAll('[data-i]').forEach(b=>b.onclick=()=>{sel=+b.dataset.i;draw()});
+  el.querySelectorAll('[data-b]').forEach(b=>b.onclick=()=>{if(sel==null)return;const i=sel,ok=I[i][1]===+b.dataset.b;res[i]=ok;sel=null;draw();el.querySelector('#ci').innerHTML=`<b>${ok?'Верно':'Нет'}: ${I[i][1]?'в нашей власти':'не в нашей'}.</b> ${I[i][2]}`});
+  const rs=el.querySelector('#rs');if(rs)rs.onclick=()=>{res={};sel=null;draw()}};
+ draw()},
+
+fork(el){
+ const F=[['Провидение','Мир — разумное целое. Всё, что случается, — часть замысла. Прими свою долю и служи общему благу.'],['Атомы','Мир — случайные сцепления атомов, как у Эпикура. Тогда тревожиться тем более незачем; а если всё случайно — не будь случайным сам (IX 28).']];
+ let a=null;
+ const draw=()=>{el.innerHTML=`<div class="fork"><p class="fq">Как устроен мир?</p>
+<div class="fb">${F.map((x,i)=>`<button type="button" class="node${a===i?' on':''}" data-i="${i}"><b>${x[0]}</b><small>${i?'Эпикур':'стоики'}</small></button>`).join('')}</div>
+<div class="info">${a==null?'Выбери ветку — посмотри, к чему она ведёт у Марка.':F[a][1]}</div>
+<p class="fo">${a==null?'…':'Вывод один: делай своё дело справедливо и не тревожься о том, что не в твоей власти.'}</p></div>
+<p style="margin:18px 0 6px;font-weight:600">Из чего состоит человек, по Марку (XII 3)</p>
+<div class="strip"><span>тело</span><span>дыхание</span><span>ум — даймон</span></div>
+<p class="cap">Только третье, по Марку, по-настоящему твоё.</p>`;
+  el.querySelectorAll('[data-i]').forEach(b=>b.onclick=()=>{a=+b.dataset.i;draw()})};
+ draw()},
+
+ev(el){
+ const R=EV;
+ let a=null;
+ const draw=()=>{el.innerHTML=`<p style="margin:0 0 10px;font-weight:600">Что из учения выдерживает проверку</p><div class="meter">${R.map((r,i)=>`<button type="button" class="node${a===i?' on':''}" data-i="${i}" style="grid-template-columns:minmax(0,1fr)"><span class="mrow"><span>${r[0]}</span><span><span class="segs l${r[1]}"><i></i><i></i><i></i><i></i></span><span class="mlab">${r[2]}</span></span></span></button>`).join('')}</div>
+<div class="info">${a==null?'Нажми строку — увидишь источник.':R[a][3]}</div>`;
+  el.querySelectorAll('[data-i]').forEach(b=>b.onclick=()=>{a=+b.dataset.i;draw()})};
+ draw()}
+};
+
+const ORDER=['egg','tree','time','hand','scale','cyl','sort','drown','grid','circ','cmp','sen','ctrl','fork','ev'];
+const n=parseInt((location.hash||'').slice(1),10);
+const key=ORDER[n-1];
+function post(){const h=Math.ceil(document.body.scrollHeight);parent.postMessage({imastViz:true,n:n,h:h},'*');}
+if(key&&VZ[key]){VZ[key](el0);}else{el0.textContent='';}
+new ResizeObserver(post).observe(document.body);
+addEventListener('load',post);
+post();
+})();
+</script>
+</body>
+</html>

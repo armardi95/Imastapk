@@ -991,6 +991,9 @@ function cResult(i){var B=CRS(),b=B[i],x=viewLearn.cx,ok=x.score>=4,n=cPassedN()
   h+='<div class="row">'+(ok?(last?'':'<button class="btn primary" data-act="copen" data-v="'+(i+1)+'">'+T_('Следующий блок')+'</button>')+'<button class="btn" data-act="cback">'+T_('К курсу')+'</button>':
     '<button class="btn primary" data-act="cxgo">'+T_('Пересдать')+'</button><button class="btn" data-act="cstep" data-v="0">'+T_('Перечитать блок')+'</button>')+'</div></div>';
   return h;}
+/* Схема блока (11.12.2026): course-viz.html — отдельная страница, встроена в экран блока; высоту ей задаёт сама схема через postMessage */
+function cVizFrame(i){if(LANG==='en')return '';return '<div class="card cviz"><span class="fmtname">'+T_('Схема')+'</span><iframe class="cvizf" id="cviz'+(i+1)+'" src="course-viz.html#'+(i+1)+'" title="'+esc(T_('Схема блока'))+'" loading="lazy" style="width:100%;border:0;min-height:240px;display:block"></iframe></div>';}
+window.addEventListener('message',function(e){var d=e.data;if(!d||!d.imastViz||!d.h)return;var f=document.getElementById('cviz'+d.n);if(f)f.style.height=(d.h+8)+'px';});
 function viewCBlock(i){var B=CRS(),b=B[i];
   if(!b||!cOpen(i)){viewLearn.c=null;return viewLearn();}
   var head='<div class="row" style="justify-content:space-between"><button class="btn ghost" data-act="cback">'+T_('← К курсу')+'</button><span class="muted small">'+T_('Блок ')+(i+1)+T_(' из ')+B.length+'</span></div>';
@@ -998,7 +1001,7 @@ function viewCBlock(i){var B=CRS(),b=B[i];
   if(viewLearn.cx)return head+cExam(i);
   var k=viewLearn.cs||0,N=b.cards.length,id=cId(i),st=S.learn[id]||{},passed=learnPassed(id);
   if(k<N){var c=b.cards[k],dots='',d;for(d=0;d<=N;d++)dots+='<i'+(d<=k?' class="on"':'')+'></i>';
-    return head+'<h2>'+esc(b.t)+'</h2>'+(k===0?'<p class="muted">'+esc(b.hook)+'</p>'+cRecap(i):'')+
+    return head+'<h2>'+esc(b.t)+'</h2>'+(k===0?'<p class="muted">'+esc(b.hook)+'</p>'+cRecap(i)+cVizFrame(i):'')+
       '<div class="card cstep"><div class="stepper"><span class="step">'+T_('Шаг ')+(k+1)+T_(' из ')+N+'</span><span class="cdots" aria-hidden="true">'+dots+'</span></div><span class="cbig" aria-hidden="true">'+c[0]+'</span><h3>'+esc(c[1])+'</h3><p>'+esc(c[2])+'</p>'+cSimple(b)+
       '<div class="row">'+(k>0?'<button class="btn ghost" data-act="cstep" data-v="'+(k-1)+'">'+T_('Назад')+'</button>':'')+'<button class="btn primary" data-act="cstep" data-v="'+(k+1)+'">'+(k<N-1?T_('Дальше'):T_('Итог блока'))+'</button></div></div>';}
   return head+'<h2>'+esc(b.t)+'</h2><div class="card"><span class="fmtname">'+T_('Главное')+'</span><p class="q-title">'+esc(b.key)+'</p>'+cSimple(b)+'</div>'+
