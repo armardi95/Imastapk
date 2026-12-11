@@ -321,8 +321,12 @@ ul.plain{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:6px;f
 .cseq{margin:0;padding-left:24px;display:flex;flex-direction:column;gap:4px;font-weight:600}
 .cseq:empty{display:none}
 .cseq li.right{color:var(--ok)}.cseq li.wrong{color:var(--warn)}
-.cmeth summary{font-weight:600;cursor:pointer;min-height:44px;display:flex;align-items:center}
-.cmeth[open]{gap:10px}
+.cmeth{display:block;padding-top:8px;padding-bottom:8px}
+.cmeth summary{font-weight:600;cursor:pointer;min-height:48px;display:flex;align-items:center;justify-content:space-between;gap:10px;list-style:none}
+.cmeth summary::-webkit-details-marker{display:none}
+.cmeth summary::after{content:'';flex:none;width:9px;height:9px;border-right:2px solid var(--gold);border-bottom:2px solid var(--gold);transform:rotate(45deg);margin:-4px 4px 0}
+.cmeth[open] summary::after{transform:rotate(-135deg);margin-top:4px}
+.cmeth ul.plain{margin:6px 0 10px}
 
 /* задачи и доска */
 .tasktabs{display:flex;gap:8px;align-items:center}
@@ -1141,13 +1145,8 @@ function backupBanner(){var top='';
 function viewLearn(){
   if(viewLearn.rev)return viewReview();
   if(viewLearn.c!=null)return viewCBlock(viewLearn.c);
-  if(viewLearn.open!=null)return viewBlock(LEARN[viewLearn.open]);
-  var list=LEARN.map(function(b,i){var ok=learnPassed(b.id),op=learnOpen(i);
-    return '<button class="card blk" style="text-align:left;width:100%" data-act="lopen" data-v="'+i+'"'+(op?'':' disabled')+T_('><span class="bt"><span class="muted small">Блок ')+(i+1)+T_(' · «Размышления», ')+esc(REF(b.ref))+'</span><span class="bn">'+esc(b.title)+'</span></span>'+
-      '<span class="state'+(ok?' ok':'')+'">'+(ok?T_('Пройден'):op?T_('Открыт'):T_('Закрыт'))+'</span></button>';}).join('');
-  return T_('<span class="fmtname">Стоицизм</span><h2>Учение</h2>')+courseHome()+'<span class="fmtname" style="margin-top:8px">'+T_('Курс 2 · чтение «Размышлений»')+'</span>'+
-   T_('<div style="display:flex;flex-direction:column;gap:10px"><h3>Учебные блоки · пройдено ')+learnCount()+T_(' из ')+LEARN.length+'</h3>'+list+
-   T_('<p class="muted small">Блоки открываются по очереди. Чтобы пройти блок, ответьте верно хотя бы на 4 вопроса из 5. Тексты — пересказ «Размышлений» Марка Аврелия.</p></div>')+viewQuotes('learn');
+  /* старые 3 блока «Размышлений» убраны с экрана 11.12.2026 (просьба Марка); данные LEARN и сдачи в истории остались */
+  return T_('<span class="fmtname">Стоицизм</span><h2>Учение</h2>')+courseHome()+viewQuotes('learn');
 }
 function askLearn(){return '<div class="card"><p class="small">'+T_('Непонятно слово или мысль в этом блоке?')+'</p><button class="btn" data-act="askl">'+T_('Уточнить у наставника')+'</button></div>';}
 function plural(n,a,b,c){if(LANG==='en')return n===1?a:c;var m=n%10,h=n%100;return (m===1&&h!==11)?a:(m>=2&&m<=4&&(h<12||h>14))?b:c;}
@@ -1488,7 +1487,7 @@ function viewStats(){
    '<line x1="0" x2="'+W+'" y1="'+(Hh-6)+'" y2="'+(Hh-6)+'" style="stroke:var(--line)"/><text x="0" y="12" font-size="10" style="fill:var(--muted)">'+MET[2]+'</text><line x1="0" x2="'+W+'" y1="'+(Hh-8-plotH)+'" y2="'+(Hh-8-plotH)+'" stroke-dasharray="3 4" style="stroke:var(--line)"/>'+bars+
    '<text x="0" y="'+(Hh+7)+'" font-size="9" style="fill:var(--muted)">'+fmtDate(labels[0])+'</text><text x="'+W+'" y="'+(Hh+7)+T_('" font-size="9" text-anchor="end" style="fill:var(--muted)">сегодня</text></svg>')+
    '<p class="muted small">'+MET[3]+'.</p></div>'+
-   T_('<div class="card"><p class="small">Учебных блоков пройдено: <b>')+allPassed()+T_(' из ')+allBlocks().length+T_('</b></p><p class="small">Задач выполнено целиком: <b>')+tdone+T_('</b> · шагов: <b>')+stepsDone()+'</b></p></div>';
+   T_('<div class="card"><p class="small">Учебных блоков пройдено: <b>')+cPassedN()+T_(' из ')+CRS().length+T_('</b></p><p class="small">Задач выполнено целиком: <b>')+tdone+T_('</b> · шагов: <b>')+stepsDone()+'</b></p></div>';
 }
 
 /* ---------- меню слева ---------- */
@@ -1580,7 +1579,7 @@ var HELP=[
  ['about',T_('Что умеет Imast?'),['что умеет','умее','можешь','функци','возможност','раздел','что есть','обзор','меню','what can','feature','section','overview','menu'],
   T_('Imast — это CRM для жизни. Внизу пять разделов:\nУчение — блоки, экзамены и цитата дня.\nПривычки — привычки, задачи и «Дни без».\nДневник — вопросы утром и вечером, записи и мозаика.\nПрогресс — курс и календарь дней.\nИстория — таймлайн вашего роста.\nКруглая кнопка «?» справа внизу — эта помощь. Наставник (бета) — кнопки «Спросить наставника» в «Дневнике» и «Уточнить у наставника» в блоках «Учения». Вверху справа огоньки и шестерёнка с настройками.'),''],
  ['learn',T_('Как учиться в «Учении»?'),['прошивк','урок','учени','обучен','экзамен','тест','цитат','учебн','learn','lesson','firmware','exam','quiz','quote','teaching'],
-  T_('Главное в «Учении» — курс «Стоицизм с нуля»: 15 блоков по очереди. Первый бесплатный, следующий открывается за 10 огоньков, когда сдан предыдущий. В блоке короткие шаги, кнопка «Простыми словами», задание на день и экзамен у Эпиктета в разных форматах: нужно 4 верных из 5. Каждый сданный блок открывает точку на карте «Рим растёт», а пройденное возвращается на повторение через 1, 3, 7 и 16 дней.\nВо втором курсе, «Размышлениях», прочитайте тезис и термины блока, затем «Проверить себя». Из 5 вопросов нужно ответить верно хотя бы на 4, тогда блок засчитан. Если что-то непонятно, внизу блока есть «Уточнить у наставника».\nЦитата дня с кнопкой «простыми словами» — внизу «Учения», там же «На удачу» открывает любую другую.\nУчение выбирается плашкой «stoic ▾» под логотипом. Сейчас доступен стоицизм, другие учения в дорожной карте.'),'learn'],
+  T_('Главное в «Учении» — курс «Стоицизм с нуля»: 15 блоков по очереди. Первый бесплатный, следующий открывается за 10 огоньков, когда сдан предыдущий. В блоке короткие шаги, кнопка «Простыми словами», задание на день и экзамен у Эпиктета в разных форматах: нужно 4 верных из 5. Каждый сданный блок открывает точку на карте «Рим растёт», а пройденное возвращается на повторение через 1, 3, 7 и 16 дней. Если что-то непонятно, внизу блока есть «Уточнить у наставника».\nЦитата дня с кнопкой «простыми словами» — внизу «Учения», там же «На удачу» открывает любую другую.\nУчение выбирается плашкой «stoic ▾» под логотипом. Сейчас доступен стоицизм, другие учения в дорожной карте.'),'learn'],
  ['mentor',T_('Что умеет наставник?'),['наставник','марк','аврели','эпиктет','ии','нейросет','mentor','marcus','epictetus','ai'],
   T_('Наставника открывают кнопка «Спросить наставника» в «Дневнике» и «Уточнить у наставника» внизу блоков «Учения». Он появится в бета-версии. Марк Аврелий разберёт ваш день, ответит на вопросы и опишет ваш путь по записям, Эпиктет проверит знания по вашим же записям.\nНаставник читает записи только с вашего согласия.\nВ бете вопрос наставнику стоит 1 огонёк, недельный блок обучения с наставником — 25. В демо комментарии наставника заготовлены заранее.'),'mentor'],
  ['diary',T_('Как вести дневник и вопросы дня?'),['перо','дневник','запис','вопрос дня','утр','вечер','формат','journal','diary','entry','morning','evening','format'],
