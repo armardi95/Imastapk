@@ -265,6 +265,65 @@ ul.plain{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:6px;f
 .opt[disabled]{cursor:default}
 .verdict{font-weight:600}
 .verdict.ok{color:var(--ok)}.verdict.no{color:var(--warn)}
+/* курс «Стоицизм с нуля» (11.12.2026) */
+.course .rome,.crome .rome{display:block;width:100%;height:auto;border-radius:12px;border:1px solid var(--line)}
+.rome .sea{fill:var(--bg)}
+.rome .land{fill:var(--cover-line)}
+.rome .rl{stroke:var(--pur-ink);stroke-width:1;stroke-dasharray:2 3;opacity:.75}
+.rome .rd{fill:var(--gold-fill);stroke:var(--surface);stroke-width:1.2}
+.rome .rd.off{fill:none;stroke:var(--muted);stroke-width:1;opacity:.55}
+.rome .rd.now{fill:var(--torch)}
+.rome .rd.home{fill:var(--red);stroke:var(--gold-fill);stroke-width:1.5}
+.rome .stoa{fill:var(--pur-ink)}
+.rome .rt{font:600 13px system-ui,sans-serif;fill:var(--fg);text-anchor:middle;paint-order:stroke;stroke:var(--bg);stroke-width:3px}
+.rlegend{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:12px;color:var(--muted)}
+.rlegend i{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:5px;vertical-align:0}
+.rlegend i.h{background:var(--red)}.rlegend i.o{background:var(--gold-fill)}.rlegend i.s{background:var(--pur-ink);border-radius:2px;transform:rotate(45deg)}
+.cbar{height:8px;border-radius:99px;background:var(--surface2);overflow:hidden}.cbar i{display:block;height:100%;background:var(--gold-fill)}
+.clist{display:flex;flex-direction:column;gap:8px}
+.crow{display:flex;align-items:center;gap:12px;width:100%;text-align:left;font:inherit;color:inherit;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:12px 14px;min-height:60px}
+.crow:disabled{opacity:.55}
+.crow .cico{font-size:26px;line-height:1;flex:none;width:34px;text-align:center}
+.crow .bt{display:flex;flex-direction:column;gap:2px;min-width:0;flex:1}
+.crow .bn{font-weight:600;font-size:16px}
+.state.now{border-color:var(--pur-ink);color:var(--pur-ink)}
+.state.buy{display:inline-flex;align-items:center;gap:4px;border-color:var(--torch);color:var(--torch-ink)}
+.state.buy svg{width:14px;height:14px;stroke:currentColor}
+.cbig{font-size:44px;line-height:1.15}
+.cstep p{font-size:17px;line-height:1.6}
+.cdots{display:flex;gap:5px;flex-wrap:wrap}.cdots i{width:8px;height:8px;border-radius:50%;background:var(--line)}.cdots i.on{background:var(--gold-fill)}
+.btn.simple{align-self:flex-start}
+.csimple{background:var(--pur-deep);border:1px solid var(--pur-line);border-radius:12px;padding:12px 14px}
+.csimple p{margin:0;font-size:16px;line-height:1.55}
+.csci{background:var(--surface2)}
+.crecap{border-left:4px solid var(--gold)}
+.crev{text-align:left;border-color:var(--torch);gap:6px}
+.exh{display:flex;align-items:center;gap:12px}
+.exh .av{width:52px;height:52px;border-radius:50%;object-fit:cover;flex:none;border:2px solid var(--gold)}
+.exh>div{display:flex;flex-direction:column;gap:2px;flex:1;min-width:0}
+.exh .step,.exh .cbig{flex:none}
+.exh .cbig{font-size:34px}
+.cpic{font-size:42px;text-align:center;line-height:1.35;padding:12px 8px;background:var(--surface2);border-radius:14px;overflow-wrap:anywhere}
+.copts{display:flex;flex-direction:column;gap:8px}
+.copts.two{flex-direction:row}.copts.two .opt{flex:1;text-align:center}
+.csort{display:flex;flex-direction:column}
+.csrow{display:flex;flex-direction:column;gap:6px;padding:10px 0;border-top:1px solid var(--line)}
+.csrow>span{font-weight:600}
+.cbins{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.cbins.wrap{display:flex;flex-wrap:wrap}
+.cbins.wrap .cbin{flex:1 1 auto}
+.cbin{font:inherit;font-size:14px;line-height:1.3;color:inherit;background:var(--surface2);border:1px solid var(--line);border-radius:10px;padding:8px 10px;min-height:44px;text-align:center;min-width:0;overflow-wrap:anywhere}
+.cbin.on{border-color:var(--gold);box-shadow:inset 0 0 0 1px var(--gold);background:var(--pur-deep)}
+.cbin.used{opacity:.5}
+.cbin.right{border-color:var(--ok);box-shadow:inset 0 0 0 2px var(--ok);opacity:1}
+.cbin.wrong{border-color:var(--warn);box-shadow:inset 0 0 0 2px var(--warn);opacity:1}
+.cbin.should{border-style:dashed;border-color:var(--ok);opacity:1}
+.cseq{margin:0;padding-left:24px;display:flex;flex-direction:column;gap:4px;font-weight:600}
+.cseq:empty{display:none}
+.cseq li.right{color:var(--ok)}.cseq li.wrong{color:var(--warn)}
+.cmeth summary{font-weight:600;cursor:pointer;min-height:44px;display:flex;align-items:center}
+.cmeth[open]{gap:10px}
+
 /* задачи и доска */
 .tasktabs{display:flex;gap:8px;align-items:center}
 .tasktabs .scroll{display:flex;gap:8px;overflow-x:auto;flex:1;min-width:0;padding-bottom:2px}
@@ -469,6 +528,7 @@ button.card{font:inherit;color:inherit;background:var(--surface)}
 </div>
 
 <script src="en.js"></script>
+<script src="course.js"></script>
 <script>
 (function(){
 'use strict';
@@ -812,6 +872,152 @@ function learnPassed(id){return !!(S.learn[id]&&S.learn[id].passed);}
 function learnOpen(i){return i===0||learnPassed(LEARN[i-1].id);}
 function learnCount(){return LEARN.filter(function(b){return learnPassed(b.id);}).length;}
 
+/* ---------- курс «Стоицизм с нуля» (11.12.2026, просьба Марка) ----------
+   15 блоков из course.js. Блоки открываются по очереди: следующий можно купить за огоньки (первый бесплатно), когда сдан предыдущий.
+   Блок — короткие шаги (сегментация), «Простыми словами», итог, наука, задание на день, экзамен у Эпиктета (6 форматов, 4 из 5).
+   Сданный блок открывает точку на карте «Рим растёт» и уходит в интервальное повторение: 1, 3, 7, 16, 35, 90 дней.
+   Прогресс — S.learn['c1'…'c15'] (как у старых блоков), покупки и повторения — S.course. */
+var CPRICE=10,CINT=[1,3,7,16,35,90];
+function CRS(){return LANG==='en'?COURSE_EN:COURSE_RU;}
+function ROME(){return LANG==='en'?ROME_EN:ROME_RU;}
+function cId(i){return 'c'+(i+1);}
+function cSt(){if(!S.course||typeof S.course!=='object')S.course={};var c=S.course;if(!c.buy)c.buy={};if(!c.rv)c.rv={};if(!c.rd)c.rd={};return c;}
+function cOwned(i){return i===0||!!cSt().buy[cId(i)];}
+function cOpen(i){return i===0||learnPassed(cId(i-1));}
+function cPassedN(){var n=0;CRS().forEach(function(b,i){if(learnPassed(cId(i)))n++;});return n;}
+function cNext(){var B=CRS();for(var i=0;i<B.length;i++)if(!learnPassed(cId(i)))return i;return -1;}
+function allBlocks(){return LEARN.map(function(b){return {id:b.id,title:b.title};}).concat(CRS().map(function(b,i){return {id:cId(i),title:b.t};}));}
+function allPassed(){return allBlocks().filter(function(b){return learnPassed(b.id);}).length;}
+function cShuf(n,seed,noId){var a=[],i,s=seed*7919+13;for(i=0;i<n;i++)a.push(i);
+  for(i=n-1;i>0;i--){s=(s*1103515245+12345)%2147483648;var j=s%(i+1),t=a[i];a[i]=a[j];a[j]=t;}
+  if(noId&&n>1&&a.every(function(v,k){return v===k;}))a.push(a.shift());return a;}
+function cDue(){var rv=cSt().rv,d=today(),out=[];CRS().forEach(function(b,i){var r=rv[cId(i)];if(learnPassed(cId(i))&&r&&r.next<=d)out.push(i);});return out;}
+function romeXY(p){return [+((p[0]+10)*0.7431*9.316).toFixed(1),+((56-p[1])*9.316).toFixed(1)];}
+function romeMap(n){var P=ROME_PTS,R=ROME(),o=romeXY(P[0][0]),lines='',dots='',i;
+  for(i=1;i<P.length;i++){(function(i){var on=i<=n;P[i].forEach(function(p){var q=romeXY(p);
+    if(on)lines+='<line x1="'+o[0]+'" y1="'+o[1]+'" x2="'+q[0]+'" y2="'+q[1]+'" class="rl"/>';
+    dots+='<circle cx="'+q[0]+'" cy="'+q[1]+'" r="'+(on?4.2:2.6)+'" class="rd'+(on?(i===n?' now':''):' off')+'"/>';});})(i);}
+  var st=romeXY(ROME_STOA),lp=romeXY(P[n][0]),lx=Math.max(48,Math.min(312,lp[0])),ly=lp[1]<20?lp[1]+20:lp[1]-9;
+  return '<svg class="rome" viewBox="0 0 360 252" role="img" aria-label="'+esc(T_('Карта: Рим растёт вместе с курсом'))+'"><rect width="360" height="252" class="sea"/><path d="'+ROME_LAND+'" class="land"/>'+lines+
+    '<rect x="'+(st[0]-3.5)+'" y="'+(st[1]-3.5)+'" width="7" height="7" transform="rotate(45 '+st[0]+' '+st[1]+')" class="stoa"/>'+dots+
+    '<circle cx="'+o[0]+'" cy="'+o[1]+'" r="5.5" class="rd home"/><text x="'+lx+'" y="'+ly+'" class="rt">'+esc(R[n][2])+'</text></svg>'+
+    '<div class="rlegend"><span><i class="h"></i>'+T_('Рим')+'</span><span><i class="o"></i>'+T_('открытые точки')+'</span><span><i class="s"></i>'+T_('Стоя в Афинах')+'</span></div>';}
+function cMethod(){return '<details class="card cmeth"><summary>'+T_('Почему курс устроен так')+'</summary><ul class="plain">'+
+  '<li>'+T_('Короткие шаги по минуте: понемногу легче понять и запомнить.')+'</li>'+
+  '<li>'+T_('Значок рядом со словом: картинка помогает памяти.')+'</li>'+
+  '<li>'+T_('Экзамен сразу после блока и повторения через 1, 3, 7, 16 дней — самые надёжные способы запомнить надолго (Данлоски и др., 2013; Сепеда и др., 2006).')+'</li>'+
+  '<li>'+T_('Ответ сразу с объяснением: ошибка исправляется, пока свежа.')+'</li>'+
+  '<li>'+T_('Задание на день переносит мысль в жизнь.')+'</li></ul>'+
+  '<p class="muted small">'+T_('Это проверенные приёмы обучения, а не гарантия. В каждом блоке есть честная проверка наукой: что подтвердилось, а что нет.')+'</p></details>';}
+function courseHome(){var B=CRS(),R=ROME(),n=cPassedN(),nx=cNext(),due=cDue().length,pct=Math.round(n*100/B.length),fi=fireIco();
+  var rows=B.map(function(b,i){var id=cId(i),ok=learnPassed(id),op=cOpen(i),own=cOwned(i);
+    var stt=ok?'<span class="state ok">'+T_('Сдан')+'</span>':!op?'<span class="state">'+T_('Закрыт')+'</span>':own?'<span class="state now">'+T_('Открыт')+'</span>':'<span class="state buy">'+fi+CPRICE+'</span>';
+    return '<button class="crow" data-act="copen" data-v="'+i+'"'+(op?'':' disabled')+'><span class="cico" aria-hidden="true">'+b.ico+'</span><span class="bt"><span class="muted small">'+T_('Блок ')+(i+1)+' · '+esc(b.era)+'</span><span class="bn">'+esc(b.t)+'</span></span>'+stt+'</button>';}).join('');
+  var cont=nx<0?'<p class="small">'+T_('Курс пройден. Повторения появятся здесь в нужные дни.')+'</p>':
+    '<button class="btn primary" data-act="copen" data-v="'+nx+'">'+(cOwned(nx)?T_('Продолжить: блок ')+(nx+1):T_('Открыть блок ')+(nx+1))+'</button>';
+  if(due>5)due=5;
+  return '<div class="card course"><span class="fmtname">'+T_('Курс · 15 блоков')+'</span><h3>'+T_('Стоицизм с нуля')+'</h3><p class="muted small">'+T_('От Зенона до проверки наукой. Короткие шаги, «Простыми словами» и экзамен у Эпиктета.')+'</p>'+
+    romeMap(n)+'<p class="small"><b>'+T_('Рим растёт с каждым сданным блоком')+'</b> · '+n+T_(' из ')+B.length+'</p><p class="small muted">'+esc(R[n][0])+' — '+esc(R[n][1])+'</p><div class="cbar"><i style="width:'+pct+'%"></i></div>'+cont+'</div>'+
+    (due?'<button class="card crev" data-act="crev"><span class="fmtname">'+T_('Повторение')+'</span><b>'+due+' '+plural(due,T_('вопрос'),T_('вопроса'),T_('вопросов'))+T_(' из пройденных блоков')+'</b><span class="muted small">'+T_('Пара минут. Так знания держатся дольше.')+'</span></button>':'')+
+    '<div class="clist">'+rows+'</div>'+cMethod();}
+function cRecap(i){if(!i)return '';var p=CRS()[i-1];return '<div class="card crecap"><span class="fmtname">'+T_('Вспомним прошлый блок')+'</span><b>'+esc(p.t)+'</b><p>'+esc(p.key)+'</p></div>';}
+function cSimple(b){var on=!!viewLearn.simple;return '<button class="btn ghost simple" data-act="csimple" aria-expanded="'+on+'">💬 '+T_('Простыми словами')+'</button>'+(on?'<div class="csimple"><p>'+esc(b.simple)+'</p></div>':'');}
+function cBuy(i){var b=CRS()[i],f=fireOf(),can=f.bal>=CPRICE;
+  return '<div class="card"><span class="cbig" aria-hidden="true">'+b.ico+'</span><h2>'+esc(b.t)+'</h2><p>'+esc(b.hook)+'</p><span class="fmtname">'+T_('В этом блоке')+'</span><ul class="plain">'+
+    b.cards.map(function(c){return '<li>'+c[0]+' '+esc(c[1])+'</li>';}).join('')+'<li>🎓 '+T_('Экзамен у Эпиктета: 5 заданий')+'</li></ul></div>'+cRecap(i)+
+    '<div class="card"><div class="firebal">'+fireIco()+'<div><b>'+CPRICE+'</b><div class="muted small">'+T_('огоньков за блок · на балансе ')+f.bal+'</div></div></div>'+
+    (can?'<button class="btn primary" data-act="cbuy">'+T_('Открыть блок за ')+CPRICE+T_(' огоньков')+'</button>':'<p class="small">'+T_('Не хватает огоньков.')+'</p><button class="btn primary" data-act="cfire">'+T_('Пополнить огоньки')+'</button>')+
+    '<p class="muted small">'+T_('Блок открывается навсегда. Экзамен и повторения бесплатны.')+'</p></div>';}
+function cCheckBtn(ready){return '<button class="btn primary" data-act="cxcheck"'+(ready?'':' disabled')+'>'+T_('Проверить')+'</button>';}
+function cItem(it,x,seed,last){var k=it[0],chk=x.chk,h='',E='';
+  var FMT={q:T_('Мини-викторина'),tf:T_('Правда или ложь'),sort:T_('Разложи по корзинам'),ord:T_('Расставь по порядку'),match:T_('Найди пары'),pic:T_('Посмотри на картинку')};
+  if(k==='q'||k==='pic'){var o=k==='q'?it[2]:it[3],a=k==='q'?it[3]:it[4],pr=cShuf(o.length,seed);E=k==='q'?it[4]:it[5];
+    h=(k==='pic'?'<div class="cpic" aria-hidden="true">'+esc(it[1])+'</div><p class="q-title">'+esc(it[2])+'</p>':'<p class="q-title">'+esc(it[1])+'</p>')+
+      '<div class="copts">'+pr.map(function(j){return '<button class="opt'+(chk?(j===a?' right':(j===x.pick?' wrong':'')):'')+'" data-act="cxpick" data-v="'+j+'"'+(chk?' disabled':'')+'>'+esc(o[j])+'</button>';}).join('')+'</div>';}
+  else if(k==='tf'){E=it[3];h='<p class="q-title">'+esc(it[1])+'</p><div class="copts two">'+[1,0].map(function(v){var rt=(v===1)===it[2];
+      return '<button class="opt'+(chk?(rt?' right':(v===x.pick?' wrong':'')):'')+'" data-act="cxpick" data-v="'+v+'"'+(chk?' disabled':'')+'>'+(v?T_('Правда'):T_('Неправда'))+'</button>';}).join('')+'</div>';}
+  else if(k==='sort'){E=it[4];var all=true;
+    h='<p class="q-title">'+esc(it[1])+'</p><div class="csort">'+cShuf(it[3].length,seed).map(function(j){var p=it[3][j];if(x.st[j]==null)all=false;
+      return '<div class="csrow"><span>'+esc(p[0])+'</span><div class="cbins">'+[0,1].map(function(bn){var on=x.st[j]===bn,cl='cbin'+(on?' on':'');
+        if(chk){if(on)cl+=bn===p[1]?' right':' wrong';else if(bn===p[1])cl+=' should';}
+        return '<button class="'+cl+'" data-act="cxbin" data-v="'+j+':'+bn+'" aria-pressed="'+on+'"'+(chk?' disabled':'')+'>'+esc(it[2][bn])+'</button>';}).join('')+'</div></div>';}).join('')+'</div>'+(chk?'':cCheckBtn(all));}
+  else if(k==='match'){E=it[3];var pr3=cShuf(it[2].length,seed),used={},all2=true,q;for(q in x.st)used[x.st[q]]=1;
+    h='<p class="q-title">'+esc(it[1])+'</p><div class="csort">'+it[2].map(function(p,r){if(x.st[r]==null)all2=false;
+      return '<div class="csrow"><span>'+esc(p[0])+' →</span><div class="cbins wrap">'+pr3.map(function(rj){var on=x.st[r]===rj,cl='cbin'+(on?' on':(used[rj]?' used':''));
+        if(chk){if(on)cl+=rj===r?' right':' wrong';else if(rj===r)cl+=' should';}
+        return '<button class="'+cl+'" data-act="cxmatch" data-v="'+r+':'+rj+'" aria-pressed="'+on+'"'+(chk?' disabled':'')+'>'+esc(it[2][rj][1])+'</button>';}).join('')+'</div></div>';}).join('')+'</div>'+(chk?'':cCheckBtn(all2));}
+  else if(k==='ord'){E=it[3];var items=it[2],pr4=cShuf(items.length,seed,true);
+    h='<p class="q-title">'+esc(it[1])+'</p><p class="muted small">'+T_('Нажимай по порядку: сначала первое, потом второе…')+'</p><ol class="cseq">'+
+      x.seq.map(function(j,p){return '<li'+(chk?' class="'+(j===p?'right':'wrong')+'"':'')+'>'+esc(items[j])+'</li>';}).join('')+'</ol>'+
+      (chk?'':'<div class="copts">'+pr4.filter(function(j){return x.seq.indexOf(j)<0;}).map(function(j){return '<button class="opt" data-act="cxord" data-v="'+j+'">'+esc(items[j])+'</button>';}).join('')+'</div>'+
+        '<div class="row">'+(x.seq.length?'<button class="btn ghost" data-act="cxreset">'+T_('Сбросить')+'</button>':'')+cCheckBtn(x.seq.length===items.length)+'</div>');
+    if(chk&&!chk.ok)h+='<p class="small">'+T_('Верный порядок: ')+items.map(esc).join(' → ')+'</p>';}
+  if(chk)h+='<p class="verdict '+(chk.ok?'ok">'+T_('Верно.'):'no">'+T_('Не совсем.'))+'</p><p class="small">'+esc(E)+'</p><button class="btn primary" data-act="cxnext">'+(last?T_('Результат'):T_('Следующее задание'))+'</button>';
+  return {fmt:FMT[k],html:h};}
+function exHead(sub,step){return '<div class="exh"><img class="av" src="img/epictetus.webp" alt="" decoding="async"><div><b>'+T_('Экзаменатор Эпиктет')+'</b><span class="muted small">'+sub+'</span></div>'+(step?'<span class="step">'+step+'</span>':'')+'</div>';}
+function cExam(i){var b=CRS()[i],x=viewLearn.cx,n=b.ex.length;
+  if(x.i>=n)return cResult(i);
+  var r=cItem(b.ex[x.i],x,(i+1)*10+x.i,x.i===n-1);
+  return '<h2>'+esc(b.t)+'</h2><div class="card cex">'+exHead(r.fmt,(x.i+1)+' / '+n)+r.html+'</div><p class="muted small">'+T_('Верных ответов: ')+x.score+' · '+T_('чтобы сдать, нужно 4 из 5')+'</p>';}
+function cResult(i){var B=CRS(),b=B[i],x=viewLearn.cx,ok=x.score>=4,n=cPassedN(),R=ROME(),last=i===B.length-1;
+  var h='<h2>'+esc(b.t)+'</h2><div class="card cex">'+exHead(T_('Итог экзамена'))+'<p class="q-title">'+T_('Верно ')+x.score+T_(' из ')+b.ex.length+'</p><p>'+
+    (ok?T_('Ты показал не заученные слова, а понимание. Блок сдан.'):T_('Пока рано. Ошибка — материал для упражнения. Перечитай блок и приходи снова: пересдача бесплатна.'))+'</p>';
+  if(ok&&x.newPass)h+='<div class="crome"><span class="fmtname">'+T_('Рим растёт')+'</span>'+romeMap(n)+'<p><b>'+esc(R[n][0])+'</b> — '+esc(R[n][1])+'</p>'+(last?'<p>'+T_('Курс пройден. Дальше — повторения: они держат знания живыми.')+'</p>':'')+'</div>';
+  h+='<div class="row">'+(ok?(last?'':'<button class="btn primary" data-act="copen" data-v="'+(i+1)+'">'+T_('Следующий блок')+'</button>')+'<button class="btn" data-act="cback">'+T_('К курсу')+'</button>':
+    '<button class="btn primary" data-act="cxgo">'+T_('Пересдать')+'</button><button class="btn" data-act="cstep" data-v="0">'+T_('Перечитать блок')+'</button>')+'</div></div>';
+  return h;}
+function viewCBlock(i){var B=CRS(),b=B[i];
+  if(!b||!cOpen(i)){viewLearn.c=null;return viewLearn();}
+  var head='<div class="row" style="justify-content:space-between"><button class="btn ghost" data-act="cback">'+T_('← К курсу')+'</button><span class="muted small">'+T_('Блок ')+(i+1)+T_(' из ')+B.length+'</span></div>';
+  if(!cOwned(i))return head+cBuy(i);
+  if(viewLearn.cx)return head+cExam(i);
+  var k=viewLearn.cs||0,N=b.cards.length,id=cId(i),st=S.learn[id]||{},passed=learnPassed(id);
+  if(k<N){var c=b.cards[k],dots='',d;for(d=0;d<=N;d++)dots+='<i'+(d<=k?' class="on"':'')+'></i>';
+    return head+'<h2>'+esc(b.t)+'</h2>'+(k===0?'<p class="muted">'+esc(b.hook)+'</p>'+cRecap(i):'')+
+      '<div class="card cstep"><div class="stepper"><span class="step">'+T_('Шаг ')+(k+1)+T_(' из ')+N+'</span><span class="cdots" aria-hidden="true">'+dots+'</span></div><span class="cbig" aria-hidden="true">'+c[0]+'</span><h3>'+esc(c[1])+'</h3><p>'+esc(c[2])+'</p>'+cSimple(b)+
+      '<div class="row">'+(k>0?'<button class="btn ghost" data-act="cstep" data-v="'+(k-1)+'">'+T_('Назад')+'</button>':'')+'<button class="btn primary" data-act="cstep" data-v="'+(k+1)+'">'+(k<N-1?T_('Дальше'):T_('Итог блока'))+'</button></div></div>';}
+  return head+'<h2>'+esc(b.t)+'</h2><div class="card"><span class="fmtname">'+T_('Главное')+'</span><p class="q-title">'+esc(b.key)+'</p>'+cSimple(b)+'</div>'+
+    '<div class="card csci"><span class="fmtname">'+(b.sciH?esc(b.sciH):T_('Проверка наукой'))+'</span><p>'+esc(b.sci)+'</p></div>'+
+    '<div class="card"><span class="fmtname">'+T_('Задание на сегодня')+'</span><p>'+esc(b.doit)+'</p></div>'+askLearn()+
+    '<div class="card">'+exHead(T_('5 заданий в разных форматах: викторина, правда или ложь, корзины, порядок, пары, картинка. Чтобы сдать, нужно 4 верных.'))+
+    (passed?'<p class="small"><b>'+T_('Блок сдан.')+'</b> '+T_('Лучший результат: ')+(st.best||0)+T_(' из ')+b.ex.length+'</p>':'')+
+    '<div class="row"><button class="btn primary" data-act="cxgo">'+(passed?T_('Пересдать'):T_('Начать экзамен'))+'</button><button class="btn ghost" data-act="cstep" data-v="0">'+T_('Перечитать блок')+'</button></div></div>';}
+function viewReview(){var r=viewLearn.rev,B=CRS(),head='<div class="row" style="justify-content:space-between"><button class="btn ghost" data-act="cback">'+T_('← К курсу')+'</button><span class="muted small">'+T_('Повторение')+'</span></div>';
+  if(r.i>=r.list.length)return head+'<div class="card"><h3>'+T_('Повторение окончено')+'</h3><p class="q-title">'+T_('Верно ')+r.ok+T_(' из ')+r.list.length+'</p><p class="small">'+
+    T_('Верный ответ отодвигает следующее повторение: 3, 7, 16, 35 дней. Ошибка возвращает вопрос завтра. Так работает интервальное повторение.')+'</p><button class="btn primary" data-act="cback">'+T_('К курсу')+'</button></div>';
+  var bi=r.list[r.i],j=r.js[r.i],res=cItem(B[bi].ex[j],r.x,(bi+1)*10+j,r.i===r.list.length-1);
+  return head+'<div class="card cex"><div class="exh"><span class="cbig" aria-hidden="true">'+B[bi].ico+'</span><div><b>'+esc(B[bi].t)+'</b><span class="muted small">'+res.fmt+'</span></div><span class="step">'+(r.i+1)+' / '+r.list.length+'</span></div>'+res.html+'</div>';}
+function cCur(){var B=CRS();if(viewLearn.rev){var r=viewLearn.rev;if(r.i>=r.list.length)return null;var bi=r.list[r.i];return {x:r.x,it:B[bi].ex[r.js[r.i]],bi:bi,rev:true};}
+  var x=viewLearn.cx,i=viewLearn.c;if(!x||i==null||x.i>=B[i].ex.length)return null;return {x:x,it:B[i].ex[x.i],bi:i,rev:false};}
+function cOk(it,x){var k=it[0],i;
+  if(k==='q')return x.pick===it[3];
+  if(k==='pic')return x.pick===it[4];
+  if(k==='tf')return (x.pick===1)===it[2];
+  if(k==='sort'){for(i=0;i<it[3].length;i++)if(x.st[i]!==it[3][i][1])return false;return true;}
+  if(k==='match'){for(i=0;i<it[2].length;i++)if(x.st[i]!==i)return false;return true;}
+  if(k==='ord'){if(x.seq.length!==it[2].length)return false;for(i=0;i<x.seq.length;i++)if(x.seq[i]!==i)return false;return true;}
+  return false;}
+function cCheck(c){var x=c.x,ok=cOk(c.it,x);x.chk={ok:ok};
+  if(c.rev){var r=viewLearn.rev,st=cSt(),id=cId(c.bi),rv=st.rv[id]||{n:0},d=today();
+    if(ok){r.ok++;rv.n=Math.min((rv.n||0)+1,CINT.length-1);}else rv.n=0;
+    rv.next=ymd(addDays(new Date(),ok?CINT[rv.n]:1));st.rv[id]=rv;st.rd[d]=(st.rd[d]||0)+1;save();}
+  else if(ok)x.score++;}
+function cAct(a,v){var c=cCur();if(!c||c.x.chk)return;var x=c.x;
+  if(a==='cxpick'){x.pick=+v;cCheck(c);}
+  else if(a==='cxbin'||a==='cxmatch'){var p=String(v).split(':'),r=+p[0],b=+p[1];
+    if(a==='cxmatch')for(var q in x.st)if(x.st[q]===b&&+q!==r)delete x.st[q];
+    x.st[r]=b;}
+  else if(a==='cxord'){var j=+v;if(x.seq.indexOf(j)<0)x.seq.push(j);}
+  else if(a==='cxreset')x.seq=[];
+  else if(a==='cxcheck'){var k=c.it[0],ready=k==='ord'?x.seq.length===c.it[2].length:k==='sort'?Object.keys(x.st).length===c.it[3].length:Object.keys(x.st).length===c.it[2].length;if(!ready)return;cCheck(c);}
+  render();}
+function cNextItem(){if(viewLearn.rev){var r=viewLearn.rev;r.i++;r.x={st:{},seq:[]};render();window.scrollTo(0,0);return;}
+  var x=viewLearn.cx,i=viewLearn.c,B=CRS();if(!x||i==null)return;x.i++;x.pick=null;x.chk=null;x.st={};x.seq=[];
+  if(x.i>=B[i].ex.length){var id=cId(i),stl=S.learn[id]||{};stl.best=Math.max(stl.best||0,x.score);stl.tries=(stl.tries||0)+1;
+    if(x.score>=4&&!stl.passed){stl.passed=true;stl.date=today();x.newPass=true;cSt().rv[id]={n:0,next:ymd(addDays(new Date(),1))};}
+    S.learn[id]=stl;save();}
+  render();window.scrollTo(0,0);}
+
 /* ---------- задачник: задача → блоки → шаги ---------- */
 function uid(p){return p+Date.now().toString(36)+Math.random().toString(36).slice(2,6);}
 function plusDays(n){return ymd(addDays(new Date(),n));}
@@ -933,11 +1139,13 @@ function backupBanner(){var top='';
   return top;}
 /* «Учение»: учебные блоки, экзамены, внизу цитата дня */
 function viewLearn(){
+  if(viewLearn.rev)return viewReview();
+  if(viewLearn.c!=null)return viewCBlock(viewLearn.c);
   if(viewLearn.open!=null)return viewBlock(LEARN[viewLearn.open]);
   var list=LEARN.map(function(b,i){var ok=learnPassed(b.id),op=learnOpen(i);
     return '<button class="card blk" style="text-align:left;width:100%" data-act="lopen" data-v="'+i+'"'+(op?'':' disabled')+T_('><span class="bt"><span class="muted small">Блок ')+(i+1)+T_(' · «Размышления», ')+esc(REF(b.ref))+'</span><span class="bn">'+esc(b.title)+'</span></span>'+
       '<span class="state'+(ok?' ok':'')+'">'+(ok?T_('Пройден'):op?T_('Открыт'):T_('Закрыт'))+'</span></button>';}).join('');
-  return T_('<span class="fmtname">Стоицизм</span><h2>Учение</h2>')+
+  return T_('<span class="fmtname">Стоицизм</span><h2>Учение</h2>')+courseHome()+'<span class="fmtname" style="margin-top:8px">'+T_('Курс 2 · чтение «Размышлений»')+'</span>'+
    T_('<div style="display:flex;flex-direction:column;gap:10px"><h3>Учебные блоки · пройдено ')+learnCount()+T_(' из ')+LEARN.length+'</h3>'+list+
    T_('<p class="muted small">Блоки открываются по очереди. Чтобы пройти блок, ответьте верно хотя бы на 4 вопроса из 5. Тексты — пересказ «Размышлений» Марка Аврелия.</p></div>')+viewQuotes('learn');
 }
@@ -1259,7 +1467,7 @@ function viewStats(){
   }
   /* один график за 30 дней с переключателем: активность, интерес, откровение */
   var met=viewStats.metric||'act',vals=[],labels=[],i2,tot=0;
-  var passDays={};LEARN.forEach(function(b){var st=S.learn[b.id];if(st&&st.passed&&st.date)passDays[st.date]=(passDays[st.date]||0)+1;});
+  var passDays={};allBlocks().forEach(function(b){var st=S.learn[b.id];if(st&&st.passed&&st.date)passDays[st.date]=(passDays[st.date]||0)+1;});
   for(i2=29;i2>=0;i2--){var dd=ymd(addDays(new Date(),-i2)),v=0;
     if(met==='act')v=(done(dd,'m')?1:0)+(done(dd,'e')?1:0);
     else if(met==='int')v=passDays[dd]||0;
@@ -1280,7 +1488,7 @@ function viewStats(){
    '<line x1="0" x2="'+W+'" y1="'+(Hh-6)+'" y2="'+(Hh-6)+'" style="stroke:var(--line)"/><text x="0" y="12" font-size="10" style="fill:var(--muted)">'+MET[2]+'</text><line x1="0" x2="'+W+'" y1="'+(Hh-8-plotH)+'" y2="'+(Hh-8-plotH)+'" stroke-dasharray="3 4" style="stroke:var(--line)"/>'+bars+
    '<text x="0" y="'+(Hh+7)+'" font-size="9" style="fill:var(--muted)">'+fmtDate(labels[0])+'</text><text x="'+W+'" y="'+(Hh+7)+T_('" font-size="9" text-anchor="end" style="fill:var(--muted)">сегодня</text></svg>')+
    '<p class="muted small">'+MET[3]+'.</p></div>'+
-   T_('<div class="card"><p class="small">Учебных блоков пройдено: <b>')+learnCount()+T_(' из ')+LEARN.length+T_('</b></p><p class="small">Задач выполнено целиком: <b>')+tdone+T_('</b> · шагов: <b>')+stepsDone()+'</b></p></div>';
+   T_('<div class="card"><p class="small">Учебных блоков пройдено: <b>')+allPassed()+T_(' из ')+allBlocks().length+T_('</b></p><p class="small">Задач выполнено целиком: <b>')+tdone+T_('</b> · шагов: <b>')+stepsDone()+'</b></p></div>';
 }
 
 /* ---------- меню слева ---------- */
@@ -1338,7 +1546,7 @@ function viewFire(){var f=fireOf();
   return T_('<h2>Огоньки</h2><div class="card"><div class="firebal">')+fireIco()+'<div><b>'+f.bal+T_('</b><div class="muted small">огоньков на балансе</div></div></div>')+
    T_('<p class="muted small">Это демо: огоньки ненастоящие, оплаты нет. В бете ими будут открываться блоки обучения и вопросы наставнику.</p></div>')+
    T_('<div class="card"><h3>Наборы в бете</h3><div class="pricelist"><div><span>Ежемесячный набор, продлевается сам</span><b>100 · $8</b></div><div><span>Разовый набор</span><b>100 · $10</b></div></div><p class="muted small">Первый месяц беты все функции бесплатно.</p></div>')+
-   T_('<div class="card"><h3>На что тратятся</h3><div class="pricelist"><div><span>Вопрос наставнику</span><b>1</b></div><div><span>Недельный блок обучения с экзаменом</span><b>15</b></div><div><span>Недельный блок + наставник</span><b>25</b></div></div><p class="muted small">Дневник, привычки, задачник, мозаика и график прогресса остаются бесплатными.</p></div>')+
+   T_('<div class="card"><h3>На что тратятся</h3><div class="pricelist"><div><span>Вопрос наставнику</span><b>1</b></div><div><span>Блок курса «Стоицизм с нуля» (первый бесплатно)</span><b>10</b></div><div><span>Недельный блок обучения с экзаменом</span><b>15</b></div><div><span>Недельный блок + наставник</span><b>25</b></div></div><p class="muted small">Дневник, привычки, задачник, мозаика и график прогресса остаются бесплатными.</p></div>')+
    T_('<div class="card"><h3>История</h3><div class="loglist">')+f.hist.slice(0,12).map(function(h){return '<div><span>'+fmtDate(h.d)+' · '+esc(h.t)+'</span><b class="'+(h.v>0?'chg up':'chg down')+'">'+(h.v>0?'+':'−')+Math.abs(h.v)+'</b></div>';}).join('')+'</div>'+
    T_('<button class="btn" data-act="firetop">Пополнить демо-баланс на 100</button></div>');}
 
@@ -1372,7 +1580,7 @@ var HELP=[
  ['about',T_('Что умеет Imast?'),['что умеет','умее','можешь','функци','возможност','раздел','что есть','обзор','меню','what can','feature','section','overview','menu'],
   T_('Imast — это CRM для жизни. Внизу пять разделов:\nУчение — блоки, экзамены и цитата дня.\nПривычки — привычки, задачи и «Дни без».\nДневник — вопросы утром и вечером, записи и мозаика.\nПрогресс — курс и календарь дней.\nИстория — таймлайн вашего роста.\nКруглая кнопка «?» справа внизу — эта помощь. Наставник (бета) — кнопки «Спросить наставника» в «Дневнике» и «Уточнить у наставника» в блоках «Учения». Вверху справа огоньки и шестерёнка с настройками.'),''],
  ['learn',T_('Как учиться в «Учении»?'),['прошивк','урок','учени','обучен','экзамен','тест','цитат','учебн','learn','lesson','firmware','exam','quiz','quote','teaching'],
-  T_('В «Учении» вы проходите учение по программе: прочитайте тезис и термины блока, затем «Проверить себя». Из 5 вопросов нужно ответить верно хотя бы на 4, тогда блок засчитан. Если что-то непонятно, внизу блока есть «Уточнить у наставника».\nЦитата дня с кнопкой «простыми словами» — внизу «Учения», там же «На удачу» открывает любую другую.\nУчение выбирается плашкой «stoic ▾» под логотипом. Сейчас доступен стоицизм, другие учения в дорожной карте.'),'learn'],
+  T_('Главное в «Учении» — курс «Стоицизм с нуля»: 15 блоков по очереди. Первый бесплатный, следующий открывается за 10 огоньков, когда сдан предыдущий. В блоке короткие шаги, кнопка «Простыми словами», задание на день и экзамен у Эпиктета в разных форматах: нужно 4 верных из 5. Каждый сданный блок открывает точку на карте «Рим растёт», а пройденное возвращается на повторение через 1, 3, 7 и 16 дней.\nВо втором курсе, «Размышлениях», прочитайте тезис и термины блока, затем «Проверить себя». Из 5 вопросов нужно ответить верно хотя бы на 4, тогда блок засчитан. Если что-то непонятно, внизу блока есть «Уточнить у наставника».\nЦитата дня с кнопкой «простыми словами» — внизу «Учения», там же «На удачу» открывает любую другую.\nУчение выбирается плашкой «stoic ▾» под логотипом. Сейчас доступен стоицизм, другие учения в дорожной карте.'),'learn'],
  ['mentor',T_('Что умеет наставник?'),['наставник','марк','аврели','эпиктет','ии','нейросет','mentor','marcus','epictetus','ai'],
   T_('Наставника открывают кнопка «Спросить наставника» в «Дневнике» и «Уточнить у наставника» внизу блоков «Учения». Он появится в бета-версии. Марк Аврелий разберёт ваш день, ответит на вопросы и опишет ваш путь по записям, Эпиктет проверит знания по вашим же записям.\nНаставник читает записи только с вашего согласия.\nВ бете вопрос наставнику стоит 1 огонёк, недельный блок обучения с наставником — 25. В демо комментарии наставника заготовлены заранее.'),'mentor'],
  ['diary',T_('Как вести дневник и вопросы дня?'),['перо','дневник','запис','вопрос дня','утр','вечер','формат','journal','diary','entry','morning','evening','format'],
@@ -1392,7 +1600,7 @@ var HELP=[
  ['portrait',T_('Что такое «История»?'),['истори','автопортрет','таймлайн','хронолог','рост','событ','дат','history','self-portrait','selfportrait','timeline','milestone','date'],
   T_('«История» собирает таймлайн вашего роста. Отметки Imast появляются сами: первые ответы, серии по 7 и 30 дней, сданные блоки, выполненные задачи, дни без.\nНажмите «Добавить дату», чтобы отметить важное событие: переезд, новую работу. Так наставник поймёт, что происходило в жизни, когда менялись ваши записи.\nПортрет от наставника появится в бета-версии, его откроет кнопка «Спросить наставника» в «Дневнике».'),'history'],
  ['fire',T_('Что такое огоньки?'),['огон','огоньк','валют','деньг','оплат','подписк','цен','купит','spark','currency','pay','price','subscription','cost','buy'],
-  T_('Огоньки — валюта Imast, отсылка к огню Прометея. Баланс виден вверху справа. В бете их можно будет купить: месячный набор $8 за 100 огоньков или разовый $10 за 100.\nОни тратятся на недельный блок обучения с экзаменом (15), блок с наставником (25) и отдельный вопрос наставнику (1).\nДневник, привычки, задачи, дни без, мозаика и прогресс бесплатны. Сейчас баланс демонстрационный.'),'fire'],
+  T_('Огоньки — валюта Imast, отсылка к огню Прометея. Баланс виден вверху справа. В бете их можно будет купить: месячный набор $8 за 100 огоньков или разовый $10 за 100.\nОни тратятся на блоки курса «Стоицизм с нуля» (10, первый бесплатно), недельный блок обучения с экзаменом (15), блок с наставником (25) и отдельный вопрос наставнику (1).\nДневник, привычки, задачи, дни без, мозаика и прогресс бесплатны. Сейчас баланс демонстрационный.'),'fire'],
  ['community',T_('Что будет в сообществе?'),['сообществ','стать','статей','лекци','автор','специалист','community','article','lecture','author'],
   T_('«Сообщество» появится позже: статьи и лекции авторов и специалистов. Авторы будут получать за них огоньки.'),'community'],
  ['start',T_('Какой раздел открывается первым?'),['старт','открыва','первым','первый экран','запуск','start','launch','open first','first screen'],
@@ -1645,7 +1853,7 @@ function autoEvents(){var out=[],keys=Object.keys(S.days||{}).sort();
     tiles+=(done(k,'m')?1:0)+(done(k,'e')?1:0)+(entriesOf(S.days[k]).length?1:0);
     if(!hm&&tiles>=90){hm=true;add(k,T_('Мозаика собрана'));}});
   (S.habits||[]).forEach(function(h){var c=Object.keys(h.checks||{}).filter(function(x){return h.checks[x];}).sort()[0];if(c)add(c,T_('Первая отметка привычки ')+QO+h.name+QC);});
-  LEARN.forEach(function(b){var st=S.learn&&S.learn[b.id];if(st&&st.passed&&st.date)add(st.date,T_('Сдан блок ')+QO+b.title+QC);});
+  allBlocks().forEach(function(b){var st=S.learn&&S.learn[b.id];if(st&&st.passed&&st.date)add(st.date,T_('Сдан блок ')+QO+b.title+QC);});
   (S.tasks||[]).forEach(function(t){var ok=true,last='',n=0;(t.blocks||[]).forEach(function(b){(b.steps||[]).forEach(function(s){n++;if(!s.done)ok=false;else if((s.doneDate||'')>last)last=s.doneDate||'';});});
     if(ok&&n&&last)add(last,T_('Выполнена задача ')+QO+t.title+QC);});
   abOf().forEach(function(a){var nmx=abName(a),run=0,prev=null,hit={},cum=0,ph={};add(a.start,T_('Начат отсчёт: дни без ')+nmx,a.why||'');
@@ -1666,7 +1874,7 @@ function viewPortrait(){var f=viewPortrait.f||'all',mine=lifeOf(),auto=autoEvent
   var empty=f==='me'?T_('Своих дат пока нет. Добавьте первую: с какого события начался ваш путь?'):T_('Таймлайн начнётся с первого действия в Imast или с даты, которую вы добавите.');
   return '<h2>'+T_('История')+'</h2>'+
    '<div class="card"><p>'+T_('История вашего роста: важные даты жизни и то, что вы прошли в Imast.')+'</p>'+
-    '<div class="week"><div><b>'+pd+'</b><span>'+T_('дней практики')+'</span></div><div><b>'+en+'</b><span>'+T_('записей в дневнике')+'</span></div><div><b>'+learnCount()+'</b><span>'+T_('сдано блоков')+'</span></div><div><b>'+mine.length+'</b><span>'+T_('ваших дат')+'</span></div></div></div>'+
+    '<div class="week"><div><b>'+pd+'</b><span>'+T_('дней практики')+'</span></div><div><b>'+en+'</b><span>'+T_('записей в дневнике')+'</span></div><div><b>'+allPassed()+'</b><span>'+T_('сдано блоков')+'</span></div><div><b>'+mine.length+'</b><span>'+T_('ваших дат')+'</span></div></div></div>'+
    '<div class="card"><h3>'+T_('Таймлайн')+'</h3><p class="muted small">'+T_('Переезд, новая работа, утрата, встреча, болезнь, важное решение. Даты помогают наставнику понять, что происходило в жизни, когда менялись ваши записи.')+'</p>'+
     '<button class="btn primary" data-act="lifeadd">'+T_('Добавить дату')+'</button>'+seg+
     '<div class="legend"><span><i></i>'+T_('ваши даты')+'</span><span><i style="background:var(--surface);border:2px solid var(--ok);box-sizing:border-box"></i>'+T_('отметки Imast')+'</span></div>'+
@@ -1700,7 +1908,8 @@ function effortIndex(){var idx={},k;function A(ds,n){if(ds)idx[ds]=(idx[ds]||0)+
   for(k in S.days){var r=S.days[k];if(!r)continue;if(done(k,'m'))A(k);if(done(k,'e'))A(k);var en=entriesOf(r).length;if(en)A(k,Math.min(en,3));}
   S.habits.forEach(function(h){for(var c in (h.checks||{}))if(h.checks[c])A(c);});
   (S.tasks||[]).forEach(function(t){(t.blocks||[]).forEach(function(b){(b.steps||[]).forEach(function(s){if(s.done&&s.doneDate)A(s.doneDate);});});});
-  LEARN.forEach(function(b){var l=S.learn&&S.learn[b.id];if(l&&l.passed&&l.date)A(l.date);});
+  allBlocks().forEach(function(b){var l=S.learn&&S.learn[b.id];if(l&&l.passed&&l.date)A(l.date);});
+  for(k in cSt().rd)A(k);
   abOf().forEach(function(a){for(var d in (a.marks||{}))if(a.marks[d]==='ok')A(d);});
   return idx;}
 function dayPlan(ds,ix){var it=[],ok=0;function P(n,v){it.push({n:n,ok:!!v});if(v)ok++;}
@@ -2004,6 +2213,8 @@ function seed(){
   S.life=[{id:uid('l'),d:ymd(addDays(new Date(),-120)),t:T_('Переезд в новый город'),n:T_('Новые люди и порядки, тревоги стало больше.')},
     {id:uid('l'),d:ymd(addDays(new Date(),-45)),t:T_('Новая работа'),n:T_('Больше ответственности и встреч.')},
     {id:uid('l'),d:ymd(addDays(new Date(),-20)),t:T_('Начал заниматься спиной'),n:T_('Долго откладывал и наконец начал.')}];
+  (function(){var c=cSt(),d0=ymd(addDays(new Date(),-6));c.buy={c2:d0,c3:d0,c4:today()};c.rv={c1:{n:1,next:today()},c2:{n:0,next:ymd(addDays(new Date(),1))},c3:{n:0,next:today()}};
+    S.learn.c1={passed:true,date:ymd(addDays(new Date(),-6)),best:5,tries:1};S.learn.c2={passed:true,date:ymd(addDays(new Date(),-4)),best:4,tries:2};S.learn.c3={passed:true,date:ymd(addDays(new Date(),-1)),best:5,tries:1};})();
   S.welcome=false;S.sample=true;save();
 }
 
@@ -2035,7 +2246,7 @@ document.addEventListener('click',function(e){
       if(viewDiary.bot===wiz.sess)viewDiary.bot=null;if(viewDiary.pri&&viewDiary.pri.s===wiz.sess)viewDiary.pri=null;
       save();if(NATIVE&&NATIVE.markAnswered)NATIVE.markAnswered(wiz.sess,d);render();toast(T_('Записано. Открыт ещё один кубик мозаики'));}
   }
-  else if(a==='askl'){var lb=LEARN[viewLearn.open];viewMentor.ctx=lb?lb.title:'';viewMentor.from='learn';go('mentor');}
+  else if(a==='askl'){var lb=viewLearn.c!=null?{title:CRS()[viewLearn.c].t}:LEARN[viewLearn.open];viewMentor.ctx=lb?lb.title:'';viewMentor.from='learn';go('mentor');}
   else if(a==='mback'){go(viewMentor.from||'diary');}
   else if(a==='mentor'){var r3=rec(d);r3.mentor=mentor(entryText(r3).concat(r3.m||[],r3.e||[]).join(' '));save();render();}
   /* записи дневника */
@@ -2047,6 +2258,16 @@ document.addEventListener('click',function(e){
   else if(a==='edel'){var ed6=viewDiary.ed;if(!ed6)return;if(!ed6.delAsk){ed6.delAsk=true;render();return;}
     var r6=rec(ed6.d||d);if(r6.entries){r6.entries.splice(ed6.idx,1);if(!r6.entries.length)delete r6.entries;}viewDiary.ed=null;draftDrop();save();render();toast(T_('Запись удалена'));}
   /* обучение */
+  else if(a==='copen'){var ci=+t.dataset.v;if(!cOpen(ci))return;viewLearn.c=ci;viewLearn.cs=0;viewLearn.cx=null;viewLearn.rev=null;viewLearn.simple=false;render();window.scrollTo(0,0);}
+  else if(a==='cback'){viewLearn.c=null;viewLearn.cx=null;viewLearn.rev=null;render();window.scrollTo(0,0);}
+  else if(a==='cbuy'){var cb=viewLearn.c,CB=CRS();if(cb==null||cOwned(cb)||!cOpen(cb))return;if(!spend(CPRICE,T_('Блок курса: ')+CB[cb].t)){toast(T_('Не хватает огоньков.'));return;}cSt().buy[cId(cb)]=today();save();viewLearn.cs=0;render();window.scrollTo(0,0);toast(T_('Блок открыт'));}
+  else if(a==='cfire'){go('fire');}
+  else if(a==='cstep'){viewLearn.cs=+t.dataset.v;viewLearn.cx=null;viewLearn.simple=false;render();window.scrollTo(0,0);}
+  else if(a==='csimple'){viewLearn.simple=!viewLearn.simple;render();}
+  else if(a==='cxgo'){viewLearn.cx={i:0,score:0,st:{},seq:[]};render();window.scrollTo(0,0);}
+  else if(a==='crev'){var dl=cDue().slice(0,5);if(!dl.length)return;viewLearn.rev={list:dl,js:dl.map(function(bi){var rr=cSt().rv[cId(bi)]||{};return ((rr.n||0)*2+1)%5;}),i:0,ok:0,x:{st:{},seq:[]}};render();window.scrollTo(0,0);}
+  else if(a==='cxpick'||a==='cxbin'||a==='cxmatch'||a==='cxord'||a==='cxreset'||a==='cxcheck'){cAct(a,t.dataset.v);}
+  else if(a==='cxnext'){cNextItem();}
   else if(a==='lopen'){var li=+t.dataset.v;if(!learnOpen(li))return;viewLearn.open=li;viewLearn.quiz=null;render();window.scrollTo(0,0);}
   else if(a==='lback'){viewLearn.open=null;viewLearn.quiz=null;render();window.scrollTo(0,0);}
   else if(a==='qstart'||a==='qretry'){viewLearn.quiz={i:0,score:0,pick:null};render();window.scrollTo(0,0);}
