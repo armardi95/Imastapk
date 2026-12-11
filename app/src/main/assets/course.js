@@ -28,7 +28,7 @@ ex:[
 ["tf","Стоик — это человек, который молча терпит и прячет чувства.",false,"Это бытовое значение слова. Стоики не прятали чувства, а исправляли мысли, из которых растут злость и страх."],
 ["q","Что стоики считали единственным благом?",["Здоровье и достаток, если ими пользоваться разумно","Хороший характер: разум, честность, смелость","Спокойствие, при котором уходят все чувства","Удовольствие как отсутствие боли и тревоги"],1,"Удовольствие без боли — цель эпикурейцев. Деньги и здоровье для стоиков — полезный материал, а не благо."],
 ["match","Соедини часть яйца с частью философии",[["Скорлупа","Логика"],["Белок","Этика"],["Желток","Физика"]],"Скорлупа защищает — так логика защищает от ошибок."],
-["pic","🏛️ 🗣️ 👥","Что на картинке?",["Зенон учит людей под колоннадой","Сенаторы спорят на римском Форуме","Эпикур учит друзей в своём саду","Афиняне судят Сократа в суде"],0,"«Стоя» — колоннада. Под ней в Афинах учил Зенон."],
+["q","Где учил Зенон и от чего школа получила имя?",["Под колоннадой в Афинах","В римском Сенате","В саду Эпикура","На суде над Сократом"],0,"«Стоя» — колоннада. Под ней в Афинах учил Зенон."],
 ["q","Сколько примерно жила школа стоиков?",["Около 100 лет, до прихода римлян","Около 500 лет, до III века н. э.","Около 1000 лет, до падения Рима","Около 50 лет, при жизни Зенона"],1,"От Зенона (около 300 г. до н. э.) до III века н. э."]]},
 
 {era:"V–III вв. до н. э.",
@@ -88,7 +88,7 @@ sci:"Это перешло в когнитивную терапию: замет�
 doit:"Сегодня поймай одну мысль вида «это ужасно» и спроси: «Это факт или моя оценка?»",
 ex:[
 ["ord","Расставь шаги так, как их видели стоики",["Впечатление: «меня обидели»","Согласие: «да, это так»","Желание ответить","Поступок"],"Сначала впечатление, потом согласие. Желание и поступок идут только после согласия."],
-["pic","🖐️ ➜ ✊","Жест Зенона: открытая ладонь, потом кулак. Что он показывает?",["От впечатления к уверенному пониманию","От согласия к поступку и делу","От страсти к ровному спокойствию мудреца","От вопроса к ответу в споре"],0,"Ладонь — впечатление, кулак — уверенное понимание."],
+["q","Жест Зенона: открытая ладонь, потом кулак. Что он показывает?",["От впечатления к уверенному пониманию","От согласия к поступку и делу","От страсти к ровному спокойствию мудреца","От вопроса к ответу в споре"],0,"Ладонь — впечатление, кулак — уверенное понимание."],
 ["sort","Что в нашей власти?",["В нашей власти","Не в нашей"],[["Какая мысль придёт",1],["Поверить ли ей",0],["Проверить мысль",0],["Что сказал другой человек",1]],"Мысль приходит сама. Верить ли ей и проверить ли — наш выбор."],
 ["tf","Впечатления приходят сами, а согласие — наш выбор.",true,"Это ядро стоической логики и этики."],
 ["q","Как Хрисипп строил рассуждения?",["Из целых высказываний: «если А, то Б»","Из терминов: «все люди смертны»","Из примеров и сравнений из жизни","Из вопросов и ответов в споре, как у Сократа"],0,"Это логика высказываний."]]},
@@ -127,7 +127,7 @@ simple:"Мяч и яйцо падают одинаково. Мяч отскоч�
 sci:"Спор не закрыт. В опросе 2020 года среди почти 1800 философов 59% считают, что причины и свобода совместимы, как у Хрисиппа (PhilPapers).",
 doit:"Вспомни одно событие недели, которое тебя «толкнуло». Что в твоём ответе зависело от тебя?",
 ex:[
-["pic","⚽⬇️ ➜ ⬆️    🥚⬇️ ➜ 💥","Мяч и яйцо падают одинаково, а дальше по-разному. О чём это?",["Ответ на событие зависит от того, какой ты","Всё в мире решает случай и слепая удача","Падение — это всегда чья-то вина","Хрупкому лучше избегать любых бед и падений"],0,"Тот же смысл, что у цилиндра Хрисиппа: толчок один, а ответ идёт от устройства."],
+["q","Мяч и яйцо падают одинаково, а дальше по-разному. О чём это?",["Ответ на событие зависит от того, какой ты","Всё в мире решает случай и слепая удача","Падение — это всегда чья-то вина","Хрупкому лучше избегать любых бед и падений"],0,"Тот же смысл, что у цилиндра Хрисиппа: толчок один, а ответ идёт от устройства."],
 ["q","Как Хрисипп ответил на «ленивый довод»?",["Стараться бесполезно: всё решено заранее","Результат суждён вместе с действиями к нему","Судьбы нет, всё зависит только от нас","Будущее узнают гаданием и просто ждут"],1,"Лечение и выздоровление — звенья одной цепи."],
 ["tf","По мнению стоиков, если всё имеет причины, человек ни за что не отвечает.",false,"Наоборот: ответ идёт от твоего характера, значит, он твой."],
 ["q","Чему учит образ собаки у телеги?",["Свобода — идти за разумным порядком самому","Свобода — вырваться из любой привязи и жить как хочешь","Сильный всегда тащит за собой слабого","Сопротивляться судьбе — долг человека"],0,"Идти самому или быть тащимым — разница в отношении, а не в дороге."],
@@ -148,7 +148,7 @@ sci:"Исследования показывают: здоровье, отнош
 doit:"Назови одну вещь, которую ты хочешь. Это благо или «предпочтительное»? Что в ней зависит от тебя?",
 ex:[
 ["sort","Разложи по корзинам",["Благо (характер)","Безразличное"],[["Честность",0],["Деньги",1],["Здоровье",1],["Смелость",0],["Слава",1],["Справедливость",0]],"Благо — только черты характера. Остальное — безразличное, хотя многое из него предпочтительно."],
-["pic","🏹 🎯 💨","Лучник целится, а ветер может отклонить стрелу. Что в его власти?",["Хорошо прицелиться и выстрелить","Сделать так, чтобы ветер утих","Попасть в цель при любом ветре","Добиться, чтобы судьи засчитали выстрел"],0,"Его дело — выстрел, а не ветер."],
+["q","Лучник целится, а ветер может отклонить стрелу. Что в его власти?",["Хорошо прицелиться и выстрелить","Сделать так, чтобы ветер утих","Попасть в цель при любом ветре","Добиться, чтобы судьи засчитали выстрел"],0,"Его дело — выстрел, а не ветер."],
 ["q","Почему богатство для стоиков не благо?",["Богатство всегда портит человека","Им можно воспользоваться и хорошо, и плохо","Его почти невозможно заработать честным путём","Боги запрещают стремиться к деньгам"],1,"Благо приносит пользу всегда. Богатство — нет."],
 ["tf","Деньги для стоиков — «предпочтительное безразличное».",true,"Верно: достаток разумно выбирать, но хорошим человеком он не делает."],
 ["q","Что такое «предпочтительное»?",["Его разумно выбирать, но счастье от него не зависит","То же, что благо, только поменьше","То, от чего мудрец обязан отказаться ради добродетели","Удовольствия, которые разрешил учитель"],0,"Здоровье выбирают, как лучник целится."]]},
@@ -168,7 +168,7 @@ sci:"Требование «всё или ничего» к себе — чер�
 doit:"Выбери одно подобающее дело на сегодня: позвонить родным, погулять, лечь вовремя. И сделай его.",
 ex:[
 ["match","Соедини добродетель и смысл",[["Мудрость","знать, что хорошо и что плохо"],["Мужество","не бояться того, что не страшно"],["Умеренность","брать в меру"],["Справедливость","отдавать каждому должное"]],"Четыре грани одного знания."],
-["pic","🏊 🌊 ⬆️","Человек под водой плывёт вверх. Что этим хотели сказать стоики?",["Пока не мудрец, ты «под водой», но плыть вверх важно","Кто не мудрец, тому уже не выплыть, как ни старайся","Мудрец — это тот, кто умеет плавать","Плыть надо медленно, чтобы не устать раньше времени"],0,"Ценно направление, а не нынешняя глубина."],
+["q","Человек под водой плывёт вверх. Что этим хотели сказать стоики?",["Пока не мудрец, ты «под водой», но плыть вверх важно","Кто не мудрец, тому уже не выплыть, как ни старайся","Мудрец — это тот, кто умеет плавать","Плыть надо медленно, чтобы не устать раньше времени"],0,"Ценно направление, а не нынешняя глубина."],
 ["tf","По ранним стоикам, мудрец может быть смелым, но несправедливым.",false,"Добродетели — грани одного знания: у мудреца они все сразу."],
 ["q","Кого римские стоики поставили в центр?",["Мудреца, достигшего совершенства","Человека, который продвигается","Императора как образец добродетели","Киника, живущего без имущества"],1,"Панетий и Сенека писали для тех, кто растёт."],
 ["q","Что такое «подобающий поступок»?",["Разумное дело: беречь здоровье, заботиться о близких","Подвиг, который совершает только мудрец, а не обычный человек","Поступок, за который хвалят другие люди","Любое дело, которое приятно делать"],0,"Его делает и мудрец, и обычный человек. Разница — в характере."]]},
@@ -208,7 +208,7 @@ sci:"Критика: стоики говорили о достоинстве к�
 doit:"Сделай сегодня одно доброе дело для человека из «дальнего круга»: соседа, коллеги, незнакомца.",
 ex:[
 ["ord","Круги Гиерокла от центра наружу",["Я сам","Семья","Сограждане","Всё человечество"],"Задача — стягивать круги к центру."],
-["pic","🧍 ◯ ◯ ◯","Человек в центре кругов. Чему учит этот образ?",["Относиться к дальним как к близким","Заботиться в первую очередь о себе","Любить только свою семью и род","Держаться подальше от чужих людей"],0,"Это круги Гиерокла."],
+["q","Человек в центре кругов. Чему учит этот образ?",["Относиться к дальним как к близким","Заботиться в первую очередь о себе","Любить только свою семью и род","Держаться подальше от чужих людей"],0,"Это круги Гиерокла."],
 ["tf","Стоики требовали отменить рабство.",false,"Они говорили о достоинстве раба, но рабство как порядок не оспаривали."],
 ["q","Что значит «космополис»?",["Все люди — граждане одного мирового города","Большой торговый город, открытый всем купцам","Власть одного императора над миром","Союз греческих городов против Рима"],0,"Разум у всех общий — значит, и город общий."],
 ["q","Кто из стоиков сам был рабом?",["Эпиктет","Сенека","Марк Аврелий","Зенон"],0,"Эпиктет родился рабом и получил свободу."]]},
@@ -251,7 +251,7 @@ ex:[
 ["ord","Жизнь Сенеки по порядку",["Родился в Кордубе (Испания)","Сенатор в Риме","Ссылка на Корсику","Воспитатель и советник Нерона"],"Ссылка — 41–49 гг., потом его вернули учить юного Нерона."],
 ["q","Как Сенека отвечал на упрёки в богатстве?",["Раздал имущество бедным и жил скромно","Владей богатством, но не давай ему владеть тобой","Отрицал, что у него вообще есть состояние","Говорил, что богатство — истинное благо мудреца"],1,"И добавлял: «я говорю о добродетели, а не о себе»."],
 ["tf","Сенека называл себя мудрецом.",false,"Он прямо писал: «я не мудрец»."],
-["pic","🌙 📓 ✍️","Вечер, человек пишет в тетради. Какую практику Сенеки это напоминает?",["Вечерний разбор прожитого дня","Подсчёт доходов за день","Перевод греческих книг на латынь","Запись предсказаний по звёздам"],0,"Сенека взял её у своего учителя Секстия."],
+["q","Вечер, человек пишет в тетради. Какую практику Сенеки это напоминает?",["Вечерний разбор прожитого дня","Подсчёт доходов за день","Перевод греческих книг на латынь","Запись предсказаний по звёздам"],0,"Сенека взял её у своего учителя Секстия."],
 ["q","Что значит «заранее обдумывать беды»?",["Представить трудности, чтобы встретить их готовым","Ждать худшего и заранее этого бояться каждый день","Не строить планов, раз всё может рухнуть","Заранее рассказывать друзьям о бедах"],0,"Цель — готовность, а не страх."]]},
 
 {era:"около 50 — 135 н. э.",
@@ -271,7 +271,7 @@ ex:[
 ["sort","Разложи по корзинам",["В моей власти","Не в моей"],[["Моё мнение",0],["Погода",1],["Мои желания",0],["Чужое мнение обо мне",1],["Мой выбор",0],["Курс валют",1]],"Своё — суждения, желания, выбор. Остальное — не наше дело."],
 ["tf","Деление «в нашей власти / не в нашей» у Эпиктета двойное, без «частично».",true,"Верно. Третью часть, «частично», добавил Уильям Ирвин в 2009 году."],
 ["q","Кто сохранил слова Эпиктета?",["Он сам написал «Руководство»","Его ученик Арриан","Император Марк Аврелий","Его учитель Музоний Руф"],1,"Эпиктет учил устно, как Сократ."],
-["pic","⛵ 🌬️ 🚣","Лодка, ветер, вёсла. Что здесь в твоей власти?",["Вёсла и руль","Ветер","Волны","Погода завтра"],0,"Ветер — не твой, гребля — твоя."],
+["q","Лодка, ветер, вёсла. Что здесь в твоей власти?",["Вёсла и руль","Ветер","Волны","Погода завтра"],0,"Ветер — не твой, гребля — твоя."],
 ["q","«Людей тревожат не вещи, а…»",["мнения о вещах","другие люди","потери и болезни","страх смерти"],0,"«Руководство», глава 5."]]},
 
 {era:"121–180 н. э.",
@@ -289,7 +289,7 @@ sci:"Не всё у Марка было по учению: наследнико�
 doit:"Как Марк, напиши себе одну фразу-напоминание на завтра. Можно прямо в «Дневник».",
 ex:[
 ["tf","Марк писал «Размышления» для публики, как книгу.",false,"Это записи для себя. Название «К самому себе» дали позже."],
-["pic","⛺ 🕯️ 📜","Палатка, свеча, свиток. Где Марк писал «Размышления»?",["В военных лагерях на Дунае","В библиотеке Александрии","В императорском дворце в Риме","В философской школе в Афинах"],0,"Пометки в рукописи: «в земле квадов», «в Карнунте»."],
+["q","Палатка, свеча, свиток. Где Марк писал «Размышления»?",["В военных лагерях на Дунае","В библиотеке Александрии","В императорском дворце в Риме","В философской школе в Афинах"],0,"Пометки в рукописи: «в земле квадов», «в Карнунте»."],
 ["q","Почему в «Размышлениях» много повторов?",["Упражнение: переписывать главное, чтобы помнить","Ошибки средневековых переписчиков","Марк растягивал текст, чтобы книга казалась больше","Так требовали правила жанра трактата"],0,"Греки называли такие записи «памятками»."],
 ["q","Что значит «провидение или атомы»?",["Вывод один при любом устройстве мира","Марк перешёл в школу Эпикура","Марк доказал, что мир состоит из атомов","Марк считал провидение выдумкой жрецов"],0,"Сам Марк склоняется к провидению."],
 ["match","Кто есть кто",[["Юний Рустик","дал записи Эпиктета"],["Фронтон","учил риторике"],["Коммод","сын и наследник"]],"Рустик познакомил Марка с Эпиктетом (I 7)."]]},
@@ -333,7 +333,7 @@ ex:[
 ["tf","A Stoic is a person who silently endures and hides feelings.",false,"That's the everyday meaning. The Stoics didn't hide feelings; they fixed the thoughts that anger and fear grow from."],
 ["q","What did the Stoics hold to be the only good?",["Health and means, if used wisely","Good character: reason, honesty, courage","Calm in which all feelings are gone","Pleasure as the absence of pain and all worry"],1,"Pleasure without pain is the Epicurean goal. Money and health are useful material for the Stoics, not goods."],
 ["match","Match the part of the egg to the part of philosophy",[["Shell","Logic"],["White","Ethics"],["Yolk","Physics"]],"The shell protects, as logic protects from errors."],
-["pic","🏛️ 🗣️ 👥","What is in the picture?",["Zeno teaching people under a colonnade","Senators debating in the Roman Forum","Epicurus teaching friends in his garden","Athenians putting Socrates on trial"],0,"A “stoa” is a colonnade. Zeno taught under one in Athens."],
+["q","Where did Zeno teach, and where does the school’s name come from?",["Under a colonnade in Athens","In the Roman Senate","In Epicurus’s garden","At Socrates’s trial"],0,"A “stoa” is a colonnade. Zeno taught under one in Athens."],
 ["q","Roughly how long did the Stoic school live?",["About 100 years, until the Romans came","About 500 years, to the 3rd century AD","About 1,000 years, to the fall of Rome","About 50 years, in Zeno's lifetime"],1,"From Zeno (c. 300 BC) to the 3rd century AD."]]},
 
 {era:"5th–3rd c. BC",
@@ -393,7 +393,7 @@ sci:"This passed into cognitive therapy: notice an automatic thought and check i
 doit:"Today, catch one thought like “this is terrible” and ask: “Is this a fact or my judgement?”",
 ex:[
 ["ord","Put the steps in the order the Stoics saw them",["Impression: “I've been insulted”","Assent: “yes, that's so”","Urge to respond","Action"],"First the impression, then assent. Urge and action come only after assent."],
-["pic","🖐️ ➜ ✊","Zeno's gesture: an open palm, then a fist. What does it show?",["From impression to firm understanding","From assent to action and deed","From passion to the sage's calm","From question to answer in a debate"],0,"The palm is the impression, the fist is firm understanding."],
+["q","Zeno's gesture: an open palm, then a fist. What does it show?",["From impression to firm understanding","From assent to action and deed","From passion to the sage's calm","From question to answer in a debate"],0,"The palm is the impression, the fist is firm understanding."],
 ["sort","What is up to us?",["Up to us","Not up to us"],[["Which thought comes",1],["Whether to believe it",0],["Checking the thought",0],["What another person said",1]],"The thought comes by itself. Believing and checking it are our choice."],
 ["tf","Impressions come by themselves, while assent is our choice.",true,"This is the core of Stoic logic and ethics."],
 ["q","How did Chrysippus build arguments?",["From whole statements: “if A, then B”","From terms: “all men are mortal”","From examples and comparisons from life","From questions and answers, like Socrates"],0,"This is propositional logic."]]},
@@ -432,7 +432,7 @@ simple:"A ball and an egg fall the same way. The ball bounces, the egg breaks. F
 sci:"The debate is open. In a 2020 survey of almost 1,800 philosophers, 59% hold that causes and freedom are compatible, as Chrysippus did (PhilPapers).",
 doit:"Recall one event this week that “pushed” you. What in your response was up to you?",
 ex:[
-["pic","⚽⬇️ ➜ ⬆️    🥚⬇️ ➜ 💥","A ball and an egg fall the same way, then differ. What is this about?",["Your response depends on what you are like","Chance and luck decide everything","A fall is always somebody's fault","Fragile things should avoid all trouble and falls"],0,"The same idea as Chrysippus' cylinder: one push, the response comes from the object's nature."],
+["q","A ball and an egg fall the same way, then differ. What is this about?",["Your response depends on what you are like","Chance and luck decide everything","A fall is always somebody's fault","Fragile things should avoid all trouble and falls"],0,"The same idea as Chrysippus' cylinder: one push, the response comes from the object's nature."],
 ["q","How did Chrysippus answer the “lazy argument”?",["Trying is useless: all is decided","The result is fated with the actions leading to it","There is no fate; all is up to us","Learn the future from oracles and simply wait for it"],1,"Treatment and recovery are links in one chain."],
 ["tf","According to the Stoics, if everything has causes, a person is responsible for nothing.",false,"The opposite: the response comes from your character, so it is yours."],
 ["q","What does the image of the dog and the cart teach?",["Freedom is following the rational order willingly","Freedom is breaking free of every leash and living as you like","The strong always drag the weak along","Resisting fate is a person's duty"],0,"Walking or being dragged: the difference is in the attitude, not the road."],
@@ -453,7 +453,7 @@ sci:"Studies show that health, relationships and income clearly affect how satis
 doit:"Name one thing you want. Is it a good or a “preferred”? What in it depends on you?",
 ex:[
 ["sort","Sort into the baskets",["Good (character)","Indifferent"],[["Honesty",0],["Money",1],["Health",1],["Courage",0],["Fame",1],["Justice",0]],"Only traits of character are good. The rest is indifferent, though much of it is preferred."],
-["pic","🏹 🎯 💨","An archer aims, and the wind may push the arrow aside. What is up to him?",["Aiming and shooting well","Making the wind die down","Hitting the target in any wind","Getting the judges to count the shot"],0,"His job is the shot, not the wind."],
+["q","An archer aims, and the wind may push the arrow aside. What is up to him?",["Aiming and shooting well","Making the wind die down","Hitting the target in any wind","Getting the judges to count the shot"],0,"His job is the shot, not the wind."],
 ["q","Why isn't wealth a good for the Stoics?",["Wealth always spoils people","It can be used well or badly","It can hardly be earned honestly","The gods forbid seeking money"],1,"A good always benefits. Wealth doesn't."],
 ["tf","For the Stoics, money is a “preferred indifferent”.",true,"Right: means are reasonable to choose, but they don't make you a good person."],
 ["q","What is the “preferred”?",["Reasonable to choose, but happiness doesn't depend on it","The same as a good, only smaller","What a sage is obliged to give up for the sake of virtue","Pleasures the teacher allowed"],0,"You choose health the way an archer aims."]]},
@@ -473,7 +473,7 @@ sci:"Demanding “all or nothing” of yourself is a mark of anxious perfectioni
 doit:"Pick one fitting task for today: call family, take a walk, go to bed on time. And do it.",
 ex:[
 ["match","Match the virtue and its meaning",[["Wisdom","knowing what is good and bad"],["Courage","not fearing what isn't fearful"],["Moderation","taking in measure"],["Justice","giving each their due"]],"Four facets of one knowledge."],
-["pic","🏊 🌊 ⬆️","A person under water swims upward. What did the Stoics mean by this?",["Until you're a sage you're “under water”, but swimming up matters","Whoever isn't a sage can never surface, however hard they try","A sage is someone who can swim","Swim slowly so as not to tire before you reach the top"],0,"Direction matters, not your current depth."],
+["q","A person under water swims upward. What did the Stoics mean by this?",["Until you're a sage you're “under water”, but swimming up matters","Whoever isn't a sage can never surface, however hard they try","A sage is someone who can swim","Swim slowly so as not to tire before you reach the top"],0,"Direction matters, not your current depth."],
 ["tf","For the early Stoics, a sage can be brave but unjust.",false,"The virtues are facets of one knowledge: a sage has them all at once."],
 ["q","Whom did the Roman Stoics put at the centre?",["The sage who has reached perfection","The person making progress","The emperor as a model of virtue","The Cynic living without property"],1,"Panaetius and Seneca wrote for people who are growing."],
 ["q","What is a “fitting action”?",["A reasonable act: caring for health and family","A heroic deed only a sage performs, never an ordinary person","An act that other people praise","Anything that is pleasant to do"],0,"Both a sage and an ordinary person do it. The difference is in character."]]},
@@ -513,7 +513,7 @@ sci:"Criticism: the Stoics spoke of everyone's dignity but didn't fight slavery 
 doit:"Do one kind thing today for someone from a “far circle”: a neighbour, a colleague, a stranger.",
 ex:[
 ["ord","Hierocles' circles from the centre out",["Myself","Family","Fellow citizens","All humanity"],"The task is to draw the circles inward."],
-["pic","🧍 ◯ ◯ ◯","A person at the centre of circles. What does this image teach?",["Treat distant people like close ones","Care for yourself first of all, others later","Love only your family and kin","Keep away from strangers"],0,"These are Hierocles' circles."],
+["q","A person at the centre of circles. What does this image teach?",["Treat distant people like close ones","Care for yourself first of all, others later","Love only your family and kin","Keep away from strangers"],0,"These are Hierocles' circles."],
 ["tf","The Stoics demanded the abolition of slavery.",false,"They spoke of the slave's dignity but didn't challenge slavery as a system."],
 ["q","What does “cosmopolis” mean?",["All people are citizens of one world city","A big trading city open to merchants from everywhere","Rule of one emperor over the world","A union of Greek cities against Rome"],0,"Reason is shared, so the city is shared too."],
 ["q","Which Stoic had been a slave himself?",["Epictetus","Seneca","Marcus Aurelius","Zeno"],0,"Epictetus was born a slave and was freed."]]},
@@ -556,7 +556,7 @@ ex:[
 ["ord","Seneca's life in order",["Born in Corduba (Spain)","Senator in Rome","Exile to Corsica","Tutor and adviser to Nero"],"Exile in AD 41–49; then he was recalled to teach the young Nero."],
 ["q","How did Seneca answer criticism of his wealth?",["Gave his property to the poor and lived modestly","Own wealth, but don't let it own you","Denied having any fortune at all","Said wealth is a sage's true good"],1,"And he added: “I speak of virtue, not of myself.”"],
 ["tf","Seneca called himself a sage.",false,"He wrote plainly: “I am not a sage.”"],
-["pic","🌙 📓 ✍️","Evening, a person writing in a notebook. Which of Seneca's practices does this recall?",["The evening review of the day","Counting the day's income","Translating Greek books into Latin","Recording predictions from the stars"],0,"Seneca took it from his teacher Sextius."],
+["q","Evening, a person writing in a notebook. Which of Seneca's practices does this recall?",["The evening review of the day","Counting the day's income","Translating Greek books into Latin","Recording predictions from the stars"],0,"Seneca took it from his teacher Sextius."],
 ["q","What does “thinking ahead about troubles” mean?",["Picture troubles so you meet them ready","Expect the worst and fear it in advance","Make no plans, since all may collapse","Tell friends about troubles in advance"],0,"The aim is readiness, not fear."]]},
 
 {era:"c. AD 50 – 135",
@@ -576,7 +576,7 @@ ex:[
 ["sort","Sort into the baskets",["Up to me","Not up to me"],[["My opinion",0],["The weather",1],["My desires",0],["Others' opinion of me",1],["My choice",0],["Exchange rates",1]],"Yours: judgements, desires, choices. The rest isn't your business."],
 ["tf","Epictetus' division “up to us / not up to us” has two parts, with no “partly”.",true,"Right. The third part, “partly”, was added by William Irvine in 2009."],
 ["q","Who preserved Epictetus' words?",["He wrote the Handbook himself","His student Arrian","The emperor Marcus Aurelius","His teacher Musonius Rufus"],1,"Epictetus taught orally, like Socrates."],
-["pic","⛵ 🌬️ 🚣","A boat, wind, oars. What here is up to you?",["Oars and rudder","The wind","The waves","Tomorrow's weather"],0,"The wind isn't yours; the rowing is."],
+["q","A boat, wind, oars. What here is up to you?",["Oars and rudder","The wind","The waves","Tomorrow's weather"],0,"The wind isn't yours; the rowing is."],
 ["q","“People are disturbed not by things but by…”",["their opinions about things","other people and their words","losses, illness and old age","fear of death"],0,"Handbook, chapter 5."]]},
 
 {era:"AD 121–180",
@@ -594,7 +594,7 @@ sci:"Not everything Marcus did fit the teaching: he made his son Commodus heir, 
 doit:"Like Marcus, write yourself one reminder for tomorrow. You can put it right in the Journal.",
 ex:[
 ["tf","Marcus wrote the “Meditations” as a book for the public.",false,"These are notes for himself. The title “To Himself” was added later."],
-["pic","⛺ 🕯️ 📜","A tent, a candle, a scroll. Where did Marcus write the “Meditations”?",["In army camps on the Danube","In the Library of Alexandria","In the imperial palace in Rome","In a philosophy school in Athens"],0,"Headings in the manuscript: “among the Quadi”, “at Carnuntum”."],
+["q","A tent, a candle, a scroll. Where did Marcus write the “Meditations”?",["In army camps on the Danube","In the Library of Alexandria","In the imperial palace in Rome","In a philosophy school in Athens"],0,"Headings in the manuscript: “among the Quadi”, “at Carnuntum”."],
 ["q","Why are there many repetitions in the “Meditations”?",["Practice: rewriting the essentials to remember them","Mistakes of medieval copyists","Marcus padded the text to make the book look bigger","The rules of the treatise genre"],0,"The Greeks called such notes “reminders”."],
 ["q","What does “providence or atoms” mean?",["Whatever the world is like, the conclusion is the same","Marcus joined the Epicurean school","Marcus proved the world is made of atoms","Marcus thought providence a priests' invention"],0,"Marcus himself leans toward providence."],
 ["match","Who is who",[["Junius Rusticus","gave him Epictetus' notes"],["Fronto","taught him rhetoric"],["Commodus","son and heir"]],"Rusticus introduced Marcus to Epictetus (I 7)."]]},
