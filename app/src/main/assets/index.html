@@ -236,6 +236,9 @@ button.due.fold{width:100%;text-align:left;display:flex;flex-direction:column;al
 @keyframes trSun{50%{transform:scale(1.05)}}
 @media (prefers-reduced-motion:reduce){.tree-wrap svg *{animation:none!important}}
 .honest{margin-top:18px;text-align:center;opacity:.8}
+.tree-wrap{position:relative}
+.tree-flash{position:absolute;left:50%;top:42%;transform:translate(-50%,-50%);background:rgba(15,20,36,.88);color:#F4E6CF;padding:8px 14px;border-radius:12px;font-size:13px;pointer-events:none;animation:flashIn 2.6s ease both;white-space:nowrap}
+@keyframes flashIn{0%{opacity:0}15%{opacity:1}80%{opacity:1}100%{opacity:0}}
 .toast{position:fixed;left:50%;bottom:calc(92px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--surface2);border:1px solid var(--gold);color:var(--fg);padding:10px 16px;border-radius:12px;font-size:14px;z-index:30;max-width:calc(100vw - 32px)}
 ul.plain{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:6px;font-size:15px}
 @media (prefers-reduced-motion: reduce){.tile{transition:none}}
@@ -1153,25 +1156,40 @@ var TREE_MED=6, CHECK_M=0.2, TREE_LAST=null, TREE_FX=null;
 function treeGn(){return S.gn==null?totalChecks():S.gn;}
 function treeM(){return Math.round(treeGn()*CHECK_M*10)/10;}
 function treeLayout(i,N){var d=N-1-i,s=1/(1+0.35*d),HZ=150,G=186;return {x:150+(d?(d%2?-1:1)*Math.ceil(d/2)*30*s:0),y:HZ+(G-HZ)*s,s:s,d:d};}
-/* сравнение общего роста: лестница «× эталон», эталон меняется на следующую ступень */
-var TREE_RUNGS=[{f:0,n:'жираф',r:5.5,d:1},{f:30,n:'Колизей',r:48,d:2},{f:330,n:'Эйфелева башня',r:330,d:2},{f:8849,n:'Эверест',r:8849,d:3},{f:100000,n:'граница космоса (100 км)',r:100000,d:3}];
+/* сравнение общего роста: ступени — ориентиры из самого учения; «× эталон» меняется с каждым деревом */
+var TREE_RUNGS=[
+ {f:0,n:'колонна Парфенона',r:10.4,d:2,note:'Афины, где Зенон учил под колоннадой'},
+ {f:48,n:'Колизей',r:48,d:2,note:'Рим эпохи Сенеки и Эпиктета'},
+ {f:1281,n:'Везувий',r:1281,d:3,note:'Извержение 79 года, при котором погиб Плиний Старший'},
+ {f:2918,n:'Олимп',r:2918,d:3,note:'Гора Зевса: «Гимн Зевсу» Клеанфа'},
+ {f:8849,n:'Эверест',r:8849,d:3,note:'То, что не в нашей власти: высоту не сдвинуть'},
+ {f:100000,n:'граница космоса (100 км)',r:100000,d:3,note:'Взгляд сверху, как у Марка Аврелия'}
+];
 function treeFmtR(x,d){var k=Math.pow(10,d);return (Math.round(x*k)/k).toString().replace('.',',');}
 function treeCmpHTML(m){
-  if(m<=0) return '<p>'+T_('Пока ничего: первый росток впереди')+'</p>';
+  if(treeGn()<3) return '<p>'+T_('Первые 3 отметки — и появится росток')+'</p>';
   var k=0,i;for(i=0;i<TREE_RUNGS.length;i++) if(m>=TREE_RUNGS[i].f) k=i;
   var R=TREE_RUNGS[k],html;
   if(k===TREE_RUNGS.length-1) html='<p>'+T_('Суммарно выше границы космоса')+'</p>';
   else html='<p>'+T_('Суммарно — ')+treeFmtR(m/R.r,R.d)+T_(' × ')+T_(R.n)+'</p>';
+  html+='<p class="muted small">'+T_(R.note)+'</p>';
   if(k<TREE_RUNGS.length-1){var nx=TREE_RUNGS[k+1],gap=nx.f-m;html+='<p class="muted small">'+T_('Дальше: ')+T_(nx.n)+T_(' — ')+(gap>=1000?treeFmtR(gap/1000,1)+T_(' км'):fmt(Math.ceil(gap))+T_(' м'))+'</p>';}
   return html;
 }
+/* тёплое небо: доля дней за последние 30 с хотя бы одной отметкой; пропуски не делают небо холоднее — оно просто перестаёт теплеть */
+function treeWarm(){
+  var td=parse(today()),cnt=0,i,k,h,ok;
+  for(i=0;i<30;i++){k=ymd(addDays(td,-i));ok=false;for(h=0;h<S.habits.length&&!ok;h++){if(S.habits[h].checks&&S.habits[h].checks[k])ok=true;}if(ok)cnt++;}
+  return Math.min(1,cnt/20);
+}
+function treeMix(a,b,t){var A=parseInt(a.slice(1),16),B=parseInt(b.slice(1),16),o='#',c;for(c=16;c>=0;c-=8){var x=(A>>c)&255,y=(B>>c)&255;o+=('0'+Math.round(x+(y-x)*t).toString(16)).slice(-2);}return o;}
 function treeHeight(i,N,m){return i===N-1?Math.max(0,m-(N-1)*TREE_MED):TREE_MED;}
 function treeSVG(m){
-  var G=186,SC=22,N=Math.floor(m/TREE_MED+1e-9)+1,cam=Math.max(0.8,1-0.025*(N-1)),
+  var G=186,SC=22,N=Math.floor(m/TREE_MED+1e-9)+1,cam=Math.max(0.8,1-0.025*(N-1)),seed=treeGn()<3,WARM=treeWarm(),SKY={top:treeMix('#1D2452','#3B2A66',WARM),mid:treeMix('#5E4A7E','#8A4E7A',WARM),hz:treeMix('#EC9A6C','#F59A62',WARM),bot:treeMix('#F6C27C','#FFD27A',WARM),sea0:treeMix('#E9A072','#FFB27A',WARM)},
       P=TREE_LAST,pN=P?P.N:N,pM=P?P.m:m,pCam=P?P.cam:cam,
       reduce=!!(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches),
       animate=!!P&&!reduce,fx=[],trees='',i,d,L,h,px,cr,tw,body,from,hp,ratio;
-  for(i=N-1;i>=0;i--){
+  for(i=N-1;i>=0&&!seed;i--){
     d=N-1-i; if(d>16) continue;
     L=treeLayout(i,N); h=treeHeight(i,N,m); px=Math.max(h*SC,2.5);
     cr=Math.max(2,Math.min(px*0.22,30)); tw=Math.max(1.6,Math.min(6,1.6+px*0.05));
@@ -1191,12 +1209,12 @@ function treeSVG(m){
   var forest='',k,x,hgt=N>6?Math.min(9,2+(N-6)*0.5):0;
   if(hgt>0){var pts='M-80 150';for(k=0;k<=92;k++){x=-80+k*5;var bump=0.5+0.5*Math.sin(k*0.9)*Math.cos(k*0.37);pts+=' L'+x+' '+(150-hgt*bump).toFixed(1);}forest='<path d="'+pts+' L380 150 Z" fill="#15101F"/>';}
   TREE_LAST={N:N,m:m,cam:cam};
-  TREE_FX=animate?{list:fx,cam0:pCam,cam1:cam}:null;
+  TREE_FX=animate?{list:fx,cam0:pCam,cam1:cam,planted:N>pN}:null;
   if(animate) setTimeout(treeFx,0);
   var backdrop='<defs>'+
-   '<linearGradient id="tsk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1D2452"/><stop offset=".45" stop-color="#5E4A7E"/><stop offset=".68" stop-color="#EC9A6C"/><stop offset="1" stop-color="#F6C27C"/></linearGradient>'+
+   ''+'<linearGradient id="tsk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="'+SKY.top+'"/><stop offset=".45" stop-color="'+SKY.mid+'"/><stop offset=".68" stop-color="'+SKY.hz+'"/><stop offset="1" stop-color="'+SKY.bot+'"/></linearGradient>'+''+
    '<radialGradient id="tglow"><stop offset="0" stop-color="#FFE3A3" stop-opacity=".85"/><stop offset="1" stop-color="#FFE3A3" stop-opacity="0"/></radialGradient>'+
-   '<linearGradient id="tsea" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#E9A072"/><stop offset=".3" stop-color="#8E6A88"/><stop offset="1" stop-color="#2B4D6B"/></linearGradient></defs>'+
+   ''+'<linearGradient id="tsea" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="'+SKY.sea0+'"/><stop offset=".3" stop-color="#8E6A88"/><stop offset="1" stop-color="#2B4D6B"/></linearGradient></defs>'+
    '<rect width="300" height="220" fill="url(#tsk)"/>'+
    '<circle cx="246" cy="150" r="50" fill="url(#tglow)"/>'+
    '<circle class="tr-sun" cx="246" cy="150" r="16" fill="#FFE3A3"/>'+
@@ -1216,7 +1234,8 @@ function treeSVG(m){
    '<rect x="18" y="118" width="84" height="4" fill="#15101F"/>'+
    '<ellipse cx="8" cy="150" rx="5" ry="30" fill="#15101F"/>'+
    '<path d="M0 184Q80 178 150 184T300 182V220H0Z" fill="#120D1A"/>';
-  var label=N>1?'<text x="6" y="14" font-size="10" style="fill:#F4E6CF">'+T_('роща: ')+N+'</text>':'';
+  var label=seed?'<text x="6" y="14" font-size="10" style="fill:#F4E6CF">'+T_('семя: ')+treeGn()+T_(' из 3')+'</text>':(N>1?'<text x="6" y="14" font-size="10" style="fill:#F4E6CF">'+T_('роща: ')+N+'</text>':'');
+  if(seed) trees='<ellipse cx="150" cy="186" rx="30" ry="6" fill="#2A2140"/><ellipse cx="150" cy="184" rx="4" ry="3" fill="#C9A46A"/>';
   return T_('<svg viewBox="0 0 300 220" role="img" aria-label="Дерево привычек высотой ')+fmt(m)+T_(' м">')+backdrop+
    '<g class="cam" style="transform-origin:150px 186px;transform:scale('+cam.toFixed(3)+')">'+forest+trees+'</g>'+
    label+'</svg>';
@@ -1225,6 +1244,7 @@ function treeSVG(m){
 function treeFx(){
   var F=TREE_FX; if(!F) return; TREE_FX=null;
   var root=document.querySelector('.tree-wrap svg'); if(!root) return;
+  if(F.planted&&root.parentNode){var fl=document.createElement('div');fl.className='tree-flash';fl.textContent=T_('Новое дерево посажено');root.parentNode.appendChild(fl);setTimeout(function(){if(fl.parentNode)fl.parentNode.removeChild(fl);},2600);}
   var ease='cubic-bezier(.2,.8,.2,1)',D=1400;
   F.list.forEach(function(it){
     var el=root.querySelector('.tt[data-i="'+it.i+'"]'); if(!el) return;
