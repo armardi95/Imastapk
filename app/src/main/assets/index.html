@@ -1153,6 +1153,18 @@ var TREE_MED=6, CHECK_M=0.2, TREE_LAST=null, TREE_FX=null;
 function treeGn(){return S.gn==null?totalChecks():S.gn;}
 function treeM(){return Math.round(treeGn()*CHECK_M*10)/10;}
 function treeLayout(i,N){var d=N-1-i,s=1/(1+0.35*d),HZ=150,G=186;return {x:150+(d?(d%2?-1:1)*Math.ceil(d/2)*30*s:0),y:HZ+(G-HZ)*s,s:s,d:d};}
+/* сравнение общего роста: лестница «× эталон», эталон меняется на следующую ступень */
+var TREE_RUNGS=[{f:0,n:'жираф',r:5.5,d:1},{f:30,n:'Колизей',r:48,d:2},{f:330,n:'Эйфелева башня',r:330,d:2},{f:8849,n:'Эверест',r:8849,d:3},{f:100000,n:'граница космоса (100 км)',r:100000,d:3}];
+function treeFmtR(x,d){var k=Math.pow(10,d);return (Math.round(x*k)/k).toString().replace('.',',');}
+function treeCmpHTML(m){
+  if(m<=0) return '<p>'+T_('Пока ничего: первый росток впереди')+'</p>';
+  var k=0,i;for(i=0;i<TREE_RUNGS.length;i++) if(m>=TREE_RUNGS[i].f) k=i;
+  var R=TREE_RUNGS[k],html;
+  if(k===TREE_RUNGS.length-1) html='<p>'+T_('Суммарно выше границы космоса')+'</p>';
+  else html='<p>'+T_('Суммарно — ')+treeFmtR(m/R.r,R.d)+T_(' × ')+T_(R.n)+'</p>';
+  if(k<TREE_RUNGS.length-1){var nx=TREE_RUNGS[k+1],gap=nx.f-m;html+='<p class="muted small">'+T_('Дальше: ')+T_(nx.n)+T_(' — ')+(gap>=1000?treeFmtR(gap/1000,1)+T_(' км'):fmt(Math.ceil(gap))+T_(' м'))+'</p>';}
+  return html;
+}
 function treeHeight(i,N,m){return i===N-1?Math.max(0,m-(N-1)*TREE_MED):TREE_MED;}
 function treeSVG(m){
   var G=186,SC=22,N=Math.floor(m/TREE_MED+1e-9)+1,cam=Math.max(0.8,1-0.025*(N-1)),
@@ -1198,16 +1210,16 @@ function treeSVG(m){
    '<rect class="tr-shim" x="136" y="178" width="16" height="1.5" fill="#FFE3A3" opacity=".3" style="animation-delay:-1s"/>'+
    '<path d="M258 170L280 170L276 175L262 175Z" fill="#15101F"/><path d="M268 170V154L278 170Z" fill="#15101F"/>'+
    '<path d="M0 186V126Q30 112 62 118Q98 124 120 150L120 186Z" fill="#3A2C4C"/>'+
+   '<path d="M0 146L226 146C236 147 242 160 250 172L256 186L0 186Z" fill="#2E2440"/>'+
    '<rect x="20" y="92" width="80" height="4" fill="#15101F"/><path d="M18 92L60 72L102 92Z" fill="#15101F"/>'+
    [0,1,2,3,4,5].map(function(k){return '<rect x="'+(24+k*13)+'" y="96" width="5" height="22" fill="#15101F"/>';}).join('')+
    '<rect x="18" y="118" width="84" height="4" fill="#15101F"/>'+
-   '<ellipse cx="290" cy="148" rx="5" ry="32" fill="#15101F"/>'+
+   '<ellipse cx="8" cy="150" rx="5" ry="30" fill="#15101F"/>'+
    '<path d="M0 184Q80 178 150 184T300 182V220H0Z" fill="#120D1A"/>';
-  var PX=10,ph=1.7*SC,person='<g style="stroke:#E7C77A" stroke-width="1.5" fill="none"><circle cx="'+PX+'" cy="'+(G-ph+ph*0.07)+'" r="'+(ph*0.07)+'"/><path d="M'+PX+' '+(G-ph+ph*0.14)+'V'+(G-ph*0.45)+'M'+PX+' '+(G-ph*0.75)+'L'+(PX-ph*0.16)+' '+(G-ph*0.5)+'M'+PX+' '+(G-ph*0.75)+'L'+(PX+ph*0.16)+' '+(G-ph*0.5)+'M'+PX+' '+(G-ph*0.45)+'L'+(PX-ph*0.14)+' '+G+'M'+PX+' '+(G-ph*0.45)+'L'+(PX+ph*0.14)+' '+G+'"/></g>';
   var label=N>1?'<text x="6" y="14" font-size="10" style="fill:#F4E6CF">'+T_('роща: ')+N+'</text>':'';
   return T_('<svg viewBox="0 0 300 220" role="img" aria-label="Дерево привычек высотой ')+fmt(m)+T_(' м">')+backdrop+
    '<g class="cam" style="transform-origin:150px 186px;transform:scale('+cam.toFixed(3)+')">'+forest+trees+'</g>'+
-   person+'<text x="4" y="214" font-size="9" style="fill:#E7C77A">'+T_('человек 1,7 м')+'</text>'+label+'</svg>';
+   label+'</svg>';
 }
 /* плавный переход после перерисовки: деревья сдвигаются в глубину, растущее тянется, камера отдаляется */
 function treeFx(){
@@ -1389,8 +1401,8 @@ function viewHabits(){var tb=viewHabits.tab||'h',due=allDue().length;
   return '<h2>'+(tb==='t'?T_('Задачи'):tb==='a'?T_('Дни без'):T_('Привычки'))+'</h2>'+seg+(tb==='t'?viewTasks():tb==='a'?viewAbst():habitsBody());
 }
 function habitsBody(){
-  var d=today(),m=treeM(),cur=m-Math.floor(m/TREE_MED+1e-9)*TREE_MED;
-  var lead=cur,lt=tier(cur);var tree=T_('<div class="card"><h3>Дерево привычек</h3><div class="tree-wrap">')+treeSVG(m)+T_('</div><p>Всего роста <b>')+fmt(m)+T_(' м</b>. Самое молодое дерево — <b>')+fmt(lead)+T_(' м</b>: ')+esc(lt[1])+T_('.</p><p class="muted small">Каждая отметка добавляет 20 см. Дерево растёт до ')+TREE_MED+T_(' м — среднего размера своего времени — и рядом сажается следующее.</p></div>');
+  var d=today(),m=treeM();
+  var tree=T_('<div class="card"><h3>Дерево привычек</h3><div class="tree-wrap">')+treeSVG(m)+T_('</div><p>Общий рост <b>')+fmt(m)+T_(' м</b></p>')+treeCmpHTML(m)+T_('<p class="muted small">Каждая отметка добавляет 20 см. Дерево растёт до ')+TREE_MED+T_(' м — среднего размера своего времени — и рядом сажается следующее.</p></div>');
   var list=S.habits.map(function(h){
     var sched=h.days.indexOf(wd(parse(d)))>=0&&d>=h.start, did=!!h.checks[d];
     var cnt=Object.keys(h.checks).length,hs=hStats(h);
