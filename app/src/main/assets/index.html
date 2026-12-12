@@ -931,11 +931,13 @@ function courseHome(){var B=CRS(),R=ROME(),n=cPassedN(),nx=cNext(),due=cDue().le
     (due?'<button class="card crev" data-act="crev"><span class="fmtname">'+T_('Повторение')+'</span><b>'+due+' '+plural(due,T_('вопрос'),T_('вопроса'),T_('вопросов'))+T_(' из пройденных блоков')+'</b><span class="muted small">'+T_('Пара минут. Так знания держатся дольше.')+'</span></button>':'')+
     '<div class="clist">'+rows+'</div>'+cMethod();}
 function cRecap(i){if(!i)return '';var p=CRS()[i-1];return '<div class="card crecap"><span class="fmtname">'+T_('Вспомним прошлый блок')+'</span><b>'+esc(p.t)+'</b><p>'+esc(p.key)+'</p></div>';}
-function cSimple(b){var st=viewLearn.simple||0,own=(cSt().own||{})[cId(viewLearn.c)];
+/* «Простыми словами» и «своими словами» — у каждого шага свои (просьба Марка 12.12); в итоге блока — общее для блока */
+function cSimKey(){var b=CRS()[viewLearn.c],k=viewLearn.cs||0;return cId(viewLearn.c)+(b&&k<b.cards.length?':'+k:'');}
+function cSimple(b){var st=viewLearn.simple||0,own=(cSt().own||{})[cSimKey()],k=viewLearn.cs||0,tx=(k<b.cards.length&&b.cards[k][3])||b.simple;
   if(!st)return '<button class="btn ghost simple" data-act="csimple" aria-expanded="false">💬 '+T_('Простыми словами')+'</button>';
   if(st===1&&!own)return '<div class="csimple"><p class="small">'+T_('Сначала объясни своими словами одной фразой — так лучше запоминается.')+'</p><textarea id="cown" rows="2" maxlength="300" placeholder="'+esc(T_('Своими словами…'))+'"></textarea>'+
     '<div class="row"><button class="btn primary" data-act="cown">'+T_('Сравнить с «простыми словами»')+'</button><button class="btn ghost" data-act="cownskip">'+T_('Просто показать')+'</button></div></div>';
-  return '<button class="btn ghost simple" data-act="csimple" aria-expanded="true">💬 '+T_('Простыми словами')+'</button><div class="csimple">'+(own?'<p class="small"><b>'+T_('Ты: ')+'</b>'+esc(own)+'</p>':'')+'<p>'+esc(b.simple)+'</p></div>';}
+  return '<button class="btn ghost simple" data-act="csimple" aria-expanded="true">💬 '+T_('Простыми словами')+'</button><div class="csimple">'+(own?'<p class="small"><b>'+T_('Ты: ')+'</b>'+esc(own)+'</p>':'')+'<p>'+esc(tx)+'</p></div>';}
 function cBuy(i){var b=CRS()[i],f=fireOf(),can=f.bal>=CPRICE;
   return '<div class="card"><span class="cbig" aria-hidden="true">'+b.ico+'</span><h2>'+esc(b.t)+'</h2><p>'+esc(b.hook)+'</p><span class="fmtname">'+T_('В этом блоке')+'</span><ul class="plain">'+
     b.cards.map(function(c){return '<li>'+c[0]+' '+esc(c[1])+'</li>';}).join('')+'<li>🎓 '+T_('Экзамен у Эпиктета: 5 заданий')+'</li></ul></div>'+cRecap(i)+
@@ -2291,8 +2293,8 @@ document.addEventListener('click',function(e){
   else if(a==='cbuy'){var cb=viewLearn.c,CB=CRS();if(cb==null||cOwned(cb)||!cOpen(cb))return;if(!spend(CPRICE,T_('Блок курса: ')+CB[cb].t)){toast(T_('Не хватает огоньков.'));return;}cSt().buy[cId(cb)]=today();save();viewLearn.cs=0;render();window.scrollTo(0,0);toast(T_('Блок открыт'));}
   else if(a==='cfire'){go('fire');}
   else if(a==='cstep'){viewLearn.cs=+t.dataset.v;viewLearn.cx=null;viewLearn.simple=false;render();window.scrollTo(0,0);}
-  else if(a==='csimple'){viewLearn.simple=viewLearn.simple?0:((cSt().own||{})[cId(viewLearn.c)]?2:1);render();}
-  else if(a==='cown'){var tv=(($('#cown')||{}).value||'').trim(),cs0=cSt();if(!cs0.own)cs0.own={};if(tv){cs0.own[cId(viewLearn.c)]=tv;save();}viewLearn.simple=2;render();}
+  else if(a==='csimple'){viewLearn.simple=viewLearn.simple?0:((cSt().own||{})[cSimKey()]?2:1);render();}
+  else if(a==='cown'){var tv=(($('#cown')||{}).value||'').trim(),cs0=cSt();if(!cs0.own)cs0.own={};if(tv){cs0.own[cSimKey()]=tv;save();}viewLearn.simple=2;render();}
   else if(a==='cownskip'){viewLearn.simple=2;render();}
   else if(a==='cxgo'){var tr0=((S.learn[cId(viewLearn.c)]||{}).tries||0);viewLearn.cx={i:0,score:0,st:{},seq:[],att:tr0,items:cPick(viewLearn.c,tr0)};render();window.scrollTo(0,0);}
   else if(a==='crev'){var dl=cDue().slice(0,5);if(!dl.length)return;viewLearn.rev={list:dl,js:dl.map(function(bi){var rr=cSt().rv[cId(bi)]||{};return ((rr.n||0)*2+1)%cPool(bi).length;}),i:0,ok:0,x:{st:{},seq:[]}};render();window.scrollTo(0,0);}
